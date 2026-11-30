@@ -46,7 +46,8 @@ class ImportFirebaseUsers extends Command
                 continue;
             }
 
-            $createdAt = Carbon::parse($row['createdAt'] ?? 'now');
+            // Firebase times are GMT; stored as-is they would read 7 hours early in WIB.
+            $createdAt = Carbon::parse($row['createdAt'] ?? 'now')->setTimezone(config('app.timezone'));
 
             (new User)->forceFill([
                 'name' => str((string) ($row['name'] ?: str($email)->before('@')))->limit(255, ''),

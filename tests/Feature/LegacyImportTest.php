@@ -2,6 +2,7 @@
 
 use App\Enums\PostCategory;
 use App\Enums\PostStatus;
+use App\Models\Event;
 use App\Models\Post;
 use App\Models\User;
 use Database\Seeders\OzBandungSeeder;
@@ -24,7 +25,7 @@ it('imports firebase listeners once and leaves existing accounts alone', functio
     $dewi = User::where('google_id', '111')->sole();
     expect($dewi->email)->toBe('new@example.com')
         ->and($dewi->email_verified_at)->not->toBeNull()
-        ->and($dewi->created_at->toDateString())->toBe('2026-11-02')
+        ->and($dewi->created_at->format('Y-m-d H:i'))->toBe('2026-11-02 17:00')
         ->and($existing->fresh()->name)->toBe('Already Here')
         ->and($existing->fresh()->google_id)->toBeNull()
         ->and(User::count())->toBe(2);
@@ -49,6 +50,7 @@ it('imports published cms news once, keeping slugs and mapping health to science
     expect($post->category)->toBe(PostCategory::Science)
         ->and($post->author_id)->toBe($author->id)
         ->and($post->isPublished())->toBeTrue()
+        ->and($post->published_at->format('Y-m-d H:i'))->toBe('2026-11-01 10:00')
         ->and($post->wasUpdatedAfterPublishing())->toBeFalse()
         ->and($post->body)->toBe('<p>Isi.</p>');
 });
@@ -70,4 +72,24 @@ it('imports cms drafts from a file as unpublished posts without a publish date',
         ->and($post->body)->toBe('<p>Draf.</p>');
 
     unlink(base_path($file));
+});
+
+it('imports cms activities as events with the cover as poster', function () {
+    $this->seed([RolesAndPermissionsSeeder::class, OzBandungSeeder::class]);
+
+    Http::fake(['cms.test/api/activities*' => Http::response(['docs' => [[
+        'title' => 'Forestra 2026', 'slug' => 'forestra-2026', 'organizer' => 'OZ Radio Bandung', 'venue' => 'Orchid Forest Cikole',
+        'summary' => 'Kembali & lebih besar.', 'bodyHtml' => '<p>Isi.</p>', 'startDate' => '2026-08-28T17:00:00.000Z', 'endDate' => null,
+        'createdAt' => '2026-08-01T02:00:00.000Z', 'updatedAt' => '2026-08-01T02:00:00.000Z',
+    ]]])]);
+
+    $this->artisan('oz:import-cms-activities', ['--cms' => 'https://cms.test'])->assertSuccessful();
+    $this->artisan('oz:import-cms-activities', ['--cms' => 'https://cms.test'])->assertSuccessful();
+
+    $event = Event::where('slug', 'forestra-2026')->sole();
+    expect($event->is_oz_event)->toBeTrue()
+        ->and($event->location)->toBe('Orchid Forest Cikole')
+        ->and($event->start_date->format('Y-m-d H:i'))->toBe('2026-08-29 00:00')
+        ->and($event->end_date)->toBeNull()
+        ->and($event->description)->toBe('<p>Kembali &amp; lebih besar.</p><p>Isi.</p>');
 });

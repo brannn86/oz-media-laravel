@@ -8,6 +8,7 @@ use App\Models\Post;
 use App\Models\Station;
 use App\Models\User;
 use Illuminate\Console\Command;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
@@ -70,11 +71,11 @@ class ImportCmsNews extends Command
                     'image_credit' => isset($doc['image']) ? ($doc['sourceName'] ?? null) : null,
                     'status' => $draft ? PostStatus::Draft : PostStatus::Published,
                     // A draft's old CMS date is stale; left empty, publishing stamps it with the real time.
-                    'published_at' => $draft ? null : ($doc['publishedAt'] ?? $doc['createdAt']),
+                    'published_at' => $draft ? null : $this->localTime($doc['publishedAt'] ?? $doc['createdAt']),
                     'source_name' => $doc['sourceName'] ?? null,
                     'source_url' => $doc['sourceUrl'] ?? null,
-                    'created_at' => $doc['createdAt'],
-                    'updated_at' => $doc['updatedAt'],
+                    'created_at' => $this->localTime($doc['createdAt']),
+                    'updated_at' => $this->localTime($doc['updatedAt']),
                 ])->save();
 
                 if (filled($doc['image']['url'] ?? null)) {
@@ -95,5 +96,13 @@ class ImportCmsNews extends Command
         $this->components->info("Imported {$created} articles, skipped {$skipped}, {$imageFailures} images failed.");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * The CMS sends UTC; Eloquent stores a date's wall time as-is, so convert to WIB first.
+     */
+    public static function localTime(string $time): Carbon
+    {
+        return Carbon::parse($time)->setTimezone(config('app.timezone'));
     }
 }
