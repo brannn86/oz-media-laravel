@@ -12,7 +12,7 @@ it('imports firebase listeners once and leaves existing accounts alone', functio
     $file = 'storage/framework/testing/firebase-users.json';
     @mkdir(base_path(dirname($file)), recursive: true);
     file_put_contents(base_path($file), json_encode([
-        ['uid' => 'a', 'email' => 'New@Example.com', 'name' => 'Dewi', 'photoUrl' => 'https://lh3.googleusercontent.com/x', 'disabled' => false, 'googleId' => '111', 'createdAt' => 'Mon, 02 Nov 2026 10:00:00 GMT'],
+        ['uid' => 'a', 'email' => 'New@Example.com', 'name' => 'Dewi', 'photoUrl' => 'https://lh3.googleusercontent.com/'.str_repeat('x', 1100), 'disabled' => false, 'googleId' => '111', 'createdAt' => 'Mon, 02 Nov 2026 10:00:00 GMT'],
         ['uid' => 'b', 'email' => 'old@example.com', 'name' => 'Someone Else', 'disabled' => false, 'googleId' => '222', 'createdAt' => 'Mon, 02 Nov 2026 10:00:00 GMT'],
         ['uid' => 'c', 'email' => 'gone@example.com', 'name' => 'Disabled', 'disabled' => true, 'googleId' => '333', 'createdAt' => 'Mon, 02 Nov 2026 10:00:00 GMT'],
     ]));
