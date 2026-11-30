@@ -1,0 +1,53 @@
+<?php
+
+use App\Enums\PostCategory;
+use App\Models\Post;
+use App\Models\User;
+use Database\Seeders\OzBandungSeeder;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Support\Facades\Http;
+
+it('imports firebase listeners once and leaves existing accounts alone', function () {
+    $existing = User::factory()->create(['email' => 'old@example.com', 'name' => 'Already Here']);
+    $file = 'storage/framework/testing/firebase-users.json';
+    @mkdir(base_path(dirname($file)), recursive: true);
+    file_put_contents(base_path($file), json_encode([
+        ['uid' => 'a', 'email' => 'New@Example.com', 'name' => 'Dewi', 'photoUrl' => 'https://lh3.googleusercontent.com/x', 'disabled' => false, 'googleId' => '111', 'createdAt' => 'Mon, 02 Nov 2026 10:00:00 GMT'],
+        ['uid' => 'b', 'email' => 'old@example.com', 'name' => 'Someone Else', 'disabled' => false, 'googleId' => '222', 'createdAt' => 'Mon, 02 Nov 2026 10:00:00 GMT'],
+        ['uid' => 'c', 'email' => 'gone@example.com', 'name' => 'Disabled', 'disabled' => true, 'googleId' => '333', 'createdAt' => 'Mon, 02 Nov 2026 10:00:00 GMT'],
+    ]));
+
+    $this->artisan('oz:import-firebase-users', ['file' => $file])->assertSuccessful();
+    $this->artisan('oz:import-firebase-users', ['file' => $file])->assertSuccessful();
+
+    $dewi = User::where('google_id', '111')->sole();
+    expect($dewi->email)->toBe('new@example.com')
+        ->and($dewi->email_verified_at)->not->toBeNull()
+        ->and($dewi->created_at->toDateString())->toBe('2026-11-02')
+        ->and($existing->fresh()->name)->toBe('Already Here')
+        ->and($existing->fresh()->google_id)->toBeNull()
+        ->and(User::count())->toBe(2);
+
+    unlink(base_path($file));
+});
+
+it('imports published cms news once, keeping slugs and mapping health to science', function () {
+    $this->seed([RolesAndPermissionsSeeder::class, OzBandungSeeder::class]);
+    $author = User::factory()->create(['name' => 'Jeday']);
+
+    Http::fake(['cms.test/api/news*' => Http::response(['hasNextPage' => false, 'docs' => [[
+        'title' => 'Sehat Itu Mahal', 'slug' => 'sehat-itu-mahal', 'category' => 'health', 'authorName' => 'Jeday',
+        'summary' => 'Ringkas.', 'bodyHtml' => '<p>Isi.</p>', 'sourceName' => 'ANTARA', 'sourceUrl' => 'https://antaranews.com',
+        'publishedAt' => '2026-11-01T03:00:00.000Z', 'createdAt' => '2026-11-01T02:00:00.000Z', 'updatedAt' => '2026-11-01T02:00:00.000Z',
+    ]]])]);
+
+    $this->artisan('oz:import-cms-news', ['--cms' => 'https://cms.test'])->assertSuccessful();
+    $this->artisan('oz:import-cms-news', ['--cms' => 'https://cms.test'])->assertSuccessful();
+
+    $post = Post::where('slug', 'sehat-itu-mahal')->sole();
+    expect($post->category)->toBe(PostCategory::Science)
+        ->and($post->author_id)->toBe($author->id)
+        ->and($post->isPublished())->toBeTrue()
+        ->and($post->wasUpdatedAfterPublishing())->toBeFalse()
+        ->and($post->body)->toBe('<p>Isi.</p>');
+});
