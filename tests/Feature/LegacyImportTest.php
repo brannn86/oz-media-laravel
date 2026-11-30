@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\PostCategory;
+use App\Enums\PostStatus;
 use App\Models\Post;
 use App\Models\User;
 use Database\Seeders\OzBandungSeeder;
@@ -50,4 +51,23 @@ it('imports published cms news once, keeping slugs and mapping health to science
         ->and($post->isPublished())->toBeTrue()
         ->and($post->wasUpdatedAfterPublishing())->toBeFalse()
         ->and($post->body)->toBe('<p>Isi.</p>');
+});
+
+it('imports cms drafts from a file as unpublished posts without a publish date', function () {
+    $this->seed([RolesAndPermissionsSeeder::class, OzBandungSeeder::class]);
+    $file = 'storage/framework/testing/cms-drafts.json';
+    @mkdir(base_path(dirname($file)), recursive: true);
+    file_put_contents(base_path($file), json_encode([[
+        '_status' => 'draft', 'title' => 'Belum Terbit', 'slug' => 'belum-terbit', 'category' => 'sports', 'summary' => 'Nanti.',
+        'bodyHtml' => '<p>Draf.</p>', 'publishedAt' => '2026-07-01T01:00:00+00:00', 'createdAt' => '2026-06-30T01:00:00+00:00', 'updatedAt' => '2026-06-30T01:00:00+00:00',
+    ]]));
+
+    $this->artisan('oz:import-cms-news', ['--file' => $file])->assertSuccessful();
+
+    $post = Post::where('slug', 'belum-terbit')->sole();
+    expect($post->status)->toBe(PostStatus::Draft)
+        ->and($post->published_at)->toBeNull()
+        ->and($post->body)->toBe('<p>Draf.</p>');
+
+    unlink(base_path($file));
 });

@@ -12,15 +12,17 @@ use Illuminate\Support\Facades\Http;
 use Throwable;
 
 /**
- * One-off migration of OZ News from the old Payload CMS (public REST API, so
- * only published articles). Slugs are kept, so old article links still work.
+ * One-off migration of OZ News from the old Payload CMS: published articles
+ * from its public REST API, drafts from a JSON export (--file). Slugs are
+ * kept, so old article links still work.
  * Safe to run again: an article whose slug already exists is skipped.
  */
 class ImportCmsNews extends Command
 {
     protected $signature = 'oz:import-cms-news
         {--cms=https://cms.ozmedianet.com : Payload CMS address}
-        {--station=oz-bandung : Station the articles belong to}';
+        {--station=oz-bandung : Station the articles belong to}
+        {--file= : Read articles from this JSON file (same shape as the API docs) instead of the CMS}';
 
     protected $description = 'Import published OZ News articles and their images from the old Payload CMS';
 
@@ -38,10 +40,12 @@ class ImportCmsNews extends Command
         $page = 1;
 
         do {
-            $response = Http::timeout(30)->acceptJson()
-                ->get(rtrim((string) $this->option('cms'), '/').'/api/news', ['limit' => 100, 'depth' => 1, 'page' => $page, 'sort' => 'publishedAt'])
-                ->throw()
-                ->json();
+            // The public API only serves published articles; drafts come exported from the CMS database.
+            $response = $this->option('file')
+                ? ['docs' => json_decode((string) file_get_contents(base_path((string) $this->option('file'))), true, flags: JSON_THROW_ON_ERROR)]
+                : Http::timeout(30)->acceptJson()->get(rtrim((string) $this->option('cms'), '/').'/api/news', ['limit' => 100, 'depth' => 1, 'page' => $page, 'sort' => 'publishedAt'])
+                    ->throw()
+                    ->json();
 
             foreach ($response['docs'] ?? [] as $doc) {
                 if ($station->posts()->where('slug', $doc['slug'])->exists()) {
@@ -50,6 +54,7 @@ class ImportCmsNews extends Command
                     continue;
                 }
 
+                $draft = ($doc['_status'] ?? 'published') === 'draft';
                 $post = new Post;
                 $post->forceFill([
                     'station_id' => $station->id,
@@ -63,8 +68,9 @@ class ImportCmsNews extends Command
                     'image_caption' => $doc['image']['alt'] ?? null,
                     // shortcut: the old CMS had no image credit, so the source stands in; editors must add one when they next edit.
                     'image_credit' => isset($doc['image']) ? ($doc['sourceName'] ?? null) : null,
-                    'status' => PostStatus::Published,
-                    'published_at' => $doc['publishedAt'] ?? $doc['createdAt'],
+                    'status' => $draft ? PostStatus::Draft : PostStatus::Published,
+                    // A draft's old CMS date is stale; left empty, publishing stamps it with the real time.
+                    'published_at' => $draft ? null : ($doc['publishedAt'] ?? $doc['createdAt']),
                     'source_name' => $doc['sourceName'] ?? null,
                     'source_url' => $doc['sourceUrl'] ?? null,
                     'created_at' => $doc['createdAt'],
