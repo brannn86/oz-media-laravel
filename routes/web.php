@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Public\CorporateController;
+use App\Http\Controllers\Public\SitemapController;
 use App\Http\Controllers\Public\StationController;
 use App\Http\Controllers\Public\StationNewsController;
 use App\Http\Controllers\Public\StationProfileController;
@@ -10,8 +11,12 @@ use Illuminate\Support\Facades\Route;
 
 // The public site, pinned to the main domain when MAIN_DOMAIN is set (so it
 // doesn't also answer on the admin and studio domains); any host otherwise.
+// Every domain answers: the main site points to its sitemap, admin and studio say keep out.
+Route::get('robots.txt', [SitemapController::class, 'robots'])->name('robots');
+
 Route::domain(config('oz.domains.main'))->group(function () {
     Route::get('/', CorporateController::class)->name('home');
+    Route::get('sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
 
     require __DIR__.'/settings.php';
 

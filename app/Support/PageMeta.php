@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Station;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Str;
 
@@ -45,10 +46,24 @@ final class PageMeta implements Arrayable
         return [
             'title' => $this->title,
             'description' => $this->description ? Str::limit(Str::squish(html_entity_decode(strip_tags(str_replace('<', ' <', $this->description)), ENT_QUOTES | ENT_HTML5)), 200) : null,
-            'image' => $this->image,
+            'image' => $this->image ?? self::shareImage(),
             'type' => $this->type,
             'url' => $this->url ?? request()->url(),
             'published_at' => $this->publishedAt,
         ];
+    }
+
+    /**
+     * The link-preview card for pages without their own picture: the
+     * station's (public/images/share/{slug}.png), or OZ Media's.
+     */
+    private static function shareImage(): string
+    {
+        $station = request()->route('station');
+        $brand = $station instanceof Station && is_file(public_path("images/share/{$station->slug}.png"))
+            ? $station->slug
+            : 'oz-media';
+
+        return asset("images/share/{$brand}.png");
     }
 }
