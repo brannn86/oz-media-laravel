@@ -81,9 +81,13 @@ it('imports cms activities as events with the cover as poster', function () {
         'title' => 'Forestra 2026', 'slug' => 'forestra-2026', 'organizer' => 'OZ Radio Bandung', 'venue' => 'Orchid Forest Cikole',
         'summary' => 'Kembali & lebih besar.', 'bodyHtml' => '<p>Isi.</p>', 'startDate' => '2026-08-28T17:00:00.000Z', 'endDate' => null,
         'createdAt' => '2026-08-01T02:00:00.000Z', 'updatedAt' => '2026-08-01T02:00:00.000Z',
+        'gallery' => [['url' => 'http://127.0.0.1:1/unreachable.jpg']],
     ]]])]);
 
-    $this->artisan('oz:import-cms-activities', ['--cms' => 'https://cms.test'])->assertSuccessful();
+    // The photo can't be fetched: reported, and the event still comes in.
+    $this->artisan('oz:import-cms-activities', ['--cms' => 'https://cms.test'])
+        ->expectsOutputToContain('gallery photo not copied')
+        ->assertSuccessful();
     $this->artisan('oz:import-cms-activities', ['--cms' => 'https://cms.test'])->assertSuccessful();
 
     $event = Event::where('slug', 'forestra-2026')->sole();

@@ -4,6 +4,8 @@ use App\Models\Event;
 use App\Models\Station;
 use Database\Seeders\OzBandungSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -43,4 +45,19 @@ it('404s events that belong to another station or do not exist', function () {
 
     $this->get("/oz-bandung/events/{$elsewhere->slug}")->assertNotFound();
     $this->get('/oz-bandung/events/no-such-event')->assertNotFound();
+});
+
+it('lists the poster then the gallery photos, in order, for the carousel', function () {
+    Storage::fake(config('media-library.disk_name'));
+    $event = Event::factory()->for($this->station)->create();
+    $event->addMedia(UploadedFile::fake()->image('poster.jpg'))->toMediaCollection('poster');
+    $event->addMedia(UploadedFile::fake()->image('stage.jpg'))->toMediaCollection('gallery');
+    $event->addMedia(UploadedFile::fake()->image('crowd.jpg'))->toMediaCollection('gallery');
+
+    $this->get("/oz-bandung/events/{$event->slug}")
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('event.photos', 3)
+            ->where('event.photos.0.url', fn (string $url) => str_contains($url, 'poster'))
+            ->where('event.photos.1.url', fn (string $url) => str_contains($url, 'stage'))
+            ->where('event.photos.2.url', fn (string $url) => str_contains($url, 'crowd')));
 });

@@ -13,9 +13,10 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * `media` queue (config/media-library.php `queue_name`).
  *
  * Each model lists its collections in webpImageCollections(): name =>
- * [max width, max height, legacy column]. The legacy column is the image path
- * saved before Media Library existed; it stays as a fallback so older
- * uploads keep showing until they are re-uploaded.
+ * [max width, max height, legacy column, many?]. The legacy column is the
+ * image path saved before Media Library existed; it stays as a fallback so
+ * older uploads keep showing until they are re-uploaded. A collection holds
+ * one image unless `many` is true.
  *
  * @mixin Model
  */
@@ -24,16 +25,19 @@ trait HasWebpImages
     use InteractsWithMedia;
 
     /**
-     * @return array<string, array{0: int, 1: int, 2: string|null}>
+     * @return array<string, array{0: int, 1: int, 2: string|null, 3?: bool}>
      */
     abstract protected function webpImageCollections(): array;
 
     public function registerMediaCollections(): void
     {
-        foreach (array_keys($this->webpImageCollections()) as $collection) {
-            $this->addMediaCollection($collection)
-                ->singleFile()
+        foreach ($this->webpImageCollections() as $collection => $spec) {
+            $media = $this->addMediaCollection($collection)
                 ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+
+            if (! ($spec[3] ?? false)) {
+                $media->singleFile();
+            }
         }
     }
 

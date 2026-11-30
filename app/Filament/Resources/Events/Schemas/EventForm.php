@@ -87,6 +87,14 @@ class EventForm
                                             ->image()
                                             ->imageEditor()
                                             ->maxSize(4096),
+                                        SpatieMediaLibraryFileUpload::make('gallery')
+                                            ->collection('gallery')
+                                            ->label('More photos')
+                                            ->helperText('Follow the poster in the photo carousel on the event page. Drag to reorder.')
+                                            ->image()
+                                            ->multiple()
+                                            ->reorderable()
+                                            ->maxSize(4096),
                                     ]),
                             ]),
                     ]),

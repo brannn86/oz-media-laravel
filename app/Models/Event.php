@@ -73,11 +73,15 @@ class Event extends Model implements HasMedia
 
     /**
      * Event poster: WebP up to 1200x1600, falling back to the old `poster_image` column.
+     * Gallery: any number of photos that follow the poster in the page's carousel.
      *
-     * @return array<string, array{0: int, 1: int, 2: string|null}>
+     * @return array<string, array{0: int, 1: int, 2: string|null, 3?: bool}>
      */
     protected function webpImageCollections(): array
     {
-        return ['poster' => [1200, 1600, 'poster_image']];
+        return [
+            'poster' => [1200, 1600, 'poster_image'],
+            'gallery' => [1920, 1080, null, true],
+        ];
     }
 }

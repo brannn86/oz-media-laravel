@@ -131,6 +131,8 @@ export type StationEvent = {
     ends_at: string | null;
     description: string | null;
     poster_url: string | null;
+    /** The poster, then the gallery: the page's photo carousel. */
+    photos: { url: string; thumb_url: string }[];
     ticket_url: string | null;
 };
 

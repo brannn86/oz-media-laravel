@@ -7,7 +7,7 @@ import {
     Users,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { CoverImage } from '@/components/station/cover-image';
+import { EventGallery } from '@/components/station/event-gallery';
 import { DateBlock, EventRow } from '@/components/station/event-row';
 import { ShareBar } from '@/components/station/share-bar';
 import { formatDate, formatTime, formatWeekday } from '@/lib/wib';
@@ -88,12 +88,10 @@ export default function StationEventShow() {
 
                 <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
                     <div className="min-w-0">
-                        {event.poster_url && (
-                            <CoverImage
-                                src={event.poster_url}
-                                label={event.title}
-                                alt={`Poster for ${event.title}`}
-                                className="aspect-video w-full rounded-2xl"
+                        {event.photos.length > 0 && (
+                            <EventGallery
+                                photos={event.photos}
+                                title={event.title}
                             />
                         )}
                         {event.description ? (
@@ -104,7 +102,7 @@ export default function StationEventShow() {
                                 }}
                             />
                         ) : (
-                            !event.poster_url && (
+                            event.photos.length === 0 && (
                                 <p className="text-lg text-oz-ink">
                                     More details soon. Follow our socials to
                                     hear first.

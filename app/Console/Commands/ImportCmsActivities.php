@@ -10,15 +10,17 @@ use Throwable;
 
 /**
  * One-off migration of the old Payload CMS "on-ground activities" into events
- * (public REST API, so published ones only). Events here are simpler: the
- * category, gallery, lineup, partners, hosts and recap video are not carried
- * over. Safe to run again: an event whose slug already exists is skipped.
+ * (public REST API, so published ones only), with the cover as poster and
+ * the extra photos as the gallery. Events here are simpler: the category,
+ * lineup, partners, hosts and recap video are not carried over. Safe to run
+ * again: an event whose slug already exists is skipped.
  */
 class ImportCmsActivities extends Command
 {
     protected $signature = 'oz:import-cms-activities
         {--cms=https://cms.ozmedianet.com : Payload CMS address}
-        {--station=oz-bandung : Station the events belong to}';
+        {--station=oz-bandung : Station the events belong to}
+        {--skip=* : Slugs to leave out}';
 
     protected $description = 'Import published on-ground activities and their cover photos from the old Payload CMS as events';
 
@@ -40,7 +42,18 @@ class ImportCmsActivities extends Command
         $created = $skipped = $imageFailures = 0;
 
         foreach ($docs as $doc) {
-            if ($station->events()->where('slug', $doc['slug'])->exists()) {
+            if (in_array($doc['slug'], $this->option('skip'), true)) {
+                continue;
+            }
+
+            $existing = $station->events()->where('slug', $doc['slug'])->first();
+
+            if ($existing !== null) {
+                // Imported before the gallery existed: bring its photos over once.
+                if (! $existing->hasMedia('gallery')) {
+                    $imageFailures += $this->copyGallery($existing, $doc);
+                }
+
                 $skipped++;
 
                 continue;
@@ -73,11 +86,37 @@ class ImportCmsActivities extends Command
                 }
             }
 
+            $imageFailures += $this->copyGallery($event, $doc);
             $created++;
         }
 
         $this->components->info("Imported {$created} events, skipped {$skipped}, {$imageFailures} images failed.");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * The activity's "more photos", in their CMS order. Returns how many failed.
+     *
+     * @param  array<string, mixed>  $doc
+     */
+    private function copyGallery(Event $event, array $doc): int
+    {
+        $failures = 0;
+
+        foreach ($doc['gallery'] ?? [] as $photo) {
+            if (blank($photo['url'] ?? null)) {
+                continue;
+            }
+
+            try {
+                $event->addMediaFromUrl($photo['url'])->toMediaCollection('gallery');
+            } catch (Throwable $e) {
+                $failures++;
+                $this->components->warn("{$doc['slug']}: gallery photo not copied ({$e->getMessage()})");
+            }
+        }
+
+        return $failures;
     }
 }
