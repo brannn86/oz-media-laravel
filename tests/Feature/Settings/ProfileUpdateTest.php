@@ -10,15 +10,11 @@ class ProfileUpdateTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_profile_page_is_displayed()
+    public function test_old_settings_addresses_redirect_to_the_station_profile()
     {
-        $user = User::factory()->create();
-
-        $response = $this
-            ->actingAs($user)
-            ->get(route('profile.edit'));
-
-        $response->assertOk();
+        $this->get('/settings')->assertRedirect('/oz-bandung/profile');
+        $this->get('/settings/profile')->assertRedirect('/oz-bandung/profile');
+        $this->get('/settings/appearance')->assertRedirect('/oz-bandung/profile');
     }
 
     public function test_profile_information_can_be_updated()

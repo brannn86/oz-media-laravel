@@ -1,11 +1,12 @@
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { ArrowUpRight, Coins, Flame, ShieldCheck } from 'lucide-react';
-import type { ReactNode } from 'react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import { useLive } from '@/components/live/live-context';
+import DeleteUser from '@/components/delete-user';
 import PasswordInput from '@/components/password-input';
 import { ListenerAvatar } from '@/components/station/account-menu';
 import { ListenerDetailsFields } from '@/components/station/listener-details-fields';
+import { SettingsCard } from '@/components/station/settings-card';
 import {
     OzField,
     ozInputClass,
@@ -17,7 +18,6 @@ import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
 import { formatDate } from '@/lib/wib';
-import { edit as editSecurity } from '@/routes/security';
 import stationRoutes from '@/routes/station';
 import { update as updatePassword } from '@/routes/user-password';
 import { send as sendVerification } from '@/routes/verification';
@@ -247,13 +247,25 @@ export default function StationProfile() {
                                                 ? 'on'
                                                 : 'off'}
                                         </p>
-                                        <a
-                                            href={editSecurity.url()}
+                                        <Link
+                                            href={stationRoutes.profile.security(
+                                                station.slug,
+                                            )}
                                             className={ozSecondaryButtonClass}
                                         >
                                             Manage security
-                                        </a>
+                                        </Link>
                                     </div>
+                                </SettingsCard>
+                            )}
+
+                            {/* Deleting asks for the password; Google-only accounts have none. */}
+                            {account.has_password && (
+                                <SettingsCard
+                                    title="Delete account"
+                                    text="Your account, OZ Poin and history go for good. This can't be undone."
+                                >
+                                    <DeleteUser />
                                 </SettingsCard>
                             )}
                         </div>
@@ -261,26 +273,6 @@ export default function StationProfile() {
                 </div>
             </section>
         </>
-    );
-}
-
-function SettingsCard({
-    title,
-    text,
-    children,
-}: {
-    title: string;
-    text?: string;
-    children: ReactNode;
-}) {
-    return (
-        <section className="rounded-[2rem] bg-oz-white p-6 sm:p-8">
-            <h3 className="font-oz-display text-2xl font-extrabold tracking-tight">
-                {title}
-            </h3>
-            {text && <p className="mt-1 text-oz-ink">{text}</p>}
-            <div className="mt-6">{children}</div>
-        </section>
     );
 }
 

@@ -6,7 +6,9 @@ use App\Http\Controllers\Public\SitemapController;
 use App\Http\Controllers\Public\StationController;
 use App\Http\Controllers\Public\StationNewsController;
 use App\Http\Controllers\Public\StationProfileController;
+use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Middleware\ShareStationContext;
+use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
 
 // The public site, pinned to the main domain when MAIN_DOMAIN is set (so it
@@ -52,5 +54,8 @@ Route::domain(config('oz.domains.main'))->group(function () {
             Route::get('about', [StationController::class, 'about'])->name('about');
             Route::get('privacy', [StationController::class, 'privacy'])->name('privacy');
             Route::get('profile', StationProfileController::class)->middleware('auth')->name('profile');
+            Route::get('profile/security', [SecurityController::class, 'edit'])
+                ->middleware(['auth', 'verified', RequirePassword::class])
+                ->name('profile.security');
         });
 });

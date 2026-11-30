@@ -3,6 +3,8 @@
 namespace Tests\Feature\Settings;
 
 use App\Models\User;
+use Database\Seeders\OzBandungSeeder;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -12,6 +14,23 @@ use Tests\TestCase;
 class SecurityTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed([RolesAndPermissionsSeeder::class, OzBandungSeeder::class]);
+    }
+
+    private function securityUrl(): string
+    {
+        return route('station.profile.security', 'oz-bandung');
+    }
+
+    public function test_old_settings_address_redirects_to_the_station_security_page()
+    {
+        $this->get('/settings/security')->assertRedirect('/oz-bandung/profile/security');
+    }
 
     public function test_security_page_is_displayed()
     {
@@ -29,9 +48,9 @@ class SecurityTest extends TestCase
 
         $this->actingAs($user)
             ->withSession(['auth.password_confirmed_at' => time()])
-            ->get(route('security.edit'))
+            ->get($this->securityUrl())
             ->assertInertia(fn (Assert $page) => $page
-                ->component('settings/security')
+                ->component('station/security')
                 ->where('canManagePasskeys', true)
                 ->where('passkeys', [])
                 ->where('canManageTwoFactor', true)
@@ -51,7 +70,7 @@ class SecurityTest extends TestCase
         ]);
 
         $response = $this->actingAs($user)
-            ->get(route('security.edit'));
+            ->get($this->securityUrl());
 
         $response->assertRedirect(route('password.confirm'));
     }
@@ -66,10 +85,10 @@ class SecurityTest extends TestCase
 
         $this->actingAs($user)
             ->withSession(['auth.password_confirmed_at' => time()])
-            ->get(route('security.edit'))
+            ->get($this->securityUrl())
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('settings/security')
+                ->component('station/security')
                 ->where('canManagePasskeys', false)
                 ->where('passkeys', [])
                 ->where('canManageTwoFactor', false)
@@ -84,7 +103,7 @@ class SecurityTest extends TestCase
 
         $response = $this
             ->actingAs($user)
-            ->from(route('security.edit'))
+            ->from($this->securityUrl())
             ->put(route('user-password.update'), [
                 'current_password' => 'password',
                 'password' => 'new-password',
@@ -93,7 +112,7 @@ class SecurityTest extends TestCase
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect(route('security.edit'));
+            ->assertRedirect($this->securityUrl());
 
         $this->assertTrue(Hash::check('new-password', $user->refresh()->password));
     }
@@ -104,7 +123,7 @@ class SecurityTest extends TestCase
 
         $response = $this
             ->actingAs($user)
-            ->from(route('security.edit'))
+            ->from($this->securityUrl())
             ->put(route('user-password.update'), [
                 'current_password' => 'wrong-password',
                 'password' => 'new-password',
@@ -113,6 +132,6 @@ class SecurityTest extends TestCase
 
         $response
             ->assertSessionHasErrors('current_password')
-            ->assertRedirect(route('security.edit'));
+            ->assertRedirect($this->securityUrl());
     }
 }
