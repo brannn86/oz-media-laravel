@@ -19,7 +19,7 @@ enum PointReason: string implements HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Listening => 'Listening',
             self::StreakBonus => 'Daily streak bonus',
             self::SongRequestApproved => 'Song request approved',
@@ -27,7 +27,7 @@ enum PointReason: string implements HasLabel
             self::Redemption => 'Reward redeemed',
             self::RedemptionRefund => 'Redemption refunded',
             self::Adjustment => 'Adjustment by OZ',
-        };
+        });
     }
 
     /**

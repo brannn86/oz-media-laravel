@@ -21,7 +21,7 @@ class SecurityController extends Controller
     public function edit(TwoFactorAuthenticationRequest $request, Station $station): Response
     {
         $props = [
-            'meta' => PageMeta::make("Security | {$station->name}", "Two-factor authentication and passkeys for your {$station->name} account."),
+            'meta' => PageMeta::make(__('Security')." | {$station->name}", __('Two-factor authentication and passkeys for your :station account.', ['station' => $station->name])),
             'canManageTwoFactor' => Features::canManageTwoFactorAuthentication(),
             'canManagePasskeys' => Features::canManagePasskeys(),
             'passkeys' => Features::canManagePasskeys()

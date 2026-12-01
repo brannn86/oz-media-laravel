@@ -26,18 +26,18 @@ class RedeemRewardAction
     public function handle(User $user, Reward $reward, Station $station, ?string $note = null): RewardRedemption
     {
         if (filled($note) && mb_strlen((string) $note) > 500) {
-            throw ValidationException::withMessages(['note' => 'Keep the note under 500 characters.']);
+            throw ValidationException::withMessages(['note' => __('Keep the note under 500 characters.')]);
         }
 
         return DB::transaction(function () use ($user, $reward, $station, $note): RewardRedemption {
             $locked = Reward::query()->whereKey($reward->getKey())->lockForUpdate()->firstOrFail();
 
             if (! $locked->is_active || ($locked->station_id !== null && $locked->station_id !== $station->id)) {
-                throw ValidationException::withMessages(['reward' => 'This reward is not available.']);
+                throw ValidationException::withMessages(['reward' => __('This reward is not available.')]);
             }
 
             if (! $locked->isInStock()) {
-                throw ValidationException::withMessages(['reward' => 'Sorry, this reward just ran out.']);
+                throw ValidationException::withMessages(['reward' => __('Sorry, this reward just ran out.')]);
             }
 
             $this->spend->handle($user, $locked->points_cost, PointReason::Redemption, $station, [

@@ -29,13 +29,13 @@ class SendReactionAction
     public function handle(Station $station, ReactionType $type, string $viewerKey): void
     {
         if (! $station->hasVideoStream()) {
-            throw ValidationException::withMessages(['type' => 'Reactions open when the station has a video livestream.']);
+            throw ValidationException::withMessages(['type' => __('Reactions open when the station has a video livestream.')]);
         }
 
         $key = "reaction:{$station->id}:".hash('sha256', $viewerKey);
 
         if (! RateLimiter::attempt($key, (int) config('oz.reactions.max'), fn () => true, (int) config('oz.reactions.per_seconds'))) {
-            throw new ThrottleRequestsException('Easy there!', null, ['Retry-After' => RateLimiter::availableIn($key)]);
+            throw new ThrottleRequestsException(__('Easy there!'), null, ['Retry-After' => RateLimiter::availableIn($key)]);
         }
 
         RecordReaction::dispatch($station->id, $type->value, now('Asia/Jakarta')->toDateString());

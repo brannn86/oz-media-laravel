@@ -24,7 +24,7 @@ class ResolveGoogleListenerAction
 
         if (blank($email)) {
             throw ValidationException::withMessages([
-                'email' => 'Your Google account did not share an email address.',
+                'email' => __('Your Google account did not share an email address.'),
             ]);
         }
 
@@ -36,7 +36,7 @@ class ResolveGoogleListenerAction
         // around a staff member's password and two-factor authentication.
         if ($user->exists && $user->isStaff()) {
             throw ValidationException::withMessages([
-                'email' => 'Staff accounts sign in with email and password.',
+                'email' => __('Staff accounts sign in with email and password.'),
             ]);
         }
 

@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Head, usePage } from '@inertiajs/react';
 import { LoaderCircle, Pause, Play, RotateCcw } from 'lucide-react';
 import { AudioVisualizer } from '@/components/player/audio-visualizer';
@@ -66,11 +67,11 @@ function Sunset() {
 
     const label = needsTap
         ? status === 'error'
-            ? 'Try the radio again'
-            : 'Tap to start the radio'
+            ? t('Try the radio again')
+            : t('Tap to start the radio')
         : active
-          ? 'Pause the radio'
-          : 'Play the radio';
+          ? t('Pause the radio')
+          : t('Play the radio');
 
     return (
         <div className="relative w-[min(100%-8px,460px)] flex-1 pb-10">
@@ -146,17 +147,19 @@ function Sunset() {
                 {available ? (
                     <>
                         <p className="text-xs font-semibold tracking-[0.02em] text-[var(--bali-gold)] lowercase">
-                            {track ? 'Now playing' : 'On air'}
+                            {track ? t('Now playing') : t('On air')}
                         </p>
                         <p className="mt-2 font-oz-display text-[22px] leading-tight font-bold max-[360px]:text-lg">
                             <Marquee>{track?.title ?? station.name}</Marquee>
                         </p>
                         <p className="mt-1 text-sm text-[var(--bali-sand)]/75">
-                            <Marquee>{track?.artist ?? 'Live radio'}</Marquee>
+                            <Marquee>
+                                {track?.artist ?? t('Live radio')}
+                            </Marquee>
                         </p>
                         {status === 'error' && (
                             <p className="mt-2 text-sm font-semibold text-[var(--bali-gold)]">
-                                The stream isn't answering.
+                                {t("The stream isn't answering.")}
                             </p>
                         )}
                         <div className="mt-3 flex items-center justify-between gap-3">
@@ -184,7 +187,7 @@ function Sunset() {
                     </>
                 ) : (
                     <p className="py-2 text-center font-oz-display text-[22px] leading-tight font-bold">
-                        The live stream is coming soon.
+                        {t('The live stream is coming soon.')}
                     </p>
                 )}
             </div>

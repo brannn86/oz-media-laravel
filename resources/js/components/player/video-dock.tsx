@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Headphones, Maximize2, Minimize2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
@@ -59,7 +60,7 @@ export function VideoDock() {
             {expanded && (
                 <button
                     type="button"
-                    aria-label="Shrink video"
+                    aria-label={t('Shrink video')}
                     onClick={() => player.setVideoLayout('docked')}
                     className="fixed inset-0 z-30 bg-oz-black/70"
                 />
@@ -98,8 +99,8 @@ export function VideoDock() {
                                 onClick={() =>
                                     player.setVideoLayout('expanded')
                                 }
-                                aria-label="Enlarge video"
-                                title="Enlarge video"
+                                aria-label={t('Enlarge video')}
+                                title={t('Enlarge video')}
                                 className="grid size-8 place-items-center rounded-full hover:bg-oz-white/10 focus-visible:ring-2 focus-visible:ring-oz-yellow focus-visible:outline-none"
                             >
                                 <Maximize2 className="size-4" />
@@ -109,7 +110,7 @@ export function VideoDock() {
                             <button
                                 type="button"
                                 onClick={() => player.setVideoLayout('docked')}
-                                aria-label="Shrink video"
+                                aria-label={t('Shrink video')}
                                 className="grid size-8 place-items-center rounded-full hover:bg-oz-white/10 focus-visible:ring-2 focus-visible:ring-oz-yellow focus-visible:outline-none"
                             >
                                 <Minimize2 className="size-4" />
@@ -118,7 +119,7 @@ export function VideoDock() {
                         <button
                             type="button"
                             onClick={player.stop}
-                            aria-label="Close video"
+                            aria-label={t('Close video')}
                             className="grid size-8 place-items-center rounded-full hover:bg-oz-white/10 focus-visible:ring-2 focus-visible:ring-oz-yellow focus-visible:outline-none"
                         >
                             <X className="size-4" />
@@ -241,7 +242,7 @@ function VideoFeed({ source, live, onStatus }: FeedProps) {
     return (
         <iframe
             src={source.src}
-            title="Video livestream"
+            title={t('Video livestream')}
             className="size-full"
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
@@ -288,7 +289,7 @@ function YouTubeFeed({
         // removes it on destroy), so React must not own it.
         const iframe = document.createElement('iframe');
         iframe.src = withJsApi(src);
-        iframe.title = 'Video livestream';
+        iframe.title = t('Video livestream');
         iframe.className = 'size-full';
         iframe.allow =
             'autoplay; encrypted-media; picture-in-picture; fullscreen';
@@ -534,7 +535,7 @@ function Intermission({
             >
                 <p className="text-sm font-semibold" aria-live="polite">
                     {connecting
-                        ? 'Connecting to the livestream…'
+                        ? t('Connecting to the livestream…')
                         : "We're not live on video right now. We'll switch over as soon as we are."}
                 </p>
                 {!connecting && (
@@ -544,7 +545,7 @@ function Intermission({
                         className="inline-flex items-center gap-2 rounded-full bg-oz-yellow px-4 py-2 text-sm font-bold text-oz-black focus-visible:ring-4 focus-visible:ring-oz-white focus-visible:outline-none"
                     >
                         <Headphones className="size-4" aria-hidden />
-                        Listen to the radio
+                        {t('Listen to the radio')}
                     </button>
                 )}
             </div>
@@ -573,7 +574,7 @@ function SoundButton({ onClick }: { onClick: () => void }) {
             onClick={onClick}
             className="absolute top-3 left-3 rounded-full bg-oz-yellow px-4 py-2 text-sm font-bold text-oz-black shadow-lg focus-visible:ring-4 focus-visible:ring-oz-white focus-visible:outline-none"
         >
-            Tap for sound
+            {t('Tap for sound')}
         </button>
     );
 }

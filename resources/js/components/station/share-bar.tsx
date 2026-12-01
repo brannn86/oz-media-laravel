@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Check, Link2, Share2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { BrandIcon } from '@/components/station/brand-icon';
@@ -74,7 +75,7 @@ export function ShareBar({
 
     return (
         <ul
-            aria-label="Share this story"
+            aria-label={t('Share this story')}
             className={cn('flex flex-wrap items-center gap-2', className)}
         >
             {canNativeShare && (
@@ -90,7 +91,7 @@ export function ShareBar({
                         )}
                     >
                         <Share2 className="size-4" aria-hidden />
-                        Share
+                        {t('Share')}
                     </button>
                 </li>
             )}
@@ -102,7 +103,7 @@ export function ShareBar({
                         <Link2 className="size-4" aria-hidden />
                     )}
                     <span aria-live="polite">
-                        {copied ? 'Link copied' : 'Copy link'}
+                        {copied ? t('Link copied') : t('Copy link')}
                     </span>
                 </button>
             </li>

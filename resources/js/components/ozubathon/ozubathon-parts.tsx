@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import type { ReactNode } from 'react';
 import { useNow } from '@/hooks/use-now';
 import {
@@ -177,11 +178,16 @@ export function OzubathonMeter({
                 {clock.phase === 'before' && (
                     <>
                         <p className="font-ozb text-sm font-semibold text-oz-white/80">
-                            Goes live {ozubathonStart(event)}, in
+                            {t('Goes live :date, in', {
+                                date: ozubathonStart(event),
+                            })}
                         </p>
                         <p
                             role="timer"
-                            aria-label={`${days} days, ${hours} hours and ${minutes} minutes to go`}
+                            aria-label={t(
+                                ':days days, :hours hours and :minutes minutes to go',
+                                { days, hours, minutes },
+                            )}
                             className="mt-1 flex items-end gap-3 font-ozb-display leading-none text-ozb-yellow tabular-nums sm:gap-4"
                         >
                             {[
@@ -214,7 +220,7 @@ export function OzubathonMeter({
                             Live
                         </span>
                         <span className="text-3xl text-ozb-yellow tabular-nums sm:text-5xl">
-                            Hour {clock.hour}
+                            {t('Hour :hour', { hour: clock.hour })}
                         </span>
                         <span className="text-xl text-oz-white/70 sm:text-3xl">
                             of {event.hours}
@@ -263,8 +269,8 @@ export function OzubathonMeter({
                 })}
             </ol>
             <p className="mt-1.5 flex justify-between font-ozb text-xs font-semibold text-oz-white/60 tabular-nums">
-                <span>Hour 1</span>
-                <span>Hour {event.hours}</span>
+                <span>{t('Hour :hour', { hour: 1 })}</span>
+                <span>{t('Hour :hour', { hour: event.hours })}</span>
             </p>
         </section>
     );

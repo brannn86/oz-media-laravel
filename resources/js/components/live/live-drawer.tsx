@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Coins, X } from 'lucide-react';
 import { useChat } from '@/components/chat/chat-context';
 import { ChatPanel } from '@/components/chat/chat-panel';
@@ -8,7 +9,7 @@ import { cn } from '@/lib/utils';
 
 const TABS: { id: DrawerTab; label: string }[] = [
     { id: 'chat', label: 'Chat' },
-    { id: 'requests', label: 'Request a song' },
+    { id: 'requests', label: t('Request a song') },
 ];
 
 /**
@@ -26,7 +27,7 @@ export function LiveDrawer() {
 
     return (
         <section
-            aria-label="Live chat and song requests"
+            aria-label={t('Live chat and song requests')}
             className="fixed inset-x-0 top-0 bottom-(--oz-player-bar) z-40 flex flex-col bg-oz-white font-oz text-oz-black shadow-2xl motion-safe:animate-in motion-safe:slide-in-from-right-8 sm:top-16 sm:left-auto sm:w-[24rem] sm:border-l sm:border-oz-black/10"
         >
             <header className="flex items-center justify-between gap-2 border-b border-oz-black/10 px-3 py-2">
@@ -62,7 +63,7 @@ export function LiveDrawer() {
                     {live.account && (
                         <span
                             className="inline-flex items-center gap-1 rounded-full bg-oz-butter px-2.5 py-1 text-xs font-extrabold tabular-nums"
-                            title="Your OZ Poin"
+                            title={t('Your OZ Poin')}
                         >
                             <Coins className="size-3.5" aria-hidden />
                             {live.account.points_balance.toLocaleString()}
@@ -71,7 +72,7 @@ export function LiveDrawer() {
                     <button
                         type="button"
                         onClick={live.closeDrawer}
-                        aria-label="Close drawer"
+                        aria-label={t('Close drawer')}
                         className="grid size-10 place-items-center rounded-full hover:bg-oz-black/5 focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none"
                     >
                         <X className="size-5" />

@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -61,7 +62,7 @@ export function OzDialog({
                     </div>
                     <DialogPrimitive.Close
                         className="absolute top-4 right-4 grid size-10 place-items-center rounded-full bg-oz-black text-oz-white transition-transform hover:scale-105 focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none"
-                        aria-label="Close"
+                        aria-label={t('Close')}
                     >
                         <X className="size-5" />
                     </DialogPrimitive.Close>

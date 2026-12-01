@@ -36,6 +36,6 @@ class ProfileDeleteRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['confirmation.*' => 'Type '.self::CONFIRMATION.' to confirm.'];
+        return ['confirmation.*' => __('Type :phrase to confirm.', ['phrase' => self::CONFIRMATION])];
     }
 }

@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
 import type { Props as ManagePasskeysProps } from '@/components/manage-passkeys';
@@ -32,7 +33,7 @@ export default function StationSecurity() {
                                     href={stationRoutes.profile(station.slug)}
                                     className="rounded font-bold decoration-oz-yellow decoration-2 underline-offset-4 hover:underline focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none"
                                 >
-                                    Your profile
+                                    {t('Your profile')}
                                 </Link>
                             </li>
                             <li className="flex items-center gap-1.5 text-oz-ink/70">
@@ -40,17 +41,18 @@ export default function StationSecurity() {
                                     className="size-4 text-oz-ink/50"
                                     aria-hidden
                                 />
-                                Security
+                                {t('Security')}
                             </li>
                         </ol>
                     </nav>
 
                     <h1 className="mt-6 font-oz-display text-4xl font-extrabold tracking-tight sm:text-5xl">
-                        Security
+                        {t('Security')}
                     </h1>
                     <p className="mt-2 text-lg text-oz-ink">
-                        Add a second step or a passkey for a safer, faster log
-                        in.
+                        {t(
+                            'Add a second step or a passkey for a safer, faster log in.',
+                        )}
                     </p>
 
                     <div className="mt-8 grid gap-6">

@@ -20,7 +20,7 @@ class CorporateController extends Controller
         return Inertia::render('corporate/home', [
             'meta' => PageMeta::make(
                 'OZ Media | Above and Beyond',
-                'OZ Media is home to voices, ideas, talent and communities, from OZ Radio Bandung to OZ Bali.',
+                __('OZ Media is home to voices, ideas, talent and communities, from OZ Radio Bandung to OZ Bali.'),
             ),
             'stations' => $stations->map(fn (Station $station): array => [
                 'slug' => $station->slug,

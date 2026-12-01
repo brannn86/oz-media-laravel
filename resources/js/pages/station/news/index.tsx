@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
     LeadStory,
@@ -34,11 +35,19 @@ export default function StationNewsIndex() {
                 title={category ? category.label : 'OZ News'}
                 intro={
                     category
-                        ? `The latest ${category.label.toLowerCase()} stories from OZ News.`
-                        : `Stories, music and what's happening around ${station.name}.`
+                        ? t('The latest :category stories from OZ News.', {
+                              category: category.label.toLowerCase(),
+                          })
+                        : t(
+                              "Stories, music and what's happening around :station.",
+                              { station: station.name },
+                          )
                 }
             >
-                <nav aria-label="News sections" className="-mx-4 mt-8 sm:-mx-6">
+                <nav
+                    aria-label={t('News sections')}
+                    className="-mx-4 mt-8 sm:-mx-6"
+                >
                     <ul className="flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 sm:px-6 [&::-webkit-scrollbar]:hidden">
                         {[null, ...categories].map((section) => {
                             const active =
@@ -81,8 +90,10 @@ export default function StationNewsIndex() {
                 {posts.data.length === 0 ? (
                     <p className="text-lg text-oz-ink">
                         {category
-                            ? `No ${category.label.toLowerCase()} stories yet. Check back soon.`
-                            : 'No stories yet. Check back soon.'}
+                            ? t('No :category stories yet. Check back soon.', {
+                                  category: category.label.toLowerCase(),
+                              })
+                            : t('No stories yet. Check back soon.')}
                     </p>
                 ) : (
                     <>
@@ -111,23 +122,25 @@ export default function StationNewsIndex() {
 
                 {posts.meta.last_page > 1 && (
                     <nav
-                        aria-label="News pages"
+                        aria-label={t('News pages')}
                         className="mt-14 flex items-center justify-between gap-4"
                     >
                         {posts.links.prev ? (
                             <Link href={posts.links.prev} className={pagerLink}>
-                                Newer stories
+                                {t('Newer stories')}
                             </Link>
                         ) : (
                             <span />
                         )}
                         <span className="text-sm text-oz-ink">
-                            Page {posts.meta.current_page} of{' '}
-                            {posts.meta.last_page}
+                            {t('Page :page of :last', {
+                                page: posts.meta.current_page,
+                                last: posts.meta.last_page,
+                            })}
                         </span>
                         {posts.links.next ? (
                             <Link href={posts.links.next} className={pagerLink}>
-                                Older stories
+                                {t('Older stories')}
                             </Link>
                         ) : (
                             <span />

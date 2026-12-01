@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { createContext, useContext, useState } from 'react';
 import type { ReactNode } from 'react';
 import { AnnouncerAvatar } from '@/components/station/announcer-avatar';
@@ -142,7 +143,7 @@ function ProgramDialog({
                 </p>
             )}
 
-            <DialogSection title="Schedule (WIB)">
+            <DialogSection title={t('Schedule (WIB)')}>
                 {schedule.length > 0 ? (
                     <ul className="space-y-1 font-semibold">
                         {schedule.map((line) => (
@@ -151,13 +152,15 @@ function ProgramDialog({
                     </ul>
                 ) : (
                     <p className="text-oz-ink">
-                        Not on the schedule right now.
+                        {t('Not on the schedule right now.')}
                     </p>
                 )}
             </DialogSection>
 
             {hosts.length > 0 && (
-                <DialogSection title={hosts.length > 1 ? 'Hosts' : 'Host'}>
+                <DialogSection
+                    title={hosts.length > 1 ? t('Hosts') : t('Host')}
+                >
                     <ul className="flex flex-wrap gap-2">
                         {hosts.map((host) => (
                             <li key={host.id}>
@@ -212,7 +215,9 @@ function AnnouncerDialog({
                 announcer.avatar_url ? (
                     <img
                         src={announcer.avatar_url}
-                        alt={`Portrait of ${announcer.display_name}`}
+                        alt={t('Portrait of :name', {
+                            name: announcer.display_name,
+                        })}
                         className="absolute inset-0 size-full object-cover object-top"
                     />
                 ) : (
@@ -232,7 +237,7 @@ function AnnouncerDialog({
             )}
 
             {shows.length > 0 && (
-                <DialogSection title="On air in">
+                <DialogSection title={t('On air in')}>
                     <ul className="space-y-2">
                         {shows.map((show) => (
                             <li key={show.id}>
@@ -262,7 +267,7 @@ function AnnouncerDialog({
             )}
 
             {Object.keys(announcer.social).length > 0 && (
-                <DialogSection title="Follow">
+                <DialogSection title={t('Follow')}>
                     <SocialLinks social={announcer.social} />
                 </DialogSection>
             )}

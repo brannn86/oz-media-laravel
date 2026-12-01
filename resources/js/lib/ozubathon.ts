@@ -1,3 +1,4 @@
+import { dateFormatter } from '@/lib/i18n';
 import type { Ozubathon } from '@/types';
 
 export type OzubathonPhase = 'before' | 'live' | 'after';
@@ -55,16 +56,16 @@ export function ozubathonClock(event: Ozubathon, now: number): OzubathonClock {
     return { phase: 'live', countdown: zero, hour: done + 1, hoursDone: done };
 }
 
-const day = new Intl.DateTimeFormat('en-GB', {
+const day = dateFormatter({
     timeZone: 'Asia/Jakarta',
     day: 'numeric',
 });
-const monthYear = new Intl.DateTimeFormat('en-GB', {
+const monthYear = dateFormatter({
     timeZone: 'Asia/Jakarta',
     month: 'short',
     year: 'numeric',
 });
-const time = new Intl.DateTimeFormat('en-GB', {
+const time = dateFormatter({
     timeZone: 'Asia/Jakarta',
     hour: '2-digit',
     minute: '2-digit',
@@ -74,14 +75,14 @@ const time = new Intl.DateTimeFormat('en-GB', {
 export function ozubathonDates(event: Ozubathon): string {
     const start = new Date(event.starts_at);
     const end = new Date(event.ends_at);
-    const sameMonth = monthYear.format(start) === monthYear.format(end);
+    const sameMonth = monthYear().format(start) === monthYear().format(end);
 
     return sameMonth
-        ? `${day.format(start)}–${day.format(end)} ${monthYear.format(end)}`
-        : `${day.format(start)} ${monthYear.format(start)} – ${day.format(end)} ${monthYear.format(end)}`;
+        ? `${day().format(start)}–${day().format(end)} ${monthYear().format(end)}`
+        : `${day().format(start)} ${monthYear().format(start)} – ${day().format(end)} ${monthYear().format(end)}`;
 }
 
-const startDay = new Intl.DateTimeFormat('en-GB', {
+const startDay = dateFormatter({
     timeZone: 'Asia/Jakarta',
     weekday: 'short',
     day: 'numeric',
@@ -92,5 +93,5 @@ const startDay = new Intl.DateTimeFormat('en-GB', {
 export function ozubathonStart(event: Ozubathon): string {
     const start = new Date(event.starts_at);
 
-    return `${startDay.format(start)}, ${time.format(start)} WIB`;
+    return `${startDay().format(start)}, ${time().format(start)} WIB`;
 }

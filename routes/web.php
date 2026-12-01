@@ -7,6 +7,7 @@ use App\Http\Controllers\Public\StationController;
 use App\Http\Controllers\Public\StationNewsController;
 use App\Http\Controllers\Public\StationProfileController;
 use App\Http\Controllers\Settings\SecurityController;
+use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\ShareStationContext;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +19,11 @@ Route::get('robots.txt', [SitemapController::class, 'robots'])->name('robots');
 
 Route::domain(config('oz.domains.main'))->group(function () {
     Route::get('/', CorporateController::class)->name('home');
+
+    // The ID/EN switch: remember the choice, then back to the same page.
+    Route::get('locale/{locale}', fn (string $locale) => back()->withCookie(cookie()->forever(SetLocale::COOKIE, $locale)))
+        ->whereIn('locale', SetLocale::SUPPORTED)
+        ->name('locale.switch');
     Route::get('sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
 
     require __DIR__.'/settings.php';

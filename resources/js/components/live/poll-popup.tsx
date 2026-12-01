@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useEchoPublic } from '@laravel/echo-react';
 import { Check, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -101,7 +102,7 @@ export function PollPopup({ station }: { station: Station }) {
             setError(
                 errorMessage(
                     result.data,
-                    'Your vote did not count. Try again.',
+                    t('Your vote did not count. Try again.'),
                 ),
             );
         }
@@ -123,7 +124,7 @@ export function PollPopup({ station }: { station: Station }) {
                 <button
                     type="button"
                     onClick={() => setDismissed(poll.id)}
-                    aria-label="Hide poll"
+                    aria-label={t('Hide poll')}
                     className="-mt-1 -mr-1 grid size-8 place-items-center rounded-full text-oz-white/70 hover:bg-oz-white/10 hover:text-oz-white focus-visible:ring-2 focus-visible:ring-oz-yellow focus-visible:outline-none"
                 >
                     <X className="size-4" />
@@ -168,8 +169,10 @@ export function PollPopup({ station }: { station: Station }) {
                                                     className="size-4"
                                                     aria-label={
                                                         correct
-                                                            ? 'Correct answer'
-                                                            : 'Your vote'
+                                                            ? t(
+                                                                  'Correct answer',
+                                                              )
+                                                            : t('Your vote')
                                                     }
                                                 />
                                             )}
@@ -210,8 +213,8 @@ export function PollPopup({ station }: { station: Station }) {
             )}
             {!account && !closed && (
                 <SignInPrompt
-                    title="Vote and earn OZ Poin"
-                    text="Log in to vote. Results are open to everyone."
+                    title={t('Vote and earn OZ Poin')}
+                    text={t('Log in to vote. Results are open to everyone.')}
                     className="mt-4 rounded-2xl bg-oz-white p-4 text-oz-black"
                 />
             )}

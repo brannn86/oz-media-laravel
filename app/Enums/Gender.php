@@ -15,10 +15,10 @@ enum Gender: string implements HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Female => 'Female',
             self::Male => 'Male',
             self::PreferNotToSay => 'Prefer not to say',
-        };
+        });
     }
 }

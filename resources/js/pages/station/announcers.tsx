@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Head, usePage } from '@inertiajs/react';
 import { PageHeading } from '@/components/station/page-heading';
 import { SocialLinks } from '@/components/station/social-links';
@@ -14,14 +15,17 @@ export default function StationAnnouncers() {
         <>
             <Head title={meta.title} />
             <PageHeading
-                title="The voices"
-                intro={`The people you hear on ${station.name}, morning to midnight.`}
+                title={t('The voices')}
+                intro={t(
+                    'The people you hear on :station, morning to midnight.',
+                    { station: station.name },
+                )}
             />
 
             <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
                 {announcers.length === 0 ? (
                     <p className="text-lg text-oz-ink">
-                        Announcer profiles are on their way.
+                        {t('Announcer profiles are on their way.')}
                     </p>
                 ) : (
                     <ul className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
@@ -32,7 +36,9 @@ export default function StationAnnouncers() {
                                         {announcer.avatar_url ? (
                                             <img
                                                 src={announcer.avatar_url}
-                                                alt={`Portrait of ${announcer.display_name}`}
+                                                alt={t('Portrait of :name', {
+                                                    name: announcer.display_name,
+                                                })}
                                                 loading="lazy"
                                                 className="size-full object-cover"
                                             />
@@ -63,7 +69,7 @@ export default function StationAnnouncers() {
                                         announcer.programs.length > 0 && (
                                             <p className="mt-3 text-sm">
                                                 <span className="font-semibold">
-                                                    Hosts:{' '}
+                                                    {t('Hosts:')}{' '}
                                                 </span>
                                                 {announcer.programs
                                                     .map((p) => p.title)

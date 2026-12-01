@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Head, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { AnnouncerAvatar } from '@/components/station/announcer-avatar';
@@ -29,8 +30,10 @@ export default function StationPrograms() {
         <>
             <Head title={meta.title} />
             <PageHeading
-                title="Programs"
-                intro={`Every show on ${station.name}, all times in WIB.`}
+                title={t('Programs')}
+                intro={t('Every show on :station, all times in WIB.', {
+                    station: station.name,
+                })}
                 illustration={
                     <img
                         src="/images/ozzy/ozzy-dj.webp"
@@ -43,7 +46,7 @@ export default function StationPrograms() {
                 <div
                     className="-mx-4 mt-10 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
                     role="group"
-                    aria-label="Choose a day"
+                    aria-label={t('Choose a day')}
                 >
                     {ordered.map((d) => (
                         <button
@@ -58,19 +61,21 @@ export default function StationPrograms() {
                                     : 'bg-oz-paper text-oz-black hover:bg-oz-black/10',
                             )}
                         >
-                            {d.value === today ? `Today` : d.label}
+                            {d.value === today ? t('Today') : d.label}
                         </button>
                     ))}
                 </div>
             </PageHeading>
 
             <section
-                aria-label={`${days.find((d) => d.value === day)?.label} schedule`}
+                aria-label={t(':day schedule', {
+                    day: days.find((d) => d.value === day)?.label ?? '',
+                })}
                 className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14"
             >
                 {daySlots.length === 0 ? (
                     <p className="py-16 text-lg text-oz-ink">
-                        No shows are scheduled for this day yet.
+                        {t('No shows are scheduled for this day yet.')}
                     </p>
                 ) : (
                     <ol className="divide-y divide-oz-black/10">
@@ -105,7 +110,7 @@ export default function StationPrograms() {
                                             {onAir && (
                                                 <span className="inline-flex items-center gap-2 rounded-full bg-oz-black px-3 py-1 text-xs font-bold text-oz-white">
                                                     <span className="size-2 rounded-full bg-oz-red" />
-                                                    On air now
+                                                    {t('On air now')}
                                                 </span>
                                             )}
                                         </p>

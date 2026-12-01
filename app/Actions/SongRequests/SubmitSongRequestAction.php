@@ -44,7 +44,7 @@ class SubmitSongRequestAction
         ])->validate();
 
         if ($user->isChatMuted()) {
-            throw new AccessDeniedHttpException('You are muted, so song requests are paused for now.');
+            throw new AccessDeniedHttpException(__('You are muted, so song requests are paused for now.'));
         }
 
         $open = $station->songRequests()
@@ -55,7 +55,7 @@ class SubmitSongRequestAction
 
         if ($open >= $maxOpen) {
             throw ValidationException::withMessages([
-                'song_title' => "You already have {$maxOpen} requests in the queue. Wait for one to be played.",
+                'song_title' => __('You already have :count requests in the queue. Wait for one to be played.', ['count' => $maxOpen]),
             ]);
         }
 

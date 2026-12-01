@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Head, router, usePage } from '@inertiajs/react';
 import { Coins, Flame } from 'lucide-react';
 import { useState } from 'react';
@@ -37,20 +38,36 @@ export default function StationRewards() {
 
     const ways = [
         {
-            title: 'Listen live',
-            text: `${earning.per_minute} poin for every minute the player is on, up to ${earning.daily_listening_cap} a day.`,
+            title: t('Listen live'),
+            text: t(
+                ':points poin for every minute the player is on, up to :cap a day.',
+                {
+                    points: earning.per_minute,
+                    cap: earning.daily_listening_cap,
+                },
+            ),
         },
         {
-            title: 'Keep a streak',
-            text: `Tune in on consecutive days for a daily bonus that grows by ${earning.streak_bonus_per_day} poin a day, up to day ${earning.streak_bonus_max_days}.`,
+            title: t('Keep a streak'),
+            text: t(
+                'Tune in on consecutive days for a daily bonus that grows by :points poin a day, up to day :days.',
+                {
+                    points: earning.streak_bonus_per_day,
+                    days: earning.streak_bonus_max_days,
+                },
+            ),
         },
         {
-            title: 'Get a request played',
-            text: `${earning.song_request_approved} poin when the studio picks your song request.`,
+            title: t('Get a request played'),
+            text: t(':points poin when the studio picks your song request.', {
+                points: earning.song_request_approved,
+            }),
         },
         {
-            title: 'Vote in live polls',
-            text: `${earning.poll_vote} poin for every song battle or trivia vote.`,
+            title: t('Vote in live polls'),
+            text: t(':points poin for every song battle or trivia vote.', {
+                points: earning.poll_vote,
+            }),
         },
     ];
 
@@ -59,7 +76,10 @@ export default function StationRewards() {
             <Head title={meta.title} />
             <PageHeading
                 title="OZ Poin"
-                intro={`Earn points with ${station.name} and swap them for merch, tickets and more.`}
+                intro={t(
+                    'Earn points with :station and swap them for merch, tickets and more.',
+                    { station: station.name },
+                )}
                 illustration={
                     <img
                         src="/images/ozzy/ozzy-disc-trophy.webp"
@@ -97,7 +117,7 @@ export default function StationRewards() {
                         id="earn-title"
                         className="font-oz-display text-3xl font-extrabold tracking-tight"
                     >
-                        How to earn
+                        {t('How to earn')}
                     </h2>
                     <dl className="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
                         {ways.map((way) => (
@@ -111,8 +131,10 @@ export default function StationRewards() {
                     </dl>
                     {!account && (
                         <SignInPrompt
-                            title="Start collecting"
-                            text="Points go to your account, so log in before you press play."
+                            title={t('Start collecting')}
+                            text={t(
+                                'Points go to your account, so log in before you press play.',
+                            )}
                             className="mt-10 max-w-xl rounded-3xl bg-oz-white p-6"
                         />
                     )}
@@ -127,11 +149,11 @@ export default function StationRewards() {
                     id="rewards-title"
                     className="font-oz-display text-3xl font-extrabold tracking-tight"
                 >
-                    Rewards
+                    {t('Rewards')}
                 </h2>
                 {rewards.length === 0 ? (
                     <p className="mt-6 text-lg text-oz-ink">
-                        New rewards are coming soon. Keep collecting!
+                        {t('New rewards are coming soon. Keep collecting!')}
                     </p>
                 ) : (
                     <ul className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -152,7 +174,7 @@ export default function StationRewards() {
                             id="mine-title"
                             className="font-oz-display text-3xl font-extrabold tracking-tight"
                         >
-                            Your rewards
+                            {t('Your rewards')}
                         </h2>
                         <ul className="mt-6 divide-y divide-oz-black/10">
                             {redemptions.map((redemption) => (
@@ -212,7 +234,7 @@ function RewardCard({ reward }: { reward: Reward }) {
 
         if (!result.ok) {
             setError(
-                errorMessage(result.data, 'That did not work. Try again.'),
+                errorMessage(result.data, t('That did not work. Try again.')),
             );
 
             return;
@@ -247,22 +269,28 @@ function RewardCard({ reward }: { reward: Reward }) {
             )}
             {reward.stock_left !== null && reward.in_stock && (
                 <p className="mt-2 text-sm font-bold text-oz-red">
-                    Only {reward.stock_left} left
+                    {t('Only :count left', { count: reward.stock_left })}
                 </p>
             )}
 
             <div className="mt-auto pt-4">
                 {!reward.in_stock ? (
-                    <p className="font-semibold text-oz-ink/70">Out of stock</p>
+                    <p className="font-semibold text-oz-ink/70">
+                        {t('Out of stock')}
+                    </p>
                 ) : !account ? null : confirming ? (
                     <div className="space-y-2 rounded-2xl bg-oz-paper p-4">
                         <p className="font-semibold">
-                            Spend {reward.points_cost.toLocaleString()} poin on{' '}
-                            {reward.name}?
+                            {t('Spend :points poin on :reward?', {
+                                points: reward.points_cost.toLocaleString(),
+                                reward: reward.name,
+                            })}
                         </p>
                         <label className="block text-sm">
                             <span className="text-oz-ink">
-                                Anything we should know? (size, colour, …)
+                                {t(
+                                    'Anything we should know? (size, colour, …)',
+                                )}
                             </span>
                             <input
                                 value={note}
@@ -286,20 +314,22 @@ function RewardCard({ reward }: { reward: Reward }) {
                                 disabled={busy}
                                 className="rounded-full bg-oz-black px-5 py-2 text-sm font-bold text-oz-white focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none disabled:opacity-60"
                             >
-                                {busy ? 'Redeeming…' : 'Redeem'}
+                                {busy ? t('Redeeming…') : t('Redeem')}
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setConfirming(false)}
                                 className="rounded-full px-4 py-2 text-sm font-bold hover:bg-oz-black/5"
                             >
-                                Cancel
+                                {t('Cancel')}
                             </button>
                         </div>
                     </div>
                 ) : short > 0 ? (
                     <p className="text-sm font-semibold text-oz-ink/70">
-                        {short.toLocaleString()} more poin to go
+                        {t(':points more poin to go', {
+                            points: short.toLocaleString(),
+                        })}
                     </p>
                 ) : (
                     <button
@@ -330,12 +360,12 @@ function Leaderboard({ leaderboard }: { leaderboard: Props['leaderboard'] }) {
                     id="board-title"
                     className="font-oz-display text-3xl font-extrabold tracking-tight"
                 >
-                    Leaderboard
+                    {t('Leaderboard')}
                 </h2>
                 <div
                     className="flex gap-1 rounded-full bg-oz-paper p-1"
                     role="group"
-                    aria-label="Period"
+                    aria-label={t('Period')}
                 >
                     {(['week', 'all'] as const).map((value) => (
                         <button
@@ -350,16 +380,20 @@ function Leaderboard({ leaderboard }: { leaderboard: Props['leaderboard'] }) {
                                     : 'hover:bg-oz-black/5',
                             )}
                         >
-                            {value === 'week' ? 'This week' : 'All time'}
+                            {value === 'week' ? t('This week') : t('All time')}
                         </button>
                     ))}
                 </div>
             </div>
             {rows.length === 0 ? (
                 <p className="mt-6 text-oz-ink">
-                    Nobody has earned points{' '}
-                    {period === 'week' ? 'this week' : 'yet'}. Press play to
-                    take the top spot.
+                    {period === 'week'
+                        ? t(
+                              'Nobody has earned points this week. Press play to take the top spot.',
+                          )
+                        : t(
+                              'Nobody has earned points yet. Press play to take the top spot.',
+                          )}
                 </p>
             ) : (
                 <ol className="mt-6 divide-y divide-oz-black/10">

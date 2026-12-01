@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useAuthDialog } from '@/components/auth/auth-dialog';
 import { cn } from '@/lib/utils';
 
@@ -26,14 +27,14 @@ export function SignInPrompt({
                     onClick={() => openAuth('login')}
                     className="rounded-full bg-oz-black px-5 py-2 text-sm font-bold text-oz-white focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none"
                 >
-                    Log in
+                    {t('Log in')}
                 </button>
                 <button
                     type="button"
                     onClick={() => openAuth('register')}
                     className="rounded-full border-2 border-oz-black px-5 py-2 text-sm font-bold focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none"
                 >
-                    Create account
+                    {t('Create account')}
                 </button>
             </div>
         </div>

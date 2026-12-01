@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
 import { useRef } from 'react';
@@ -89,13 +90,13 @@ export default function StationNewsShow() {
                             <div className="text-sm">
                                 {post.author && (
                                     <p className="font-bold">
-                                        By {post.author}
+                                        {t('By :name', { name: post.author })}
                                     </p>
                                 )}
                                 <p className="mt-0.5 text-oz-ink/75">
                                     {post.published_at && (
                                         <>
-                                            Published{' '}
+                                            {t('Published')}{' '}
                                             <time dateTime={post.published_at}>
                                                 {stamp(post.published_at)}
                                             </time>
@@ -109,7 +110,7 @@ export default function StationNewsShow() {
                                             >
                                                 ·
                                             </span>
-                                            Updated{' '}
+                                            {t('Updated')}{' '}
                                             <time dateTime={post.updated_at}>
                                                 {stamp(post.updated_at)}
                                             </time>
@@ -134,7 +135,9 @@ export default function StationNewsShow() {
                                     {post.image_caption}
                                     {post.image_credit && (
                                         <span className="ml-1.5 text-oz-ink/60">
-                                            Credit: {post.image_credit}
+                                            {t('Credit: :name', {
+                                                name: post.image_credit,
+                                            })}
                                         </span>
                                     )}
                                 </figcaption>
@@ -152,7 +155,9 @@ export default function StationNewsShow() {
                         <footer className="mt-12 max-w-[68ch] space-y-3 border-t border-oz-black/10 pt-6 text-sm">
                             {post.source && (
                                 <p>
-                                    <span className="font-bold">Source: </span>
+                                    <span className="font-bold">
+                                        {t('Source:')}{' '}
+                                    </span>
                                     {post.source.url ? (
                                         <a
                                             href={post.source.url}
@@ -172,7 +177,7 @@ export default function StationNewsShow() {
                             {post.category && (
                                 <p className="flex items-center gap-2">
                                     <span className="font-bold">
-                                        Filed under
+                                        {t('Filed under')}
                                     </span>
                                     <CategoryKicker
                                         post={post}
@@ -194,7 +199,7 @@ export default function StationNewsShow() {
                                 id="most-read-title"
                                 className="font-oz-display text-xl font-extrabold tracking-tight"
                             >
-                                Most read
+                                {t('Most read')}
                             </h2>
                             <ol className="mt-2 divide-y divide-oz-black/10">
                                 {mostRead.map((item, index) => (
@@ -239,8 +244,10 @@ export default function StationNewsShow() {
                                 className="font-oz-display text-2xl font-extrabold tracking-tight sm:text-3xl"
                             >
                                 {moreSection
-                                    ? `More in ${moreSection.label}`
-                                    : 'More from OZ News'}
+                                    ? t('More in :section', {
+                                          section: moreSection.label,
+                                      })
+                                    : t('More from OZ News')}
                             </h2>
                             <Link
                                 href={
@@ -253,7 +260,7 @@ export default function StationNewsShow() {
                                 }
                                 className="shrink-0 text-sm font-bold underline decoration-oz-yellow decoration-[3px] underline-offset-4 hover:decoration-oz-black"
                             >
-                                See all
+                                {t('See all')}
                             </Link>
                         </div>
                         <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">

@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { HeroPlayer } from '@/components/player/hero-player';
@@ -93,10 +94,10 @@ export function OzubathonHero({
                                                 }
                                             />
                                             {current
-                                                ? 'On air now'
+                                                ? t('On air now')
                                                 : live
                                                   ? 'Ozubathon live'
-                                                  : 'Off air'}
+                                                  : t('Off air')}
                                         </span>
                                         {current && (
                                             <span>
@@ -112,18 +113,18 @@ export function OzubathonHero({
 
                         <p className="relative mt-4 ml-2 inline-flex max-w-full rotate-[-1.5deg] flex-wrap items-center gap-x-3 gap-y-1 bg-oz-black px-3 py-2 font-ozb text-sm text-oz-white shadow-[0_10px_20px_-8px_rgba(0,0,0,0.5)]">
                             <span className="font-ozb-display text-base tracking-wide text-ozb-yellow uppercase">
-                                Up next
+                                {t('Up next')}
                             </span>
                             <span className="min-w-0 font-semibold">
                                 {next
                                     ? `${next.program.title}, ${formatTime(next.starts_at)} WIB`
-                                    : 'The schedule is being updated'}
+                                    : t('The schedule is being updated.')}
                             </span>
                             <Link
                                 href={stationRoutes.programs(station.slug)}
                                 className="rounded font-semibold underline decoration-ozb-yellow decoration-2 underline-offset-4 hover:text-ozb-yellow focus-visible:ring-2 focus-visible:ring-ozb-yellow focus-visible:outline-none"
                             >
-                                Full schedule
+                                {t('Full schedule')}
                             </Link>
                         </p>
                     </div>

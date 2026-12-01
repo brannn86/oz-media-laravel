@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import google from '@/routes/auth/google';
 
 /**
@@ -30,7 +31,7 @@ export function GoogleSignInButton() {
                         d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A10.95 10.95 0 0 0 12 1 11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"
                     />
                 </svg>
-                Continue with Google
+                {t('Continue with Google')}
             </a>
             <div className="flex items-center gap-3 text-xs text-muted-foreground">
                 <span className="h-px flex-1 bg-border" />

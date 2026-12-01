@@ -54,7 +54,8 @@ class StationCache
 
     private static function key(int|string $stationId, string $name): string
     {
-        return "station:{$stationId}:f".self::FORMAT.':v'.self::version($stationId).":{$name}";
+        // Per language: payloads carry translated labels (news categories, the contact heading).
+        return "station:{$stationId}:f".self::FORMAT.':v'.self::version($stationId).':'.app()->getLocale().":{$name}";
     }
 
     private static function version(int|string $stationId): string

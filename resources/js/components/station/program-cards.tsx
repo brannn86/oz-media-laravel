@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { CoverImage } from '@/components/station/cover-image';
 import { useStationDetails } from '@/components/station/station-details';
@@ -114,7 +115,10 @@ export function ProgramCards({ programs }: { programs: Program[] }) {
                             key={index}
                             type="button"
                             onClick={() => goTo(index)}
-                            aria-label={`Show page ${index + 1} of ${pages.length}`}
+                            aria-label={t('Show page :page of :last', {
+                                page: index + 1,
+                                last: pages.length,
+                            })}
                             aria-current={index === page || undefined}
                             className={cn(
                                 'h-2.5 rounded-full transition-all focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none',

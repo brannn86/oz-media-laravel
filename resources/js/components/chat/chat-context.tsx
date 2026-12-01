@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useEchoPublic } from '@laravel/echo-react';
 import { createContext, useCallback, useContext, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -191,12 +192,12 @@ export function ChatProvider({
             if (result.status === 401) {
                 setMe(null);
 
-                return 'Your session ended. Log in again to chat.';
+                return t('Your session ended. Log in again to chat.');
             }
 
             return errorMessage(
                 result.data,
-                'Your message did not send. Try again.',
+                t('Your message did not send. Try again.'),
             );
         },
         [base, append],

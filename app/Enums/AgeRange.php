@@ -19,7 +19,7 @@ enum AgeRange: string implements HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Under18 => 'Under 18',
             self::From18To24 => '18–24',
             self::From25To34 => '25–34',
@@ -27,6 +27,6 @@ enum AgeRange: string implements HasLabel
             self::From45To54 => '45–54',
             self::From55 => '55 or older',
             self::PreferNotToSay => 'Prefer not to say',
-        };
+        });
     }
 }

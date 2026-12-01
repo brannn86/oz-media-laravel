@@ -136,18 +136,19 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
     }
 
     /**
-     * Queued, and remembers the station page the reset was requested from.
+     * Queued, in the language the site was in, and remembers the station page
+     * the reset was requested from.
      *
      * @param  string  $token
      */
     public function sendPasswordResetNotification($token): void
     {
-        $this->notify(new ResetPasswordNotification($token, ReturnPath::from(request())));
+        $this->notify((new ResetPasswordNotification($token, ReturnPath::from(request())))->locale(app()->getLocale()));
     }
 
     public function sendEmailVerificationNotification(): void
     {
-        $this->notify(new VerifyEmailNotification);
+        $this->notify((new VerifyEmailNotification)->locale(app()->getLocale()));
     }
 
     /**

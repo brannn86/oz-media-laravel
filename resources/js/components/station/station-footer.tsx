@@ -3,6 +3,8 @@ import { BrandIcon } from '@/components/station/brand-icon';
 import { BrandLogo } from '@/components/station/brand-logo';
 import { SocialLinks } from '@/components/station/social-links';
 import { stationNavigation } from '@/components/station/station-header';
+import { getLocale, t } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import { home } from '@/routes';
 import stationRoutes from '@/routes/station';
 import type { Station } from '@/types';
@@ -30,7 +32,7 @@ export function StationFooter({ station }: { station: Station }) {
 
                 <nav aria-label="Footer">
                     <h2 className="text-sm font-semibold text-oz-white/50">
-                        Explore
+                        {t('Explore')}
                     </h2>
                     <ul className="mt-4 space-y-2">
                         {stationNavigation(station).map((item) => (
@@ -48,7 +50,7 @@ export function StationFooter({ station }: { station: Station }) {
                                 href={stationRoutes.privacy(station.slug)}
                                 className="font-semibold hover:text-oz-yellow"
                             >
-                                Privacy policy
+                                {t('Privacy policy')}
                             </Link>
                         </li>
                     </ul>
@@ -56,7 +58,7 @@ export function StationFooter({ station }: { station: Station }) {
 
                 <div>
                     <h2 className="text-sm font-semibold text-oz-white/50">
-                        Get in touch
+                        {t('Get in touch')}
                     </h2>
                     <ul className="mt-4 space-y-2 text-oz-white/90">
                         {contact.whatsapp && (
@@ -94,7 +96,7 @@ export function StationFooter({ station }: { station: Station }) {
                                         {contact.address}
                                         <span className="sr-only">
                                             {' '}
-                                            (open in maps)
+                                            {t('(open in maps)')}
                                         </span>
                                     </a>
                                 ) : (
@@ -106,9 +108,9 @@ export function StationFooter({ station }: { station: Station }) {
                 </div>
             </div>
             <div className="border-t border-oz-white/10">
-                <div className="mx-auto max-w-7xl px-4 py-6 text-sm text-oz-white/50 sm:px-6">
+                <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-sm text-oz-white/50 sm:px-6">
                     <p>
-                        {station.name} is part of{' '}
+                        {t(':station is part of', { station: station.name })}{' '}
                         <Link
                             href={home()}
                             className="font-semibold text-oz-white hover:text-oz-yellow"
@@ -117,8 +119,40 @@ export function StationFooter({ station }: { station: Station }) {
                         </Link>
                         .
                     </p>
+                    <LanguageSwitch />
                 </div>
             </div>
         </footer>
+    );
+}
+
+const LANGUAGES = [
+    { code: 'id', label: 'ID', name: 'Bahasa Indonesia' },
+    { code: 'en', label: 'EN', name: 'English' },
+] as const;
+
+/** Full page load on purpose: the server renders the page in the new language. */
+function LanguageSwitch() {
+    return (
+        <nav aria-label={t('Language')} className="flex gap-1 font-bold">
+            {LANGUAGES.map(({ code, label, name }) => (
+                <a
+                    key={code}
+                    href={`/locale/${code}`}
+                    lang={code}
+                    hrefLang={code}
+                    aria-label={name}
+                    aria-current={code === getLocale() || undefined}
+                    className={cn(
+                        'rounded-full px-3 py-1 focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none',
+                        code === getLocale()
+                            ? 'bg-oz-yellow text-oz-black'
+                            : 'text-oz-white/70 hover:text-oz-yellow',
+                    )}
+                >
+                    {label}
+                </a>
+            ))}
+        </nav>
     );
 }

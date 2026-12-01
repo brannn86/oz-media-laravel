@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { ChevronUp, LoaderCircle, Music } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -26,8 +27,10 @@ export function RequestsPanel() {
                 <RequestForm />
             ) : (
                 <SignInPrompt
-                    title="Request a song"
-                    text="Log in to request songs and upvote other listeners' picks. Approved requests earn OZ Poin."
+                    title={t('Request a song')}
+                    text={t(
+                        "Log in to request songs and upvote other listeners' picks. Approved requests earn OZ Poin.",
+                    )}
                     className="border-b border-oz-black/10 p-4"
                 />
             )}
@@ -71,26 +74,26 @@ function RequestForm() {
         <form
             onSubmit={onSubmit}
             className="space-y-2.5 border-b border-oz-black/10 bg-oz-paper p-4"
-            aria-label="Request a song"
+            aria-label={t('Request a song')}
         >
             <div className="grid grid-cols-2 gap-2">
                 <label className="block">
-                    <span className="sr-only">Song title</span>
+                    <span className="sr-only">{t('Song title')}</span>
                     <input
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
-                        placeholder="Song title"
+                        placeholder={t('Song title')}
                         maxLength={150}
                         required
                         className={fieldClass}
                     />
                 </label>
                 <label className="block">
-                    <span className="sr-only">Artist</span>
+                    <span className="sr-only">{t('Artist')}</span>
                     <input
                         value={artist}
                         onChange={(e) => setArtist(e.target.value)}
-                        placeholder="Artist"
+                        placeholder={t('Artist')}
                         maxLength={150}
                         required
                         className={fieldClass}
@@ -98,11 +101,11 @@ function RequestForm() {
                 </label>
             </div>
             <label className="block">
-                <span className="sr-only">Shout-out (optional)</span>
+                <span className="sr-only">{t('Shout-out (optional)')}</span>
                 <input
                     value={shoutout}
                     onChange={(e) => setShoutout(e.target.value)}
-                    placeholder="Shout-out to someone? (optional)"
+                    placeholder={t('Shout-out to someone? (optional)')}
                     maxLength={280}
                     className={fieldClass}
                 />
@@ -114,7 +117,7 @@ function RequestForm() {
             )}
             {sent && !error && (
                 <p role="status" className="text-sm font-semibold">
-                    Request sent! Get friends to upvote it.
+                    {t('Request sent! Get friends to upvote it.')}
                 </p>
             )}
             <button
@@ -123,7 +126,7 @@ function RequestForm() {
                 className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-oz-yellow font-bold text-oz-black transition-opacity focus-visible:ring-4 focus-visible:ring-oz-black/30 focus-visible:outline-none disabled:opacity-60"
             >
                 <Music className="size-4" aria-hidden />
-                {sending ? 'Sending…' : 'Request this song'}
+                {sending ? t('Sending…') : t('Request this song')}
             </button>
         </form>
     );
@@ -137,7 +140,7 @@ function Queue() {
             <div className="grid place-items-center py-10">
                 <LoaderCircle
                     className="size-6 motion-safe:animate-spin"
-                    aria-label="Loading requests"
+                    aria-label={t('Loading requests')}
                 />
             </div>
         );
@@ -146,8 +149,9 @@ function Queue() {
     if (status === 'error') {
         return (
             <p className="p-6 text-oz-ink">
-                The request queue could not load. Close the drawer and open it
-                again to retry.
+                {t(
+                    'The request queue could not load. Close the drawer and open it again to retry.',
+                )}
             </p>
         );
     }
@@ -155,7 +159,7 @@ function Queue() {
     if (queue.length === 0) {
         return (
             <div className="flex flex-col items-center gap-4 p-6 text-center text-oz-ink">
-                <p>No requests yet. Be the first!</p>
+                <p>{t('No requests yet. Be the first!')}</p>
                 <img
                     src="/images/ozzy/ozzy-grooving.webp"
                     alt=""
@@ -169,7 +173,7 @@ function Queue() {
     return (
         <ol
             className="space-y-2 p-4"
-            aria-label="Request queue"
+            aria-label={t('Request queue')}
             aria-live="polite"
         >
             {queue.map((request) => (
@@ -204,12 +208,18 @@ function QueueItem({ request }: { request: SongRequest }) {
                 aria-pressed={upvoted}
                 aria-label={
                     mine
-                        ? `${request.upvotes_count} upvotes on your request`
+                        ? t(':count upvotes on your request', {
+                              count: request.upvotes_count,
+                          })
                         : upvoted
-                          ? `Remove your upvote (${request.upvotes_count})`
-                          : `Upvote (${request.upvotes_count})`
+                          ? t('Remove your upvote (:count)', {
+                                count: request.upvotes_count,
+                            })
+                          : t('Upvote (:count)', {
+                                count: request.upvotes_count,
+                            })
                 }
-                title={!account ? 'Log in to upvote' : undefined}
+                title={!account ? t('Log in to upvote') : undefined}
                 className={cn(
                     'flex w-11 shrink-0 flex-col items-center justify-center rounded-xl border-2 py-1 text-sm font-extrabold tabular-nums transition-colors focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none disabled:cursor-default',
                     upvoted
@@ -228,10 +238,12 @@ function QueueItem({ request }: { request: SongRequest }) {
                 <p className="mt-0.5 text-xs text-oz-ink/70">
                     {comingUp ? (
                         <span className="font-bold text-oz-black">
-                            Coming up!{' '}
+                            {t('Coming up!')}{' '}
                         </span>
                     ) : null}
-                    Requested by {mine ? 'you' : request.user.name}
+                    {mine
+                        ? t('Requested by you')
+                        : t('Requested by :name', { name: request.user.name })}
                 </p>
                 {request.shoutout_message && (
                     <p className="mt-1 text-sm break-words">

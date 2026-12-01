@@ -25,7 +25,7 @@ enum PostCategory: string implements HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::ArtsAndCulture => 'Arts and Culture',
             self::Business => 'Business',
             self::Comedy => 'Comedy',
@@ -39,7 +39,7 @@ enum PostCategory: string implements HasLabel
             self::Science => 'Science',
             self::Sports => 'Sports',
             self::Tech => 'Tech',
-        };
+        });
     }
 
     /**

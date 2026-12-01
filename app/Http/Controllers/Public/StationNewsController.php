@@ -39,7 +39,7 @@ class StationNewsController extends Controller
         $title = $category ? "{$category->getLabel()} | OZ News" : 'OZ News';
 
         return Inertia::render('station/news/index', [
-            'meta' => PageMeta::make("{$title} | {$station->name}", "Latest stories from {$station->name}."),
+            'meta' => PageMeta::make("{$title} | {$station->name}", __('Latest stories from :station.', ['station' => $station->name])),
             'posts' => PostResource::collection($posts),
             'category' => $category?->toArray(),
             'categories' => array_map(fn (PostCategory $case): array => $case->toArray(), PostCategory::cases()),

@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { HeroPlayer } from '@/components/player/hero-player';
@@ -46,11 +47,13 @@ export function OnAirHero({
                         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold sm:text-base">
                             <span className="inline-flex items-center gap-2 rounded-full bg-oz-black px-3 py-1 text-sm font-bold text-oz-white">
                                 <span className="size-2 rounded-full bg-oz-red" />
-                                {current ? 'On air now' : 'Off air'}
+                                {current ? t('On air now') : t('Off air')}
                             </span>
                             {current && (
                                 <span>
-                                    Until {formatTime(current.ends_at)} WIB
+                                    {t('Until :time WIB', {
+                                        time: formatTime(current.ends_at),
+                                    })}
                                 </span>
                             )}
                         </p>
@@ -109,7 +112,7 @@ function OnAirCard({
             )}
             <div className="relative bg-gradient-to-t from-oz-black via-oz-black/80 to-transparent p-5 pt-16 lg:p-4 lg:pt-10 xl:p-5 xl:pt-16">
                 <h2 className="text-xs font-bold tracking-wide text-oz-yellow uppercase">
-                    {current ? 'On air' : 'Off air'}
+                    {current ? t('On air') : t('Off air')}
                 </h2>
                 <p className="mt-1 font-oz-display text-2xl leading-tight font-extrabold">
                     <Marquee>{program?.title ?? station.name}</Marquee>
@@ -118,7 +121,7 @@ function OnAirCard({
                     <div className="mt-3 flex items-center gap-2 lg:mt-2 xl:mt-3">
                         <AvatarStack announcers={hosts} size="sm" />
                         <p className="min-w-0 truncate text-sm font-semibold text-oz-white/85">
-                            with{' '}
+                            {t('with')}{' '}
                             {hosts.map((host) => host.display_name).join(' & ')}
                         </p>
                     </div>
@@ -128,7 +131,7 @@ function OnAirCard({
                         <div
                             className="h-1.5 overflow-hidden rounded-full bg-oz-white/20"
                             role="progressbar"
-                            aria-label="Show progress"
+                            aria-label={t('Show progress')}
                             aria-valuemin={0}
                             aria-valuemax={100}
                             aria-valuenow={Math.round(progress * 100)}
@@ -160,7 +163,9 @@ function UpNextCard({
 
     return (
         <aside className="rounded-3xl bg-oz-black p-5 text-oz-white lg:p-4 xl:p-5">
-            <h2 className="text-sm font-semibold text-oz-yellow">Up next</h2>
+            <h2 className="text-sm font-semibold text-oz-yellow">
+                {t('Up next')}
+            </h2>
             {next ? (
                 <>
                     <p className="mt-2 font-oz-display text-xl leading-tight font-extrabold">
@@ -172,7 +177,7 @@ function UpNextCard({
                     {next.program.announcers &&
                         next.program.announcers.length > 0 && (
                             <p className="mt-0.5 text-sm text-oz-white/60">
-                                with{' '}
+                                {t('with')}{' '}
                                 {next.program.announcers
                                     .map((host) => host.display_name)
                                     .join(' & ')}
@@ -181,14 +186,14 @@ function UpNextCard({
                 </>
             ) : (
                 <p className="mt-2 text-oz-white/70">
-                    The schedule is being updated.
+                    {t('The schedule is being updated.')}
                 </p>
             )}
             <Link
                 href={stationRoutes.programs(station.slug)}
                 className="mt-4 inline-flex rounded-full bg-oz-yellow px-4 py-2 text-sm font-bold text-oz-black transition-colors hover:bg-oz-butter focus-visible:ring-4 focus-visible:ring-oz-yellow/50 focus-visible:outline-none lg:mt-3 xl:mt-4"
             >
-                Full schedule
+                {t('Full schedule')}
             </Link>
         </aside>
     );
@@ -201,6 +206,6 @@ function nextLabel(startsAt: string): string {
         Date.parse(startsAt) - Date.now() < 24 * 60 * 60_000;
 
     return isToday
-        ? `From ${formatTime(startsAt)} WIB`
+        ? t('From :time WIB', { time: formatTime(startsAt) })
         : `${formatWeekday(startsAt)}, ${formatTime(startsAt)} WIB`;
 }

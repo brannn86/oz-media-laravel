@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
     CalendarClock,
@@ -56,7 +57,7 @@ export default function StationEventShow() {
                                 href={stationRoutes.events(station.slug)}
                                 className="rounded font-bold decoration-oz-yellow decoration-2 underline-offset-4 hover:underline focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none"
                             >
-                                Events
+                                {t('Events')}
                             </Link>
                         </li>
                         <li className="flex items-center gap-1.5 text-oz-ink/70">
@@ -64,7 +65,9 @@ export default function StationEventShow() {
                                 className="size-4 text-oz-ink/50"
                                 aria-hidden
                             />
-                            {event.is_oz_event ? 'An OZ event' : 'Around town'}
+                            {event.is_oz_event
+                                ? t('An OZ event')
+                                : t('Around town')}
                         </li>
                     </ol>
                 </nav>
@@ -80,7 +83,7 @@ export default function StationEventShow() {
                         </h1>
                         {isPast && (
                             <p className="mt-3 inline-flex rounded-full bg-oz-paper px-3 py-1 text-sm font-bold">
-                                This event has ended
+                                {t('This event has ended')}
                             </p>
                         )}
                     </div>
@@ -104,14 +107,15 @@ export default function StationEventShow() {
                         ) : (
                             event.photos.length === 0 && (
                                 <p className="text-lg text-oz-ink">
-                                    More details soon. Follow our socials to
-                                    hear first.
+                                    {t(
+                                        'More details soon. Follow our socials to hear first.',
+                                    )}
                                 </p>
                             )
                         )}
                     </div>
 
-                    <aside aria-label="Event details">
+                    <aside aria-label={t('Event details')}>
                         <div className="rounded-3xl bg-oz-paper p-6 lg:sticky lg:top-24">
                             <dl className="space-y-4">
                                 <Fact
@@ -121,7 +125,7 @@ export default function StationEventShow() {
                                             aria-hidden
                                         />
                                     }
-                                    label="When"
+                                    label={t('When')}
                                 >
                                     {formatWeekday(event.starts_at)},{' '}
                                     {formatDate(event.starts_at)}
@@ -140,7 +144,7 @@ export default function StationEventShow() {
                                                 aria-hidden
                                             />
                                         }
-                                        label="Where"
+                                        label={t('Where')}
                                     >
                                         {event.location}
                                     </Fact>
@@ -153,9 +157,11 @@ export default function StationEventShow() {
                                                 aria-hidden
                                             />
                                         }
-                                        label="Organiser"
+                                        label={t('Organiser')}
                                     >
-                                        Organised by {event.organizer}
+                                        {t('Organised by :name', {
+                                            name: event.organizer,
+                                        })}
                                     </Fact>
                                 )}
                             </dl>
@@ -168,7 +174,7 @@ export default function StationEventShow() {
                                     className="mt-6 flex h-12 items-center justify-center gap-2 rounded-full bg-oz-black px-6 font-bold text-oz-white transition-transform hover:scale-[1.02] focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none"
                                 >
                                     <Ticket className="size-5" aria-hidden />
-                                    Get tickets
+                                    {t('Get tickets')}
                                 </a>
                             )}
 
@@ -193,13 +199,13 @@ export default function StationEventShow() {
                                 id="upcoming-title"
                                 className="font-oz-display text-2xl font-extrabold tracking-tight sm:text-3xl"
                             >
-                                Also coming up
+                                {t('Also coming up')}
                             </h2>
                             <Link
                                 href={stationRoutes.events(station.slug)}
                                 className="shrink-0 text-sm font-bold underline decoration-oz-yellow decoration-[3px] underline-offset-4 hover:decoration-oz-black"
                             >
-                                All events
+                                {t('All events')}
                             </Link>
                         </div>
                         <div className="mt-4 divide-y divide-oz-black/10">

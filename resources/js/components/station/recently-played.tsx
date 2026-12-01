@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { usePlayer } from '@/components/player/player-context';
 import { SectionHeading } from '@/components/station/page-heading';
 import { formatTime } from '@/lib/wib';
@@ -20,7 +21,7 @@ export function RecentlyPlayed({ limit = 6 }: { limit?: number }) {
         >
             <SectionHeading
                 id="recently-played-title"
-                title="Recently played"
+                title={t('Recently played')}
             />
             <ol className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
                 {recent.slice(0, limit).map((track) => (

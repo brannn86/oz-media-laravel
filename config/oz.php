@@ -2,6 +2,9 @@
 
 return [
 
+    // The public site's default language (id or en); visitors can switch. Tests pin it to en.
+    'locale' => env('SITE_LOCALE', 'id'),
+
     /*
     |--------------------------------------------------------------------------
     | Domains

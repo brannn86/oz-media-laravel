@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { LoaderCircle, Pin, SendHorizontal, Timer } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -24,8 +25,9 @@ export function ChatPanel() {
             {chat.settings.slow_mode_seconds > 0 && (
                 <p className="flex items-center gap-1 border-b border-oz-black/10 px-4 py-2 text-xs font-semibold text-oz-ink/70">
                     <Timer className="size-3.5" aria-hidden />
-                    Slow mode: one message every{' '}
-                    {chat.settings.slow_mode_seconds}s
+                    {t('Slow mode: one message every :seconds s', {
+                        seconds: chat.settings.slow_mode_seconds,
+                    })}
                 </p>
             )}
 
@@ -33,7 +35,7 @@ export function ChatPanel() {
                 <div className="flex gap-2 border-b border-oz-black/10 bg-oz-butter px-4 py-3">
                     <Pin
                         className="mt-0.5 size-4 shrink-0 fill-current"
-                        aria-label="Pinned"
+                        aria-label={t('Pinned')}
                     />
                     <p className="min-w-0 text-sm">
                         <span className="font-bold">
@@ -69,7 +71,7 @@ function MessageList() {
             <div className="grid flex-1 place-items-center">
                 <LoaderCircle
                     className="size-6 motion-safe:animate-spin"
-                    aria-label="Loading chat"
+                    aria-label={t('Loading chat')}
                 />
             </div>
         );
@@ -78,7 +80,9 @@ function MessageList() {
     if (status === 'error') {
         return (
             <p className="flex-1 p-6 text-oz-ink">
-                The chat could not load. Close it and open it again to retry.
+                {t(
+                    'The chat could not load. Close it and open it again to retry.',
+                )}
             </p>
         );
     }
@@ -98,7 +102,7 @@ function MessageList() {
         >
             {messages.length === 0 && (
                 <li className="py-10 text-center text-oz-ink">
-                    No messages yet. Say hi to the studio!
+                    {t('No messages yet. Say hi to the studio!')}
                 </li>
             )}
             {messages.map((message) => (
@@ -181,8 +185,10 @@ function Composer() {
     if (!chat.me) {
         return (
             <SignInPrompt
-                title="Join the conversation"
-                text="Log in to send messages. Reading is open to everyone."
+                title={t('Join the conversation')}
+                text={t(
+                    'Log in to send messages. Reading is open to everyone.',
+                )}
                 className="border-t border-oz-black/10 p-4"
             />
         );
@@ -193,7 +199,9 @@ function Composer() {
     if (mutedUntil && Date.parse(mutedUntil) > Date.now()) {
         return (
             <p className="border-t border-oz-black/10 p-4 text-sm text-oz-ink">
-                You are muted in chat until {formatTime(mutedUntil)} WIB.
+                {t('You are muted in chat until :time WIB.', {
+                    time: formatTime(mutedUntil),
+                })}
             </p>
         );
     }
@@ -221,7 +229,7 @@ function Composer() {
         <form
             onSubmit={submit}
             className="border-t border-oz-black/10 p-3"
-            aria-label="Send a message"
+            aria-label={t('Send a message')}
         >
             {error && (
                 <p
@@ -233,14 +241,14 @@ function Composer() {
             )}
             <div className="flex items-end gap-2">
                 <label htmlFor="chat-body" className="sr-only">
-                    Message
+                    {t('Message')}
                 </label>
                 <input
                     id="chat-body"
                     value={body}
                     onChange={(event) => setBody(event.target.value)}
                     maxLength={chat.settings.max_length}
-                    placeholder={`Chat as ${chat.me.name}`}
+                    placeholder={t('Chat as :name', { name: chat.me.name })}
                     autoComplete="off"
                     className="h-11 min-w-0 flex-1 rounded-full border-2 border-oz-black/15 bg-oz-white px-4 text-[0.95rem] outline-none focus:border-oz-black"
                 />
@@ -249,7 +257,9 @@ function Composer() {
                     disabled={sending || remaining > 0 || !body.trim()}
                     className="grid h-11 min-w-11 place-items-center rounded-full bg-oz-yellow px-3 font-bold text-oz-black transition-opacity focus-visible:ring-4 focus-visible:ring-oz-black/30 focus-visible:outline-none disabled:opacity-50"
                     aria-label={
-                        remaining > 0 ? `Wait ${remaining} seconds` : 'Send'
+                        remaining > 0
+                            ? t('Wait :seconds seconds', { seconds: remaining })
+                            : t('Send')
                     }
                 >
                     {remaining > 0 ? (

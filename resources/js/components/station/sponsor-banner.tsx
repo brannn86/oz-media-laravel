@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Megaphone } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -32,12 +33,12 @@ export function SponsorBanner({
     const dark = tone === 'dark';
 
     return (
-        <aside aria-label="Advertisement" className={className}>
+        <aside aria-label={t('Advertisement')} className={className}>
             {'image_url' in sponsor ? (
                 <SponsorImage sponsor={sponsor} />
             ) : (
                 <a
-                    href={`mailto:${sponsor.house_email}?subject=${encodeURIComponent(`Advertising on ${stationName}`)}`}
+                    href={`mailto:${sponsor.house_email}?subject=${encodeURIComponent(t('Advertising on :station', { station: stationName }))}`}
                     className={cn(
                         'flex aspect-[4/1] w-full items-center justify-between gap-4 overflow-hidden rounded-2xl border-2 border-dashed px-5 transition-colors focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none sm:aspect-[8/1] sm:px-8',
                         dark
@@ -47,7 +48,7 @@ export function SponsorBanner({
                 >
                     <span className="min-w-0">
                         <span className="block font-oz-display text-lg leading-tight font-extrabold sm:text-2xl">
-                            Your brand here
+                            {t('Your brand here')}
                         </span>
                         <span
                             className={cn(
@@ -55,7 +56,9 @@ export function SponsorBanner({
                                 dark ? 'text-oz-white/70' : 'text-oz-ink',
                             )}
                         >
-                            Advertise on {stationName}
+                            {t('Advertise on :station', {
+                                station: stationName,
+                            })}
                             {/* Too long for a phone; the link still mails it. */}
                             <span className="hidden sm:inline">
                                 :{' '}

@@ -38,7 +38,7 @@ class GoogleAuthController extends Controller
         } catch (Throwable $e) {
             report($e);
 
-            return to_route('login')->withErrors(['email' => 'Google sign-in did not complete. Please try again.']);
+            return to_route('login')->withErrors(['email' => __('Google sign-in did not complete. Please try again.')]);
         }
 
         Auth::login($user, remember: true);

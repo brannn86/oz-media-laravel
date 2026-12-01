@@ -6,6 +6,7 @@ import AuthLayout from '@/layouts/auth-layout';
 import BasicStationLayout from '@/layouts/BasicStationLayout';
 import StationLayout from '@/layouts/StationLayout';
 import { setupEcho } from '@/lib/echo';
+import { setLocale } from '@/lib/i18n';
 
 setupEcho();
 
@@ -36,7 +37,10 @@ void createInertiaApp({
         }
     },
     strictMode: true,
-    withApp(app) {
+    withApp(app, { page }) {
+        // Before every render, including server-side ones for other visitors.
+        setLocale(page.props.locale);
+
         return (
             <TooltipProvider delayDuration={0}>
                 {app}

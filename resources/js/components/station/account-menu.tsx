@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Link, usePage } from '@inertiajs/react';
 import { LogOut, UserRound } from 'lucide-react';
 import { useAuthDialog } from '@/components/auth/auth-dialog';
@@ -59,14 +60,14 @@ export function AccountMenu({ stationSlug }: { stationSlug: string }) {
                     onClick={() => openAuth('login')}
                     className="rounded-full px-4 py-2 text-sm font-semibold text-oz-black/70 transition-colors hover:bg-oz-black/5 hover:text-oz-black focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none"
                 >
-                    Log in
+                    {t('Log in')}
                 </button>
                 <button
                     type="button"
                     onClick={() => openAuth('register')}
                     className="hidden rounded-full bg-oz-black px-4 py-2 text-sm font-bold text-oz-white transition-transform hover:scale-[1.03] focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none sm:block"
                 >
-                    Sign up
+                    {t('Sign up')}
                 </button>
             </div>
         );
@@ -82,7 +83,7 @@ export function AccountMenu({ stationSlug }: { stationSlug: string }) {
         <DropdownMenu modal={false}>
             <DropdownMenuTrigger
                 className="rounded-full ring-2 ring-transparent transition-shadow hover:ring-oz-yellow focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none data-[state=open]:ring-oz-yellow"
-                aria-label="Your account"
+                aria-label={t('Your account')}
                 data-test="account-menu-trigger"
             >
                 <ListenerAvatar account={account} />
@@ -110,7 +111,7 @@ export function AccountMenu({ stationSlug }: { stationSlug: string }) {
                 >
                     <Link href={profileUrl}>
                         <UserRound className="size-4 text-current" />
-                        Profile
+                        {t('Profile')}
                     </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -125,7 +126,7 @@ export function AccountMenu({ stationSlug }: { stationSlug: string }) {
                         data-test="logout-button"
                     >
                         <LogOut className="size-4 text-current" />
-                        Log out
+                        {t('Log out')}
                     </Link>
                 </DropdownMenuItem>
             </DropdownMenuContent>

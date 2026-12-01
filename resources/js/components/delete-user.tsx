@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Form } from '@inertiajs/react';
 import { useRef } from 'react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
@@ -35,18 +36,22 @@ export default function DeleteUser({ hasPassword }: { hasPassword: boolean }) {
                         'text-red-700 hover:border-red-700',
                     )}
                 >
-                    Delete account
+                    {t('Delete account')}
                 </button>
             </DialogTrigger>
             <DialogContent>
                 <DialogTitle>
-                    Are you sure you want to delete your account?
+                    {t('Are you sure you want to delete your account?')}
                 </DialogTitle>
                 <DialogDescription>
-                    Your account, OZ Poin and history are deleted for good.{' '}
+                    {t(
+                        'Your account, OZ Poin and history are deleted for good.',
+                    )}{' '}
                     {hasPassword
-                        ? 'Enter your password to confirm.'
-                        : `Type ${CONFIRMATION} to confirm.`}
+                        ? t('Enter your password to confirm.')
+                        : t('Type :phrase to confirm.', {
+                              phrase: CONFIRMATION,
+                          })}
                 </DialogDescription>
 
                 <Form
@@ -66,13 +71,13 @@ export default function DeleteUser({ hasPassword }: { hasPassword: boolean }) {
                                         htmlFor="delete-password"
                                         className="sr-only"
                                     >
-                                        Password
+                                        {t('Password')}
                                     </Label>
                                     <PasswordInput
                                         id="delete-password"
                                         name="password"
                                         ref={confirmInput}
-                                        placeholder="Password"
+                                        placeholder={t('Password')}
                                         autoComplete="current-password"
                                     />
                                     <InputError message={errors.password} />
@@ -83,7 +88,9 @@ export default function DeleteUser({ hasPassword }: { hasPassword: boolean }) {
                                         htmlFor="delete-confirmation"
                                         className="sr-only"
                                     >
-                                        Type {CONFIRMATION} to confirm
+                                        {t('Type :phrase to confirm.', {
+                                            phrase: CONFIRMATION,
+                                        })}
                                     </Label>
                                     <Input
                                         id="delete-confirmation"
@@ -104,7 +111,7 @@ export default function DeleteUser({ hasPassword }: { hasPassword: boolean }) {
                                         variant="secondary"
                                         onClick={() => resetAndClearErrors()}
                                     >
-                                        Cancel
+                                        {t('Cancel')}
                                     </Button>
                                 </DialogClose>
 
@@ -117,7 +124,7 @@ export default function DeleteUser({ hasPassword }: { hasPassword: boolean }) {
                                         type="submit"
                                         data-test="confirm-delete-user-button"
                                     >
-                                        Delete account
+                                        {t('Delete account')}
                                     </button>
                                 </Button>
                             </DialogFooter>

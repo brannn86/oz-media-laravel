@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Check, MapPin } from 'lucide-react';
 import { useId, useState } from 'react';
 import { ozInputClass } from '@/components/station/oz-field';
@@ -46,7 +47,7 @@ export function LocationCombobox({
                     value={value}
                     required={required}
                     autoComplete="off"
-                    placeholder="Start typing your city or regency"
+                    placeholder={t('Start typing your city or regency')}
                     role="combobox"
                     aria-autocomplete="list"
                     aria-expanded={showList}
@@ -105,7 +106,7 @@ export function LocationCombobox({
                     <ul
                         id={listId}
                         role="listbox"
-                        aria-label="Suggested places"
+                        aria-label={t('Suggested places')}
                         className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-xl border-2 border-oz-black/15 bg-oz-white py-1 shadow-lg"
                     >
                         {suggestions.map((place, index) => (
@@ -142,12 +143,16 @@ export function LocationCombobox({
                 {listed ? (
                     <>
                         <Check className="mt-0.5 size-4 shrink-0" aria-hidden />
-                        From the list, thanks!
+                        {t('From the list, thanks!')}
                     </>
                 ) : value.trim() === '' ? (
-                    'Start typing, then pick your city or regency from the list.'
+                    t(
+                        'Start typing, then pick your city or regency from the list.',
+                    )
                 ) : suggestions.length > 0 ? (
-                    'Please pick a suggestion if one fits: it helps us know where our listeners are.'
+                    t(
+                        'Please pick a suggestion if one fits: it helps us know where our listeners are.',
+                    )
                 ) : (
                     "Not on the list? That's fine, we'll keep what you typed."
                 )}

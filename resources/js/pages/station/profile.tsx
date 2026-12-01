@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { ArrowUpRight, Coins, Flame, ShieldCheck } from 'lucide-react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
@@ -59,7 +60,7 @@ export default function StationProfile() {
                         />
                         <div className="min-w-0">
                             <p className="text-sm font-bold text-oz-ink">
-                                Your profile
+                                {t('Your profile')}
                             </p>
                             <h1 className="mt-1 font-oz-display text-4xl leading-[0.95] font-extrabold tracking-tight break-words sm:text-6xl">
                                 {account.name}
@@ -68,7 +69,8 @@ export default function StationProfile() {
                                 {account.email}
                                 {profile.member_since && (
                                     <>
-                                        {' · '}Member since{' '}
+                                        {' · '}
+                                        {t('Member since')}{' '}
                                         {formatDate(profile.member_since)}
                                     </>
                                 )}
@@ -117,13 +119,15 @@ export default function StationProfile() {
                         id="settings-title"
                         className="font-oz-display text-3xl font-extrabold tracking-tight"
                     >
-                        Settings
+                        {t('Settings')}
                     </h2>
 
                     <div className="mt-8 grid items-start gap-6 lg:grid-cols-2">
                         <SettingsCard
-                            title="Profile details"
-                            text="Your name shows next to your chat messages and song requests. Age, gender and area are only counted in totals."
+                            title={t('Profile details')}
+                            text={t(
+                                'Your name shows next to your chat messages and song requests. Age, gender and area are only counted in totals.',
+                            )}
                         >
                             <Form
                                 {...ProfileController.update.form()}
@@ -134,7 +138,7 @@ export default function StationProfile() {
                                     <>
                                         <OzField
                                             id="profile-name"
-                                            label="Name"
+                                            label={t('Name')}
                                             error={errors.name}
                                         >
                                             <Input
@@ -148,7 +152,7 @@ export default function StationProfile() {
                                         </OzField>
                                         <OzField
                                             id="profile-email"
-                                            label="Email address"
+                                            label={t('Email address')}
                                             error={errors.email}
                                         >
                                             <Input
@@ -176,7 +180,7 @@ export default function StationProfile() {
                                             data-test="update-profile-button"
                                         >
                                             {processing && <Spinner />}
-                                            Save changes
+                                            {t('Save changes')}
                                         </button>
                                     </>
                                 )}
@@ -185,12 +189,15 @@ export default function StationProfile() {
                             {!profile.email_verified && (
                                 <div className="mt-6 rounded-2xl bg-oz-butter px-4 py-3 text-sm">
                                     <p className="font-semibold">
-                                        Your email address isn't verified yet.
+                                        {t(
+                                            "Your email address isn't verified yet.",
+                                        )}
                                     </p>
                                     {status === 'verification-link-sent' ? (
                                         <p className="mt-1">
-                                            A new verification link is on its
-                                            way to your inbox.
+                                            {t(
+                                                'A new verification link is on its way to your inbox.',
+                                            )}
                                         </p>
                                     ) : (
                                         <Link
@@ -202,7 +209,7 @@ export default function StationProfile() {
                                                 'mt-1',
                                             )}
                                         >
-                                            Resend the verification email
+                                            {t('Resend the verification email')}
                                         </Link>
                                     )}
                                 </div>
@@ -211,11 +218,13 @@ export default function StationProfile() {
 
                         <div className="grid gap-6">
                             <SettingsCard
-                                title="Password"
+                                title={t('Password')}
                                 text={
                                     account.has_password &&
                                     profile.email_verified
-                                        ? "A long password you don't use anywhere else is the strongest."
+                                        ? t(
+                                              "A long password you don't use anywhere else is the strongest.",
+                                          )
                                         : undefined
                                 }
                             >
@@ -228,8 +237,10 @@ export default function StationProfile() {
 
                             {account.has_password && profile.email_verified && (
                                 <SettingsCard
-                                    title="Security"
-                                    text="Add two-factor authentication or a passkey for a safer, faster log in."
+                                    title={t('Security')}
+                                    text={t(
+                                        'Add two-factor authentication or a passkey for a safer, faster log in.',
+                                    )}
                                 >
                                     <div className="flex flex-wrap items-center justify-between gap-4">
                                         <p className="inline-flex items-center gap-2 font-semibold">
@@ -242,10 +253,9 @@ export default function StationProfile() {
                                                 )}
                                                 aria-hidden
                                             />
-                                            Two-factor is{' '}
                                             {profile.two_factor_enabled
-                                                ? 'on'
-                                                : 'off'}
+                                                ? t('Two-factor is on')
+                                                : t('Two-factor is off')}
                                         </p>
                                         <Link
                                             href={stationRoutes.profile.security(
@@ -253,15 +263,17 @@ export default function StationProfile() {
                                             )}
                                             className={ozSecondaryButtonClass}
                                         >
-                                            Manage security
+                                            {t('Manage security')}
                                         </Link>
                                     </div>
                                 </SettingsCard>
                             )}
 
                             <SettingsCard
-                                title="Delete account"
-                                text="Your account, OZ Poin and history go for good. This can't be undone."
+                                title={t('Delete account')}
+                                text={t(
+                                    "Your account, OZ Poin and history go for good. This can't be undone.",
+                                )}
                             >
                                 <DeleteUser
                                     hasPassword={account.has_password}
@@ -287,7 +299,9 @@ function PasswordSettings({
     if (!hasPassword) {
         return (
             <p className="text-oz-ink">
-                You log in with Google, so there's no password to change here.
+                {t(
+                    "You log in with Google, so there's no password to change here.",
+                )}
             </p>
         );
     }
@@ -295,8 +309,9 @@ function PasswordSettings({
     if (!emailVerified) {
         return (
             <p className="text-oz-ink">
-                Verify your email address first, then you can change your
-                password here.
+                {t(
+                    'Verify your email address first, then you can change your password here.',
+                )}
             </p>
         );
     }
@@ -313,7 +328,7 @@ function PasswordSettings({
                 <>
                     <OzField
                         id="current_password"
-                        label="Current password"
+                        label={t('Current password')}
                         error={errors.current_password}
                     >
                         <PasswordInput
@@ -326,7 +341,7 @@ function PasswordSettings({
                     </OzField>
                     <OzField
                         id="password"
-                        label="New password"
+                        label={t('New password')}
                         error={errors.password}
                     >
                         <PasswordInput
@@ -340,7 +355,7 @@ function PasswordSettings({
                     </OzField>
                     <OzField
                         id="password_confirmation"
-                        label="Confirm new password"
+                        label={t('Confirm new password')}
                         error={errors.password_confirmation}
                     >
                         <PasswordInput
@@ -362,7 +377,7 @@ function PasswordSettings({
                         data-test="update-password-button"
                     >
                         {processing && <Spinner />}
-                        Update password
+                        {t('Update password')}
                     </button>
                 </>
             )}

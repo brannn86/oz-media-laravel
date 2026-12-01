@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { AnnouncerCarousel } from '@/components/station/announcer-carousel';
 import { BrandIcon } from '@/components/station/brand-icon';
@@ -89,13 +90,13 @@ export default function StationHome() {
                     >
                         <SectionHeading
                             id="programs-title"
-                            title="Our shows"
+                            title={t('Our shows')}
                             action={
                                 <Link
                                     href={stationRoutes.programs(station.slug)}
                                     className={moreLink}
                                 >
-                                    Full schedule
+                                    {t('Full schedule')}
                                 </Link>
                             }
                         />
@@ -111,7 +112,7 @@ export default function StationHome() {
                         <div className="mx-auto max-w-7xl px-4 sm:px-6">
                             <SectionHeading
                                 id="announcers-title"
-                                title="The voices"
+                                title={t('The voices')}
                                 action={
                                     <Link
                                         href={stationRoutes.announcers(
@@ -122,7 +123,7 @@ export default function StationHome() {
                                             'decoration-oz-black',
                                         )}
                                     >
-                                        All announcers
+                                        {t('All announcers')}
                                     </Link>
                                 }
                             />
@@ -145,7 +146,7 @@ export default function StationHome() {
                                 href={stationRoutes.news.index(station.slug)}
                                 className={moreLink}
                             >
-                                All stories
+                                {t('All stories')}
                             </Link>
                         }
                     />
@@ -169,13 +170,13 @@ export default function StationHome() {
                     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
                         <SectionHeading
                             id="events-title"
-                            title="Coming up"
+                            title={t('Coming up')}
                             action={
                                 <Link
                                     href={stationRoutes.events(station.slug)}
                                     className={moreLink}
                                 >
-                                    All events
+                                    {t('All events')}
                                 </Link>
                             }
                         />
@@ -198,7 +199,7 @@ export default function StationHome() {
                             id="highlights-title"
                             className="mb-8 font-oz-display text-3xl leading-none font-extrabold tracking-tight sm:text-4xl"
                         >
-                            Seen on our socials
+                            {t('Seen on our socials')}
                         </h2>
                     </div>
                     <div className="mx-auto max-w-7xl">
@@ -261,7 +262,7 @@ export default function StationHome() {
                         {station.contact.address && (
                             <div className="sm:col-span-2">
                                 <dt className="text-sm font-semibold text-oz-black/60">
-                                    Studio
+                                    {t('Studio')}
                                 </dt>
                                 <dd className="mt-1 font-semibold whitespace-pre-line">
                                     {station.contact.map_url ? (

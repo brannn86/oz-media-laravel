@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Head, usePage } from '@inertiajs/react';
 import type { StationPageProps } from '@/types';
 
@@ -12,7 +13,7 @@ export default function BasicStationPrivacy() {
             <Head title={meta.title} />
             <div className="mx-auto max-w-5xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
                 <h1 className="font-oz-display text-4xl leading-none font-extrabold tracking-tight sm:text-6xl">
-                    Privacy policy
+                    {t('Privacy policy')}
                 </h1>
                 {body ? (
                     // Sanitized server-side. Light card: the prose styles are for light backgrounds.
@@ -22,7 +23,7 @@ export default function BasicStationPrivacy() {
                     />
                 ) : (
                     <p className="mt-8 text-lg text-oz-white/70">
-                        The privacy policy will be published here.
+                        {t('The privacy policy will be published here.')}
                     </p>
                 )}
             </div>

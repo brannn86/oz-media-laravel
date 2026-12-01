@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
@@ -49,7 +50,7 @@ export default function CorporateHome() {
                 </p>
             </div>
 
-            <nav aria-label="Our stations" className="w-full">
+            <nav aria-label={t('Our stations')} className="w-full">
                 <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6">
                     {stations.map((station) => (
                         <li key={station.slug}>
@@ -96,8 +97,8 @@ export default function CorporateHome() {
                         ))}
                     </ul>
                     <p className="text-sm text-oz-white/60">
-                        © {new Date().getFullYear()} OZ Media. All rights
-                        reserved.
+                        © {new Date().getFullYear()} OZ Media.{' '}
+                        {t('All rights reserved.')}
                     </p>
                 </div>
             </footer>
@@ -121,7 +122,7 @@ function StationDoor({
     return (
         <Link
             href={stationRoutes.home(station.slug)}
-            aria-label={`Listen to ${station.name}${station.tagline ? `: ${station.tagline}` : ''}`}
+            aria-label={`${t('Listen to :station', { station: station.name })}${station.tagline ? `: ${station.tagline}` : ''}`}
             className={cn(
                 'group relative isolate flex h-[clamp(11rem,26svh,17rem)] flex-col items-center justify-center gap-3 rounded-[1.75rem] border-2 border-oz-black p-6 shadow-[6px_6px_0_#000] transition-[translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[8px_10px_0_#000] focus-visible:ring-4 focus-visible:ring-oz-black/30 focus-visible:ring-offset-4 focus-visible:outline-none active:translate-y-0 active:shadow-[4px_4px_0_#000]',
                 bali ? 'bali' : 'bg-oz-white',
@@ -141,7 +142,7 @@ function StationDoor({
                         : 'bg-oz-black text-oz-white',
                 )}
             >
-                Listen live
+                {t('Listen live')}
                 <ArrowRight
                     className="size-4 transition-transform group-hover:translate-x-0.5"
                     aria-hidden
@@ -194,9 +195,12 @@ function OzubathonSticker({ event }: { event: Event }) {
 
     const status =
         clock.phase === 'before'
-            ? `Starts in ${days > 0 ? `${days}d ` : ''}${String(hours).padStart(2, '0')}h${days > 0 ? '' : ` ${String(minutes).padStart(2, '0')}m`}`
+            ? `${t('Starts in')} ${days > 0 ? `${days}d ` : ''}${String(hours).padStart(2, '0')}h${days > 0 ? '' : ` ${String(minutes).padStart(2, '0')}m`}`
             : clock.phase === 'live'
-              ? `Live · hour ${clock.hour} of ${event.hours}`
+              ? t('Live · hour :hour of :hours', {
+                    hour: clock.hour,
+                    hours: event.hours,
+                })
               : `${event.hours} hours, done. Thank you!`;
 
     return (

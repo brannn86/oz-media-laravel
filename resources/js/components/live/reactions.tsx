@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useEchoPublic } from '@laravel/echo-react';
 import { useCallback, useRef, useState } from 'react';
 import { apiFetch } from '@/lib/api';
@@ -95,15 +96,15 @@ export function ReactionButtons({
         <div
             className="flex gap-1"
             role="group"
-            aria-label="React to the livestream"
+            aria-label={t('React to the livestream')}
         >
             {(Object.keys(EMOJI) as ReactionType[]).map((type) => (
                 <button
                     key={type}
                     type="button"
                     onClick={() => onReact(type)}
-                    aria-label={LABEL[type]}
-                    title={LABEL[type]}
+                    aria-label={t(LABEL[type])}
+                    title={t(LABEL[type])}
                     className="grid size-9 place-items-center rounded-full text-xl transition-transform hover:scale-110 hover:bg-oz-white/10 focus-visible:ring-2 focus-visible:ring-oz-yellow focus-visible:outline-none active:scale-95"
                 >
                     {EMOJI[type]}

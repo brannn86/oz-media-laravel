@@ -23,7 +23,7 @@ class StationProfileController extends Controller
         $user = $request->user();
 
         return Inertia::render('station/profile', [
-            'meta' => PageMeta::make("Your profile | {$station->name}", "Your {$station->name} account."),
+            'meta' => PageMeta::make(__('Your profile')." | {$station->name}", __('Your :station account.', ['station' => $station->name])),
             'profile' => [
                 'member_since' => $user->created_at?->toIso8601String(),
                 'email_verified' => $user->hasVerifiedEmail(),

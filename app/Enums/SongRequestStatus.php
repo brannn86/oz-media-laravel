@@ -14,12 +14,12 @@ enum SongRequestStatus: string implements HasColor, HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Pending => 'Waiting',
             self::Approved => 'Coming up',
             self::Played => 'Played',
             self::Rejected => 'Not this time',
-        };
+        });
     }
 
     public function getColor(): string

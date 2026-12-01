@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Form, usePage } from '@inertiajs/react';
 import { createContext, useCallback, useContext, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -45,20 +46,23 @@ export function useAuthDialog(): AuthDialogApi {
     return context;
 }
 
-const copy: Record<AuthMode, { title: string; text: string }> = {
+/** Called while rendering, so the text follows the current language. */
+const copy = (): Record<AuthMode, { title: string; text: string }> => ({
     login: {
-        title: 'Welcome back.',
-        text: 'Log in to chat, request songs and collect OZ Poin.',
+        title: t('Welcome back.'),
+        text: t('Log in to chat, request songs and collect OZ Poin.'),
     },
     register: {
-        title: 'Join the crew.',
-        text: 'Create a free account to chat, request songs and collect OZ Poin.',
+        title: t('Join the crew.'),
+        text: t(
+            'Create a free account to chat, request songs and collect OZ Poin.',
+        ),
     },
     forgot: {
-        title: 'Forgot your password?',
-        text: "Enter your email and we'll send you a link to reset it.",
+        title: t('Forgot your password?'),
+        text: t("Enter your email and we'll send you a link to reset it."),
     },
-};
+});
 
 /**
  * One popup for log in, sign up and forgot password on the station site.
@@ -103,10 +107,10 @@ export function AuthDialogProvider({
                     <div className="bg-oz-yellow px-7 pt-7 pb-6 sm:px-8">
                         <BrandLogo brand={stationSlug} className="h-12" />
                         <DialogTitle className="mt-6 font-oz-display text-3xl leading-none font-extrabold tracking-tight">
-                            {copy[mode].title}
+                            {copy()[mode].title}
                         </DialogTitle>
                         <DialogDescription className="mt-2 text-oz-black/75">
-                            {copy[mode].text}
+                            {copy()[mode].text}
                         </DialogDescription>
                     </div>
 
@@ -164,7 +168,7 @@ function LoginForm({ googleSignIn, onSuccess, onModeChange }: FormProps) {
                         <input type="hidden" name="return" value={returnPath} />
                         <OzField
                             id="auth-email"
-                            label="Email address"
+                            label={t('Email address')}
                             error={errors.email}
                         >
                             <Input
@@ -180,7 +184,7 @@ function LoginForm({ googleSignIn, onSuccess, onModeChange }: FormProps) {
                         </OzField>
                         <OzField
                             id="auth-password"
-                            label="Password"
+                            label={t('Password')}
                             error={errors.password}
                             aside={
                                 <button
@@ -188,7 +192,7 @@ function LoginForm({ googleSignIn, onSuccess, onModeChange }: FormProps) {
                                     onClick={() => onModeChange('forgot')}
                                     className={cn(ozTextButtonClass, 'text-sm')}
                                 >
-                                    Forgot password?
+                                    {t('Forgot password?')}
                                 </button>
                             }
                         >
@@ -197,7 +201,7 @@ function LoginForm({ googleSignIn, onSuccess, onModeChange }: FormProps) {
                                 name="password"
                                 required
                                 autoComplete="current-password"
-                                placeholder="Your password"
+                                placeholder={t('Your password')}
                                 aria-invalid={Boolean(errors.password)}
                                 className={ozInputClass}
                             />
@@ -209,7 +213,7 @@ function LoginForm({ googleSignIn, onSuccess, onModeChange }: FormProps) {
                                 defaultChecked
                                 className="size-4 accent-oz-black"
                             />
-                            Keep me logged in
+                            {t('Keep me logged in')}
                         </label>
                         <button
                             type="submit"
@@ -218,14 +222,14 @@ function LoginForm({ googleSignIn, onSuccess, onModeChange }: FormProps) {
                             data-test="popup-login-button"
                         >
                             {processing && <Spinner />}
-                            Log in
+                            {t('Log in')}
                         </button>
                     </>
                 )}
             </Form>
             <SwitchPrompt
-                text="No account?"
-                action="Sign up"
+                text={t('No account?')}
+                action={t('Sign up')}
                 onClick={() => onModeChange('register')}
             />
         </>
@@ -252,7 +256,7 @@ function RegisterForm({ googleSignIn, onSuccess, onModeChange }: FormProps) {
                         <input type="hidden" name="return" value={returnPath} />
                         <OzField
                             id="auth-name"
-                            label="Name"
+                            label={t('Name')}
                             error={errors.name}
                         >
                             <Input
@@ -260,14 +264,14 @@ function RegisterForm({ googleSignIn, onSuccess, onModeChange }: FormProps) {
                                 name="name"
                                 required
                                 autoComplete="name"
-                                placeholder="Your name"
+                                placeholder={t('Your name')}
                                 aria-invalid={Boolean(errors.name)}
                                 className={ozInputClass}
                             />
                         </OzField>
                         <OzField
                             id="auth-email"
-                            label="Email address"
+                            label={t('Email address')}
                             error={errors.email}
                         >
                             <Input
@@ -288,7 +292,7 @@ function RegisterForm({ googleSignIn, onSuccess, onModeChange }: FormProps) {
                         />
                         <OzField
                             id="auth-password"
-                            label="Password"
+                            label={t('Password')}
                             error={errors.password}
                         >
                             <PasswordInput
@@ -296,14 +300,14 @@ function RegisterForm({ googleSignIn, onSuccess, onModeChange }: FormProps) {
                                 name="password"
                                 required
                                 autoComplete="new-password"
-                                placeholder="Create a password"
+                                placeholder={t('Create a password')}
                                 aria-invalid={Boolean(errors.password)}
                                 className={ozInputClass}
                             />
                         </OzField>
                         <OzField
                             id="auth-password-confirmation"
-                            label="Confirm password"
+                            label={t('Confirm password')}
                             error={errors.password_confirmation}
                         >
                             <PasswordInput
@@ -311,7 +315,7 @@ function RegisterForm({ googleSignIn, onSuccess, onModeChange }: FormProps) {
                                 name="password_confirmation"
                                 required
                                 autoComplete="new-password"
-                                placeholder="Type it again"
+                                placeholder={t('Type it again')}
                                 aria-invalid={Boolean(
                                     errors.password_confirmation,
                                 )}
@@ -325,18 +329,19 @@ function RegisterForm({ googleSignIn, onSuccess, onModeChange }: FormProps) {
                             data-test="popup-register-button"
                         >
                             {processing && <Spinner />}
-                            Create account
+                            {t('Create account')}
                         </button>
                         <p className="text-center text-xs text-oz-black/60">
-                            We use your age, gender and area only as totals, to
-                            know our audience. See our{' '}
+                            {t(
+                                'We use your age, gender and area only as totals, to know our audience. See our',
+                            )}{' '}
                             <a
                                 href={stationRoutes.privacy(stationSlug).url}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="underline underline-offset-2"
                             >
-                                privacy policy
+                                {t('privacy policy')}
                             </a>
                             .
                         </p>
@@ -344,8 +349,8 @@ function RegisterForm({ googleSignIn, onSuccess, onModeChange }: FormProps) {
                 )}
             </Form>
             <SwitchPrompt
-                text="Already have an account?"
-                action="Log in"
+                text={t('Already have an account?')}
+                action={t('Log in')}
                 onClick={() => onModeChange('login')}
             />
         </>
@@ -379,7 +384,7 @@ function ForgotPasswordForm({
                         <input type="hidden" name="return" value={returnPath} />
                         <OzField
                             id="auth-reset-email"
-                            label="Email address"
+                            label={t('Email address')}
                             error={errors.email}
                         >
                             <Input
@@ -404,8 +409,10 @@ function ForgotPasswordForm({
                                 className="rounded-2xl bg-oz-butter px-4 py-3 text-sm font-semibold"
                                 data-test="popup-reset-sent"
                             >
-                                If {sentTo} has an account, a reset link is on
-                                its way. Check your inbox (and spam folder).
+                                {t(
+                                    'If :email has an account, a reset link is on its way. Check your inbox (and spam folder).',
+                                    { email: sentTo },
+                                )}
                             </p>
                         )}
                         <button
@@ -415,14 +422,14 @@ function ForgotPasswordForm({
                             data-test="popup-reset-button"
                         >
                             {processing && <Spinner />}
-                            {sentTo ? 'Send again' : 'Send reset link'}
+                            {sentTo ? t('Send again') : t('Send reset link')}
                         </button>
                     </>
                 )}
             </Form>
             <SwitchPrompt
-                text="Remembered it?"
-                action="Back to log in"
+                text={t('Remembered it?')}
+                action={t('Back to log in')}
                 onClick={() => onModeChange('login')}
             />
         </>
@@ -477,7 +484,7 @@ function GoogleButton({ returnPath }: { returnPath: string }) {
                         d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A10.95 10.95 0 0 0 12 1 11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"
                     />
                 </svg>
-                Continue with Google
+                {t('Continue with Google')}
             </a>
             <div className="my-5 flex items-center gap-3 text-xs font-semibold text-oz-black/50">
                 <span className="h-px flex-1 bg-oz-black/10" />

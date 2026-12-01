@@ -73,7 +73,7 @@ class AuthController extends Controller
         }
 
         if ($google === null) {
-            throw ValidationException::withMessages(['access_token' => 'Google did not accept this sign-in. Please try again.']);
+            throw ValidationException::withMessages(['access_token' => __('Google did not accept this sign-in. Please try again.')]);
         }
 
         return $this->tokenResponse($tokens->for($resolve->handle($google), $data['device_name']));

@@ -28,13 +28,13 @@ class CastPollVoteAction
     public function handle(User $user, Poll $poll, int $optionId): Poll
     {
         if (! $poll->isLive()) {
-            throw ValidationException::withMessages(['option_id' => 'Voting has closed for this poll.']);
+            throw ValidationException::withMessages(['option_id' => __('Voting has closed for this poll.')]);
         }
 
         $option = $poll->options()->whereKey($optionId)->first();
 
         if (! $option instanceof PollOption) {
-            throw ValidationException::withMessages(['option_id' => 'That answer is not part of this poll.']);
+            throw ValidationException::withMessages(['option_id' => __('That answer is not part of this poll.')]);
         }
 
         try {
@@ -56,7 +56,7 @@ class CastPollVoteAction
                 }
             });
         } catch (UniqueConstraintViolationException) {
-            throw ValidationException::withMessages(['option_id' => 'You already voted in this poll.']);
+            throw ValidationException::withMessages(['option_id' => __('You already voted in this poll.')]);
         }
 
         $poll->load('options', 'station');

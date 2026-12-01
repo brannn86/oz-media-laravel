@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Link, usePage } from '@inertiajs/react';
 import { Menu } from 'lucide-react';
 import { useState } from 'react';
@@ -19,15 +20,15 @@ export function stationNavigation({
     rewards_page,
 }: Pick<Station, 'slug' | 'rewards_page'>) {
     return [
-        { label: 'Home', href: stationRoutes.home(slug).url, exact: true },
-        { label: 'Programs', href: stationRoutes.programs(slug).url },
-        { label: 'Announcers', href: stationRoutes.announcers(slug).url },
-        { label: 'Events', href: stationRoutes.events(slug).url },
-        { label: 'News', href: stationRoutes.news.index(slug).url },
+        { label: t('Home'), href: stationRoutes.home(slug).url, exact: true },
+        { label: t('Programs'), href: stationRoutes.programs(slug).url },
+        { label: t('Announcers'), href: stationRoutes.announcers(slug).url },
+        { label: t('Events'), href: stationRoutes.events(slug).url },
+        { label: t('News'), href: stationRoutes.news.index(slug).url },
         ...(rewards_page
             ? [{ label: 'OZ Poin', href: stationRoutes.rewards(slug).url }]
             : []),
-        { label: 'About', href: stationRoutes.about(slug).url },
+        { label: t('About'), href: stationRoutes.about(slug).url },
     ];
 }
 
@@ -55,7 +56,7 @@ export function StationHeader({ station }: { station: Station }) {
                 </Link>
 
                 <div className="flex items-center gap-2 lg:gap-4">
-                    <nav aria-label="Station" className="hidden lg:block">
+                    <nav aria-label={t('Station')} className="hidden lg:block">
                         <ul className="flex items-center gap-1">
                             {items.map((item) => {
                                 const active = isActive(
@@ -95,7 +96,7 @@ export function StationHeader({ station }: { station: Station }) {
                     <Sheet open={open} onOpenChange={setOpen}>
                         <SheetTrigger
                             className="grid size-10 place-items-center rounded-full text-oz-black hover:bg-oz-black/5 focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none lg:hidden"
-                            aria-label="Open menu"
+                            aria-label={t('Open menu')}
                         >
                             <Menu className="size-6" />
                         </SheetTrigger>
@@ -104,7 +105,10 @@ export function StationHeader({ station }: { station: Station }) {
                             className="w-[85vw] max-w-sm border-none bg-oz-yellow p-0 font-oz text-oz-black"
                         >
                             <SheetTitle className="sr-only">Menu</SheetTitle>
-                            <nav aria-label="Station" className="px-6 pt-16">
+                            <nav
+                                aria-label={t('Station')}
+                                className="px-6 pt-16"
+                            >
                                 <ul className="space-y-1">
                                     {items.map((item) => (
                                         <li key={item.href}>

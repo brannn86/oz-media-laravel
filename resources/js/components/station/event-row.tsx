@@ -1,3 +1,4 @@
+import { dateFormatter, t } from '@/lib/i18n';
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowRight, MapPin } from 'lucide-react';
 import { CoverImage } from '@/components/station/cover-image';
@@ -6,15 +7,15 @@ import { cn } from '@/lib/utils';
 import stationRoutes from '@/routes/station';
 import type { StationEvent, StationPageProps } from '@/types';
 
-const dayFormat = new Intl.DateTimeFormat('en-GB', {
+const dayFormat = dateFormatter({
     timeZone: STATION_TIMEZONE,
     day: 'numeric',
 });
-const monthFormat = new Intl.DateTimeFormat('en-GB', {
+const monthFormat = dateFormatter({
     timeZone: STATION_TIMEZONE,
     month: 'short',
 });
-const weekdayFormat = new Intl.DateTimeFormat('en-GB', {
+const weekdayFormat = dateFormatter({
     timeZone: STATION_TIMEZONE,
     weekday: 'short',
 });
@@ -40,13 +41,13 @@ export function DateBlock({
             )}
         >
             <span className="text-xs font-semibold">
-                {weekdayFormat.format(start)}
+                {weekdayFormat().format(start)}
             </span>
             <span className="font-oz-display text-3xl leading-none font-extrabold sm:text-4xl">
-                {dayFormat.format(start)}
+                {dayFormat().format(start)}
             </span>
             <span className="text-sm font-semibold">
-                {monthFormat.format(start)}
+                {monthFormat().format(start)}
             </span>
         </div>
     );
@@ -103,7 +104,7 @@ export function EventRow({
             <div className={cn('min-w-0', withCover && 'md:order-3')}>
                 {event.is_oz_event && (
                     <p className="mb-1 text-sm font-bold text-oz-black">
-                        An OZ event
+                        {t('An OZ event')}
                     </p>
                 )}
                 <h3 className="font-oz-display text-xl leading-tight font-extrabold tracking-tight sm:text-2xl">
@@ -128,7 +129,7 @@ export function EventRow({
                 </p>
                 {event.organizer && !event.is_oz_event && (
                     <p className="mt-1 text-sm text-oz-ink/70">
-                        Organised by {event.organizer}
+                        {t('Organised by :name', { name: event.organizer })}
                     </p>
                 )}
             </div>
@@ -140,7 +141,7 @@ export function EventRow({
                     withCover && 'md:order-4 md:col-start-4',
                 )}
             >
-                Details
+                {t('Details')}
                 <ArrowRight className="size-4" aria-hidden />
                 <span className="sr-only">: {event.title}</span>
             </Link>

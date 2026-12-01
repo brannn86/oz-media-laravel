@@ -74,10 +74,10 @@ class StationController extends Controller
     public function programs(Request $request, Station $station): Response
     {
         return Inertia::render('station/programs', [
-            'meta' => PageMeta::make("Programs | {$station->name}", "The weekly {$station->name} schedule, every show and every host."),
+            'meta' => PageMeta::make(__('Programs')." | {$station->name}", __('The weekly :station schedule, every show and every host.', ['station' => $station->name])),
             'days' => collect(DayOfWeek::cases())->map(fn (DayOfWeek $day): array => [
                 'value' => $day->value,
-                'label' => $day->getLabel(),
+                'label' => __($day->getLabel()),
             ]),
             'slots' => StationCache::remember($station, 'programs-page', fn (): array => ScheduleSlotResource::collection(
                 ProgramSchedule::query()
@@ -94,7 +94,7 @@ class StationController extends Controller
     public function announcers(Request $request, Station $station): Response
     {
         return Inertia::render('station/announcers', [
-            'meta' => PageMeta::make("Announcers | {$station->name}", "Meet the voices of {$station->name}."),
+            'meta' => PageMeta::make(__('Announcers')." | {$station->name}", __('Meet the voices of :station.', ['station' => $station->name])),
             'announcers' => StationCache::remember($station, 'announcers-page', fn (): array => AnnouncerResource::collection(
                 $station->announcers()->active()->with(['programs' => fn ($query) => $query->active()])->orderBy('name')->get()
             )->resolve($request)),
@@ -104,7 +104,7 @@ class StationController extends Controller
     public function events(Request $request, Station $station): Response
     {
         return Inertia::render('station/events', [
-            'meta' => PageMeta::make("Events | {$station->name}", "Shows, meet-ups and gigs from {$station->name} and friends."),
+            'meta' => PageMeta::make(__('Events')." | {$station->name}", __('Shows, meet-ups and gigs from :station and friends.', ['station' => $station->name])),
             'upcoming' => EventResource::collection($station->events()->with('media')->upcoming()->get())->resolve($request),
             'past' => EventResource::collection(
                 $station->events()->with('media')->past()->limit(6)->get()
@@ -143,7 +143,7 @@ class StationController extends Controller
         $user = $request->user();
 
         return Inertia::render('station/rewards', [
-            'meta' => PageMeta::make("OZ Poin | {$station->name}", "Listen, request songs and vote in polls to earn OZ Poin, then swap them for {$station->name} merch and tickets."),
+            'meta' => PageMeta::make("OZ Poin | {$station->name}", __('Listen, request songs and vote in polls to earn OZ Poin, then swap them for :station merch and tickets.', ['station' => $station->name])),
             'leaderboard' => [
                 'week' => $leaderboard->handle($station, 'week'),
                 'all' => $leaderboard->handle($station, 'all'),
@@ -165,12 +165,12 @@ class StationController extends Controller
 
     public function about(Station $station): Response
     {
-        return $this->contentPage('station/about', "About | {$station->name}", $station->about_content);
+        return $this->contentPage('station/about', __('About')." | {$station->name}", $station->about_content);
     }
 
     public function privacy(Station $station): Response
     {
-        return $this->contentPage($station->isBasic() ? 'basic/privacy' : 'station/privacy', "Privacy Policy | {$station->name}", $station->privacy_policy_content);
+        return $this->contentPage($station->isBasic() ? 'basic/privacy' : 'station/privacy', __('Privacy policy')." | {$station->name}", $station->privacy_policy_content);
     }
 
     /**

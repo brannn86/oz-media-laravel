@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
@@ -75,7 +76,7 @@ export function EventGallery({
             <CoverImage
                 src={photos[0].url}
                 label={title}
-                alt={`Poster for ${title}`}
+                alt={t('Poster for :title', { title })}
                 className="aspect-video w-full rounded-2xl"
             />
         );
@@ -84,7 +85,7 @@ export function EventGallery({
     return (
         <figure
             aria-roledescription="carousel"
-            aria-label={`Photos of ${title}`}
+            aria-label={t('Photos of :title', { title })}
         >
             <div className="relative">
                 <ul
@@ -92,7 +93,7 @@ export function EventGallery({
                     onScroll={onScroll}
                     onKeyDown={onKeyDown}
                     tabIndex={0}
-                    aria-label="Photos, use the arrow keys to move"
+                    aria-label={t('Photos, use the arrow keys to move')}
                     className="flex aspect-video snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto rounded-2xl focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none [&::-webkit-scrollbar]:hidden"
                 >
                     {photos.map((photo, index) => (
@@ -107,8 +108,11 @@ export function EventGallery({
                                 label={title}
                                 alt={
                                     index === 0
-                                        ? `Poster for ${title}`
-                                        : `${title}, photo ${index + 1}`
+                                        ? t('Poster for :title', { title })
+                                        : t(':title, photo :number', {
+                                              title,
+                                              number: index + 1,
+                                          })
                                 }
                                 className="size-full"
                             />
@@ -119,7 +123,7 @@ export function EventGallery({
                 <button
                     type="button"
                     onClick={() => show(current - 1)}
-                    aria-label="Previous photo"
+                    aria-label={t('Previous photo')}
                     className={cn(arrowClass, 'left-3')}
                 >
                     <ChevronLeft className="size-6" aria-hidden />
@@ -127,7 +131,7 @@ export function EventGallery({
                 <button
                     type="button"
                     onClick={() => show(current + 1)}
-                    aria-label="Next photo"
+                    aria-label={t('Next photo')}
                     className={cn(arrowClass, 'right-3')}
                 >
                     <ChevronRight className="size-6" aria-hidden />
@@ -143,7 +147,7 @@ export function EventGallery({
             <div
                 ref={thumbsRef}
                 role="group"
-                aria-label="Choose a photo"
+                aria-label={t('Choose a photo')}
                 className="mt-3 flex [scrollbar-width:none] gap-2 overflow-x-auto p-1 [&::-webkit-scrollbar]:hidden"
             >
                 {photos.map((photo, index) => (
@@ -151,7 +155,9 @@ export function EventGallery({
                         key={photo.url}
                         type="button"
                         onClick={() => show(index)}
-                        aria-label={`Show photo ${index + 1}`}
+                        aria-label={t('Show photo :number', {
+                            number: index + 1,
+                        })}
                         aria-current={index === current || undefined}
                         className={cn(
                             'size-16 shrink-0 overflow-hidden rounded-xl transition focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none sm:size-20',

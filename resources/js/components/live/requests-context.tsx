@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { router } from '@inertiajs/react';
 import { useEchoPublic } from '@laravel/echo-react';
 import { toast } from 'sonner';
@@ -136,7 +137,7 @@ export function RequestsProvider({
 
             return errorMessage(
                 result.data,
-                'Your request did not go through. Try again.',
+                t('Your request did not go through. Try again.'),
             );
         },
         [base, upsert],
@@ -152,7 +153,7 @@ export function RequestsProvider({
             if (!result.ok) {
                 return errorMessage(
                     result.data,
-                    'That did not work. Try again.',
+                    t('That did not work. Try again.'),
                 );
             }
 

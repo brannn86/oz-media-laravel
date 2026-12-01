@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Link, usePage } from '@inertiajs/react';
 import { ChevronLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -42,7 +43,7 @@ export default function BasicStationLayout({
                     href="#main"
                     className="sr-only z-50 rounded-full bg-[var(--bali-gold)] px-4 py-2 text-oz-black focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
                 >
-                    Skip to content
+                    {t('Skip to content')}
                 </a>
                 <header className="relative z-40 flex items-center justify-between gap-4 px-[clamp(16px,4vw,40px)] py-3">
                     <Link
@@ -50,7 +51,7 @@ export default function BasicStationLayout({
                         className="inline-flex min-h-11 items-center gap-1.5 rounded-full pr-3.5 pl-2.5 text-sm font-semibold transition-colors hover:bg-[var(--bali-sand)] hover:text-oz-black focus-visible:ring-4 focus-visible:ring-[var(--bali-gold)] focus-visible:outline-none"
                     >
                         <ChevronLeft className="size-4" aria-hidden />
-                        All stations
+                        {t('All stations')}
                     </Link>
                     {!onHome && (
                         <Link
@@ -79,7 +80,7 @@ export default function BasicStationLayout({
                         </p>
                     )}
                     <nav
-                        aria-label="OZ stations"
+                        aria-label={t('OZ stations')}
                         className="flex flex-wrap justify-center gap-x-3 gap-y-2"
                     >
                         {sister && (
@@ -90,11 +91,13 @@ export default function BasicStationLayout({
                                     'border-[var(--bali-gold)] bg-[var(--bali-gold)] text-oz-black shadow-[4px_4px_0_#000]',
                                 )}
                             >
-                                Listen to {sister.name}
+                                {t('Listen to :station', {
+                                    station: sister.name,
+                                })}
                             </Link>
                         )}
                         <Link href={home()} className={pill}>
-                            All stations
+                            {t('All stations')}
                         </Link>
                     </nav>
                     <SocialLinks
@@ -103,12 +106,13 @@ export default function BasicStationLayout({
                         variant="icons"
                     />
                     <p className="text-[13px] text-[var(--bali-sand)]/75">
-                        {station.name} is part of OZ Media ·{' '}
+                        {t(':station is part of', { station: station.name })} OZ
+                        Media ·{' '}
                         <Link
                             href={stationRoutes.privacy(station.slug)}
                             className="font-semibold text-[var(--bali-sand)] underline underline-offset-2 hover:text-[var(--bali-gold)]"
                         >
-                            Privacy policy
+                            {t('Privacy policy')}
                         </Link>
                     </p>
                 </footer>
@@ -127,7 +131,7 @@ function Listeners() {
 
     return (
         <p className="text-sm font-semibold text-[var(--bali-gold)] tabular-nums">
-            {listeners.toLocaleString()} listening now
+            {t(':count listening now', { count: listeners.toLocaleString() })}
         </p>
     );
 }

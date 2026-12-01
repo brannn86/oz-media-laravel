@@ -1,22 +1,23 @@
+import { t } from '@/lib/i18n';
 import { LocationCombobox } from '@/components/station/location-combobox';
 import { OzField, ozInputClass } from '@/components/station/oz-field';
 import { cn } from '@/lib/utils';
 
 /** Same values as App\Enums\AgeRange and App\Enums\Gender. */
 const AGE_RANGES = [
-    ['under_18', 'Under 18'],
+    ['under_18', t('Under 18')],
     ['18_24', '18–24'],
     ['25_34', '25–34'],
     ['35_44', '35–44'],
     ['45_54', '45–54'],
     ['55_plus', '55 or older'],
-    ['prefer_not_to_say', 'Prefer not to say'],
+    ['prefer_not_to_say', t('Prefer not to say')],
 ] as const;
 
 const GENDERS = [
-    ['female', 'Female'],
-    ['male', 'Male'],
-    ['prefer_not_to_say', 'Prefer not to say'],
+    ['female', t('Female')],
+    ['male', t('Male')],
+    ['prefer_not_to_say', t('Prefer not to say')],
 ] as const;
 
 /**
@@ -43,7 +44,7 @@ export function ListenerDetailsFields({
             <div className="grid gap-4 sm:grid-cols-2">
                 <OzField
                     id={`${idPrefix}-age`}
-                    label="Age"
+                    label={t('Age')}
                     error={errors.age_range}
                 >
                     <select
@@ -55,7 +56,7 @@ export function ListenerDetailsFields({
                         className={cn(ozInputClass, 'w-full')}
                     >
                         <option value="" disabled={required}>
-                            Choose…
+                            {t('Choose…')}
                         </option>
                         {AGE_RANGES.map(([value, label]) => (
                             <option key={value} value={value}>
@@ -66,7 +67,7 @@ export function ListenerDetailsFields({
                 </OzField>
                 <OzField
                     id={`${idPrefix}-gender`}
-                    label="Gender"
+                    label={t('Gender')}
                     error={errors.gender}
                 >
                     <select
@@ -78,7 +79,7 @@ export function ListenerDetailsFields({
                         className={cn(ozInputClass, 'w-full')}
                     >
                         <option value="" disabled={required}>
-                            Choose…
+                            {t('Choose…')}
                         </option>
                         {GENDERS.map(([value, label]) => (
                             <option key={value} value={value}>
@@ -90,7 +91,7 @@ export function ListenerDetailsFields({
             </div>
             <OzField
                 id={`${idPrefix}-location`}
-                label="Where do you live?"
+                label={t('Where do you live?')}
                 error={errors.location}
             >
                 <LocationCombobox

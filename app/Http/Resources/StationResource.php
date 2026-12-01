@@ -54,7 +54,7 @@ class StationResource extends JsonResource
             unset($contact['map_url']);
         }
 
-        $contact['heading'] ??= self::DEFAULT_CONTACT_HEADING;
+        $contact['heading'] ??= __(self::DEFAULT_CONTACT_HEADING);
 
         return $contact;
     }

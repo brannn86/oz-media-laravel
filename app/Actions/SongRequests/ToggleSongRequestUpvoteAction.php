@@ -26,11 +26,11 @@ class ToggleSongRequestUpvoteAction
     public function handle(User $user, SongRequest $request): bool
     {
         if (! $request->status->isOpen()) {
-            throw ValidationException::withMessages(['request' => 'This request is no longer in the queue.']);
+            throw ValidationException::withMessages(['request' => __('This request is no longer in the queue.')]);
         }
 
         if ($request->user_id === $user->id) {
-            throw ValidationException::withMessages(['request' => 'You cannot upvote your own request.']);
+            throw ValidationException::withMessages(['request' => __('You cannot upvote your own request.')]);
         }
 
         $upvoted = DB::transaction(function () use ($user, $request): bool {

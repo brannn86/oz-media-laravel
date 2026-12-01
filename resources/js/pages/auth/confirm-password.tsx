@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Form, Head } from '@inertiajs/react';
 import PasswordInput from '@/components/password-input';
 import {
@@ -17,16 +18,16 @@ import PasskeyVerify from '@/components/passkey-verify';
 export default function ConfirmPassword() {
     return (
         <>
-            <Head title="Confirm password" />
+            <Head title={t('Confirm password')} />
 
             <PasskeyVerify
                 routes={{
                     options: confirmOptions(),
                     submit: confirmStore(),
                 }}
-                label="Confirm with passkey"
-                loadingLabel="Confirming..."
-                separator="Or confirm with password"
+                label={t('Confirm with passkey')}
+                loadingLabel={t('Confirming...')}
+                separator={t('Or confirm with password')}
             />
 
             <Form
@@ -38,7 +39,7 @@ export default function ConfirmPassword() {
                     <>
                         <OzField
                             id="password"
-                            label="Password"
+                            label={t('Password')}
                             error={errors.password}
                         >
                             <PasswordInput
@@ -67,6 +68,10 @@ export default function ConfirmPassword() {
 }
 
 ConfirmPassword.layout = {
-    title: 'Confirm your password',
-    description: 'For your security, enter your password again to continue.',
+    get title() {
+        return t('Confirm your password');
+    },
+    get description() {
+        return t('For your security, enter your password again to continue.');
+    },
 };

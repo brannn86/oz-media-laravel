@@ -2,31 +2,31 @@
  * Date/time formatting in station local time (WIB), whatever the visitor's timezone.
  */
 
+import { dateFormatter, t } from '@/lib/i18n';
+
 export const STATION_TIMEZONE = 'Asia/Jakarta';
 
-const locale = 'en-GB';
-
-const timeFormat = new Intl.DateTimeFormat(locale, {
+const timeFormat = dateFormatter({
     timeZone: STATION_TIMEZONE,
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
 });
 
-const dateFormat = new Intl.DateTimeFormat(locale, {
+const dateFormat = dateFormatter({
     timeZone: STATION_TIMEZONE,
     day: 'numeric',
     month: 'long',
     year: 'numeric',
 });
 
-const shortDateFormat = new Intl.DateTimeFormat(locale, {
+const shortDateFormat = dateFormatter({
     timeZone: STATION_TIMEZONE,
     day: 'numeric',
     month: 'short',
 });
 
-const weekdayFormat = new Intl.DateTimeFormat(locale, {
+const weekdayFormat = dateFormatter({
     timeZone: STATION_TIMEZONE,
     weekday: 'long',
 });
@@ -39,19 +39,19 @@ const dayIndexFormat = new Intl.DateTimeFormat('en-US', {
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export function formatTime(iso: string): string {
-    return timeFormat.format(new Date(iso));
+    return timeFormat().format(new Date(iso));
 }
 
 export function formatDate(iso: string): string {
-    return dateFormat.format(new Date(iso));
+    return dateFormat().format(new Date(iso));
 }
 
 export function formatShortDate(iso: string): string {
-    return shortDateFormat.format(new Date(iso));
+    return shortDateFormat().format(new Date(iso));
 }
 
 export function formatWeekday(iso: string): string {
-    return weekdayFormat.format(new Date(iso));
+    return weekdayFormat().format(new Date(iso));
 }
 
 /** Today's day index (0 = Sunday) in WIB. */
@@ -99,7 +99,7 @@ export function scheduleSummary(
 /** Consecutive days collapse into a range: [1,2,3,4,5] → "Mon – Fri". */
 function dayList(days: number[]): string {
     if (days.length === 7) {
-        return 'Every day';
+        return t('Every day');
     }
 
     const positions = days.map((day) => WEEK_ORDER.indexOf(day));
@@ -108,8 +108,8 @@ function dayList(days: number[]): string {
     );
 
     if (consecutive && days.length >= 3) {
-        return `${WEEKDAYS[days[0]]} – ${WEEKDAYS[days[days.length - 1]]}`;
+        return `${t(WEEKDAYS[days[0]])} – ${t(WEEKDAYS[days[days.length - 1]])}`;
     }
 
-    return days.map((day) => WEEKDAYS[day]).join(', ');
+    return days.map((day) => t(WEEKDAYS[day])).join(', ');
 }

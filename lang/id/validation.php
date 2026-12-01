@@ -1,0 +1,60 @@
+<?php
+
+// Only the rules listeners can run into; anything missing falls back to English.
+return [
+    'accepted' => ':Attribute perlu dicentang dulu.',
+    'array' => ':Attribute nggak valid.',
+    'between' => [
+        'numeric' => ':Attribute harus di antara :min dan :max.',
+        'string' => ':Attribute harus :min sampai :max karakter.',
+    ],
+    'boolean' => ':Attribute harus ya atau tidak.',
+    'confirmed' => 'Konfirmasi :attribute-nya nggak sama.',
+    'current_password' => 'Password-nya salah.',
+    'date' => ':Attribute bukan tanggal yang valid.',
+    'email' => ':Attribute harus alamat email yang valid.',
+    'exists' => ':Attribute yang dipilih nggak valid.',
+    'filled' => ':Attribute nggak boleh kosong.',
+    'image' => ':Attribute harus berupa gambar.',
+    'in' => ':Attribute yang dipilih nggak valid.',
+    'integer' => ':Attribute harus angka bulat.',
+    'max' => [
+        'file' => ':Attribute maksimal :max kilobyte.',
+        'numeric' => ':Attribute maksimal :max.',
+        'string' => ':Attribute maksimal :max karakter.',
+    ],
+    'min' => [
+        'numeric' => ':Attribute minimal :min.',
+        'string' => ':Attribute minimal :min karakter.',
+    ],
+    'password' => [
+        'letters' => ':Attribute harus ada minimal satu huruf.',
+        'mixed' => ':Attribute harus ada huruf besar dan huruf kecil.',
+        'numbers' => ':Attribute harus ada minimal satu angka.',
+        'symbols' => ':Attribute harus ada minimal satu simbol.',
+        'uncompromised' => ':Attribute ini pernah bocor di internet. Pakai password lain ya.',
+    ],
+    'regex' => 'Format :attribute nggak valid.',
+    'required' => ':Attribute wajib diisi.',
+    'string' => ':Attribute harus berupa teks.',
+    'unique' => ':Attribute ini udah dipakai.',
+    'url' => ':Attribute harus link yang valid.',
+
+    'attributes' => [
+        'name' => 'nama',
+        'email' => 'email',
+        'password' => 'password',
+        'current_password' => 'password sekarang',
+        'password_confirmation' => 'konfirmasi password',
+        'age_range' => 'usia',
+        'gender' => 'gender',
+        'location' => 'domisili',
+        'song_title' => 'judul lagu',
+        'artist' => 'penyanyi',
+        'body' => 'pesan',
+        'note' => 'catatan',
+        'confirmation' => 'konfirmasi',
+        'code' => 'kode',
+        'recovery_code' => 'kode pemulihan',
+    ],
+];

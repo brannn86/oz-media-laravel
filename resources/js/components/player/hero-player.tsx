@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import {
     Headphones,
     LoaderCircle,
@@ -169,12 +170,14 @@ function TuneIn({
                     className="size-16 translate-x-1 fill-oz-yellow text-oz-yellow transition-transform group-hover:scale-110 sm:size-28 lg:size-32"
                     aria-hidden
                 />
-                <span className="text-lg font-bold sm:text-2xl">Tune in</span>
+                <span className="text-lg font-bold sm:text-2xl">
+                    {t('Tune in')}
+                </span>
             </button>
 
             <div
                 role="group"
-                aria-label="Choose how to tune in"
+                aria-label={t('Choose how to tune in')}
                 inert={!choosing}
                 className={cn(
                     'col-start-1 row-start-1 flex items-center gap-4 sm:gap-12',
@@ -205,7 +208,7 @@ function TuneIn({
                     title={
                         videoAvailable
                             ? undefined
-                            : 'There is no video livestream right now'
+                            : t('There is no video livestream right now')
                     }
                     className={cn(
                         'group',
@@ -233,7 +236,7 @@ function TuneIn({
                 <button
                     type="button"
                     onClick={() => onChoosing(false)}
-                    aria-label="Cancel"
+                    aria-label={t('Cancel')}
                     className="absolute top-3 right-3 grid size-10 place-items-center rounded-full text-oz-white/80 hover:bg-oz-white/10 hover:text-oz-white focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none sm:top-5 sm:right-5"
                 >
                     <X className="size-5" />
@@ -259,11 +262,11 @@ function HeroRadio({ broadcast }: { broadcast: Broadcast }) {
 
     const label = needsTap
         ? status === 'error'
-            ? 'Try the radio again'
-            : 'Tap to start the radio'
+            ? t('Try the radio again')
+            : t('Tap to start the radio')
         : active
-          ? 'Pause the radio'
-          : 'Play the radio';
+          ? t('Pause the radio')
+          : t('Play the radio');
 
     return (
         <div className="absolute inset-0 flex flex-col">
@@ -311,12 +314,12 @@ function HeroRadio({ broadcast }: { broadcast: Broadcast }) {
                                 ? (track.artist ?? player.station.name)
                                 : hosts
                                   ? `with ${hosts}`
-                                  : 'Live radio'}
+                                  : t('Live radio')}
                         </Marquee>
                     </p>
                     {status === 'error' && (
                         <p className="text-xs font-semibold text-oz-yellow sm:text-sm">
-                            The stream isn't answering.
+                            {t("The stream isn't answering.")}
                         </p>
                     )}
                 </div>
@@ -383,7 +386,7 @@ function HeroVideo({
         <div ref={anchorRef} className="absolute inset-0">
             {mini && (
                 <div className="grid size-full place-items-center p-6 text-center text-sm font-semibold text-oz-white/70">
-                    Playing in the mini player
+                    {t('Playing in the mini player')}
                 </div>
             )}
             <section
@@ -414,8 +417,8 @@ function HeroVideo({
                                     block: 'center',
                                 })
                             }
-                            aria-label="Back to the video"
-                            title="Back to the video"
+                            aria-label={t('Back to the video')}
+                            title={t('Back to the video')}
                             className="grid size-8 place-items-center rounded-full bg-oz-black/70 text-oz-white hover:bg-oz-black focus-visible:ring-2 focus-visible:ring-oz-yellow focus-visible:outline-none"
                         >
                             <Maximize2 className="size-4" aria-hidden />
@@ -423,8 +426,8 @@ function HeroVideo({
                         <button
                             type="button"
                             onClick={player.stop}
-                            aria-label="Close the video"
-                            title="Close the video"
+                            aria-label={t('Close the video')}
+                            title={t('Close the video')}
                             className="grid size-8 place-items-center rounded-full bg-oz-black/70 text-oz-white hover:bg-oz-black focus-visible:ring-2 focus-visible:ring-oz-yellow focus-visible:outline-none"
                         >
                             <X className="size-4" aria-hidden />
@@ -477,7 +480,7 @@ function HeroPlayerControls({
                     )}
                     <span>
                         <span className="sr-only sm:not-sr-only">
-                            Switch to{' '}
+                            {t('Switch to')}{' '}
                         </span>
                         {other === 'video' ? 'video' : 'radio'}
                     </span>
@@ -493,7 +496,7 @@ function HeroPlayerControls({
                     )}
                 >
                     <Square className="size-3.5 fill-current" aria-hidden />
-                    Stop
+                    {t('Stop')}
                 </button>
             )}
         </div>

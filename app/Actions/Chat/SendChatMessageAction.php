@@ -42,7 +42,7 @@ class SendChatMessageAction
 
         if ($user->isChatMuted()) {
             throw new AccessDeniedHttpException(
-                'You are muted in chat until '.$user->chat_muted_until?->setTimezone('Asia/Jakarta')->format('H:i').' WIB.'
+                __('You are muted in chat until :time WIB.', ['time' => $user->chat_muted_until?->setTimezone('Asia/Jakarta')->format('H:i')])
             );
         }
 
@@ -77,7 +77,7 @@ class SendChatMessageAction
             $wait = RateLimiter::availableIn($key);
 
             throw new ThrottleRequestsException(
-                "Slow down a little. You can send another message in {$wait}s.",
+                __('Slow down a little. You can send another message in :seconds s.', ['seconds' => $wait]),
                 null,
                 ['Retry-After' => $wait],
             );

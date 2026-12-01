@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import {
     Headphones,
     LoaderCircle,
@@ -51,31 +52,31 @@ export function PlayerBar() {
 
     const buttonLabel = isVideo
         ? active
-            ? 'Close the video livestream'
-            : 'Watch the livestream'
+            ? t('Close the video livestream')
+            : t('Watch the livestream')
         : status === 'error'
-          ? 'Retry the stream'
+          ? t('Retry the stream')
           : status === 'blocked'
-            ? 'Tap to start the radio'
+            ? t('Tap to start the radio')
             : active
-              ? 'Pause the radio'
-              : 'Play the radio live';
+              ? t('Pause the radio')
+              : t('Play the radio live');
 
     // What the second line says when the stream needs attention.
     const notice = isVideo
         ? null
         : status === 'blocked'
-          ? 'Your browser paused the sound. Tap play to listen.'
+          ? t('Your browser paused the sound. Tap play to listen.')
           : status === 'reconnecting'
-            ? 'Connection dropped. Reconnecting…'
+            ? t('Connection dropped. Reconnecting…')
             : status === 'error'
-              ? 'The stream is not responding. Tap play to try again.'
+              ? t('The stream is not responding. Tap play to try again.')
               : null;
 
     return (
         <div
             role="region"
-            aria-label="Live player"
+            aria-label={t('Live player')}
             className="fixed inset-x-0 bottom-0 z-40 bg-oz-black text-oz-white"
         >
             <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center gap-3 px-3 sm:gap-4 sm:px-6">
@@ -96,7 +97,9 @@ export function PlayerBar() {
                 <div className="min-w-0 flex-1" aria-live="polite">
                     <p className="truncate font-oz-display text-sm font-extrabold sm:text-base">
                         {track && (
-                            <span className="sr-only">Now playing: </span>
+                            <span className="sr-only">
+                                {t('Now playing:')}{' '}
+                            </span>
                         )}
                         {track?.title ?? player.station.name}
                     </p>
@@ -111,7 +114,7 @@ export function PlayerBar() {
                         {notice ??
                             (track
                                 ? (track.artist ?? player.station.name)
-                                : 'Live radio')}
+                                : t('Live radio'))}
                     </p>
                 </div>
 
@@ -140,8 +143,8 @@ function ModeSwitch() {
 
     const label =
         other === 'video'
-            ? 'Switch to the video livestream'
-            : 'Switch to radio';
+            ? t('Switch to the video livestream')
+            : t('Switch to radio');
 
     return (
         <button
@@ -191,7 +194,7 @@ function DrawerToggles() {
                 type="button"
                 onClick={() => toggle('requests')}
                 aria-expanded={isOn('requests')}
-                aria-label="Request a song"
+                aria-label={t('Request a song')}
                 className={cn(
                     buttonClass(isOn('requests')),
                     'hidden sm:inline-flex',
@@ -206,8 +209,8 @@ function DrawerToggles() {
                 aria-expanded={isOn('chat')}
                 aria-label={
                     unread > 0
-                        ? `Live chat, ${unread} new messages`
-                        : 'Live chat'
+                        ? t('Live chat, :count new messages', { count: unread })
+                        : t('Live chat')
                 }
                 className={buttonClass(isOn('chat'))}
             >
@@ -277,7 +280,7 @@ export function VolumeControl({
             <button
                 type="button"
                 onClick={toggleMute}
-                aria-label={muted ? 'Unmute' : 'Mute'}
+                aria-label={muted ? t('Unmute') : t('Mute')}
                 className="grid size-10 place-items-center rounded-full text-oz-white/80 hover:bg-oz-white/10 hover:text-oz-white focus-visible:ring-2 focus-visible:ring-oz-yellow focus-visible:outline-none"
             >
                 <Icon className="size-5" />
@@ -289,7 +292,7 @@ export function VolumeControl({
                 step={0.01}
                 value={level}
                 onChange={(event) => setVolume(Number(event.target.value))}
-                aria-label="Volume"
+                aria-label={t('Volume')}
                 className="w-28 accent-oz-yellow"
             />
         </div>

@@ -32,7 +32,7 @@ class SpendPointsAction
 
             if ($locked->points_balance < $points) {
                 throw ValidationException::withMessages([
-                    'points' => "You need {$points} OZ Poin but have {$locked->points_balance}.",
+                    'points' => __('You need :points OZ Poin but have :balance.', ['points' => $points, 'balance' => $locked->points_balance]),
                 ]);
             }
 

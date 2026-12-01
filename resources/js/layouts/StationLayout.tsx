@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { router, usePage } from '@inertiajs/react';
 import { useEffect } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
@@ -52,7 +53,7 @@ export default function StationLayout({ children }: { children: ReactNode }) {
                                         href="#main"
                                         className="sr-only z-50 rounded-full bg-oz-black px-4 py-2 text-oz-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
                                     >
-                                        Skip to content
+                                        {t('Skip to content')}
                                     </a>
                                     <StationHeader station={station} />
                                     <main id="main" className="flex-1">
