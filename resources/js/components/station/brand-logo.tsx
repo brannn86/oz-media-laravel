@@ -32,7 +32,8 @@ export function BrandLogo({
             src={logo.src}
             alt={logo.name}
             className={cn(
-                'block w-auto',
+                // object-contain: when a narrow screen caps the width, the logo scales instead of squashing.
+                'block w-auto object-contain',
                 onDark && 'oz-logo-stroke',
                 className,
             )}

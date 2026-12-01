@@ -83,7 +83,11 @@ export default function CorporateHome() {
 
             <footer className="bg-oz-black text-oz-white">
                 <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-12 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                    <BrandLogo brand="oz-media" onDark className="h-10" />
+                    <BrandLogo
+                        brand="oz-media"
+                        onDark
+                        className="h-10 self-start sm:self-auto"
+                    />
                     <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
                         {stations.map((station) => (
                             <li key={station.slug}>
