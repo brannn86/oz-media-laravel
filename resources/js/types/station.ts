@@ -153,6 +153,8 @@ export type SocialHighlight = {
     title: string;
     orientation: 'landscape' | 'portrait';
     thumbnail_url: string | null;
+    /** YouTube embed for the home page player; null on other platforms. */
+    embed_url: string | null;
 };
 
 export type PageMeta = {

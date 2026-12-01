@@ -88,7 +88,7 @@ class SocialHighlightResource extends Resource
                         self::platform($get('platform')),
                         $get('post_url'),
                     )->getLabel())
-                    ->helperText('Leave on Auto: YouTube Shorts links, TikTok and Instagram show as portrait, other YouTube videos as landscape.')
+                    ->helperText('Leave on Auto: YouTube Shorts links, TikTok and Instagram show as portrait, other YouTube videos as landscape. On the home page, featured landscape YouTube videos fill the YouTube player section (the first is the big one, then three more); portrait clips go in the socials row.')
                     ->columnSpanFull(),
                 SpatieMediaLibraryFileUpload::make('thumbnail')
                     ->collection('thumbnail')

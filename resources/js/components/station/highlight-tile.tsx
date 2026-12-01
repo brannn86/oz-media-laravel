@@ -1,5 +1,6 @@
 import { Play } from 'lucide-react';
 import { BrandIcon } from '@/components/station/brand-icon';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { SocialHighlight } from '@/types';
 
@@ -79,7 +80,9 @@ export function HighlightTile({ highlight }: { highlight: SocialHighlight }) {
                 </p>
             )}
             <span className="sr-only">
-                (opens on {highlight.platform_label})
+                {t('(opens on :platform)', {
+                    platform: highlight.platform_label,
+                })}
             </span>
         </a>
     );

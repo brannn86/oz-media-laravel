@@ -26,7 +26,16 @@ class SocialHighlightResource extends JsonResource
             'title' => $this->title,
             'orientation' => $this->resolvedOrientation()->value,
             'thumbnail_url' => $this->webpImageUrl('thumbnail') ?? $this->platformThumbnail(),
+            // For the home page player; null for anything YouTube can't embed.
+            'embed_url' => $this->embedUrl(),
         ];
+    }
+
+    private function embedUrl(): ?string
+    {
+        $id = $this->platform === SocialPlatform::YouTube ? VideoStream::youTubeVideoId($this->post_url) : null;
+
+        return $id ? "https://www.youtube.com/embed/{$id}?rel=0" : null;
     }
 
     /**

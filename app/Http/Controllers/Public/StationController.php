@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Public;
 
 use App\Actions\Points\GetLeaderboardAction;
 use App\Enums\DayOfWeek;
+use App\Enums\SocialPlatform;
+use App\Enums\VideoOrientation;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AnnouncerResource;
 use App\Http\Resources\EventResource;
@@ -16,6 +18,7 @@ use App\Http\Resources\SocialHighlightResource;
 use App\Models\Program;
 use App\Models\ProgramSchedule;
 use App\Models\Reward;
+use App\Models\SocialHighlight;
 use App\Models\Station;
 use App\Models\User;
 use App\Support\PageMeta;
@@ -53,9 +56,8 @@ class StationController extends Controller
             'events' => StationCache::remember($station, 'home-events', fn (): array => EventResource::collection(
                 $station->events()->upcoming()->limit(3)->get()
             )->resolve($request), ttl: self::TIME_SENSITIVE_TTL),
-            'highlights' => StationCache::remember($station, 'home-highlights', fn (): array => SocialHighlightResource::collection(
-                $station->socialHighlights()->featured()->ordered()->limit(6)->get()
-            )->resolve($request)),
+            // Long YouTube videos get their own player section; the socials row is short-form only.
+            ...StationCache::remember($station, 'home-highlights', fn (): array => $this->highlights($station, $request)),
             // Shows in the order of the day (earliest start first), unscheduled ones last.
             'programs' => StationCache::remember($station, 'home-programs', fn (): array => ProgramResource::collection(
                 $station->programs()->active()
@@ -188,6 +190,30 @@ class StationController extends Controller
 
         return StationCache::remember($station, 'sponsor', fn (): array => $station->sponsor()
             ?? ['house_email' => (string) config('oz.advertising_email')]);
+    }
+
+    /**
+     * The featured highlights, split by shape: landscape YouTube videos (the
+     * first is the big one) and the portrait clips (Shorts, TikTok, Reels).
+     *
+     * @return array{videos: array<int, mixed>, highlights: array<int, mixed>}
+     */
+    private function highlights(Station $station, Request $request): array
+    {
+        $featured = $station->socialHighlights()->featured()->ordered()->get()
+            ->groupBy(fn (SocialHighlight $highlight): string => $highlight->resolvedOrientation()->value);
+
+        return [
+            'videos' => SocialHighlightResource::collection(
+                $featured->get(VideoOrientation::Landscape->value, collect())
+                    ->where('platform', SocialPlatform::YouTube)
+                    ->take(4)
+                    ->values()
+            )->resolve($request),
+            'highlights' => SocialHighlightResource::collection(
+                $featured->get(VideoOrientation::Portrait->value, collect())->take(6)->values()
+            )->resolve($request),
+        ];
     }
 
     private function contentPage(string $component, string $title, ?string $html): Response

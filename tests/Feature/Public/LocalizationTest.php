@@ -16,7 +16,14 @@ beforeEach(function () {
 it('serves the public site in Indonesian by default', function () {
     $this->get('/oz-bandung/programs')
         ->assertSee('<html lang="id"', false)
-        ->assertInertia(fn (Assert $page) => $page->where('meta.title', 'Program | OZ Bandung'));
+        // From the dictionary, so editing the wording doesn't break the test.
+        ->assertInertia(fn (Assert $page) => $page->where(
+            'meta.description',
+            __('The weekly :station schedule, every show and every host.', ['station' => 'OZ Bandung'], 'id'),
+        ));
+
+    expect(__('The weekly :station schedule, every show and every host.', [], 'id'))
+        ->not->toBe('The weekly :station schedule, every show and every host.');
 });
 
 it('serves English to visitors who switched', function () {

@@ -36,7 +36,44 @@ it('lets the admin override the detected format', function () {
         'sort_order' => 2,
     ]);
 
+    // The overridden one counts as short-form; the auto one is a long video.
     $this->get('/oz-bandung')->assertInertia(fn (Assert $page) => $page
+        ->has('highlights', 1)
         ->where('highlights.0.orientation', 'portrait')
-        ->where('highlights.1.orientation', 'landscape'));
+        ->has('videos', 1)
+        ->where('videos.0.orientation', 'landscape'));
+});
+
+it('gives long YouTube videos their own section and keeps the socials row short-form', function () {
+    $this->seed([RolesAndPermissionsSeeder::class, OzBandungSeeder::class]);
+    $station = Station::where('slug', 'oz-bandung')->first();
+    $station->socialHighlights()->delete();
+
+    foreach (range(1, 5) as $n) {
+        SocialHighlight::factory()->for($station)->featured()->create([
+            'platform' => SocialPlatform::YouTube,
+            'post_url' => "https://www.youtube.com/watch?v=video{$n}abcd",
+            'orientation' => null,
+            'sort_order' => $n,
+        ]);
+    }
+    SocialHighlight::factory()->for($station)->featured()->create([
+        'platform' => SocialPlatform::TikTok,
+        'post_url' => 'https://www.tiktok.com/@ozradiobandung/video/7300000000000000000',
+        'orientation' => null,
+        'sort_order' => 6,
+    ]);
+    // Not featured: on neither.
+    SocialHighlight::factory()->for($station)->create([
+        'platform' => SocialPlatform::YouTube,
+        'post_url' => 'https://www.youtube.com/watch?v=hiddenabcde',
+        'is_featured' => false,
+    ]);
+
+    $this->get('/oz-bandung')->assertInertia(fn (Assert $page) => $page
+        ->has('videos', 4)
+        ->where('videos.0.embed_url', 'https://www.youtube.com/embed/video1abcd?rel=0')
+        ->has('highlights', 1)
+        ->where('highlights.0.platform', 'tiktok')
+        ->where('highlights.0.embed_url', null));
 });

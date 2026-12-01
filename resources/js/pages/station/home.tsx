@@ -15,6 +15,7 @@ import { SectionHeading } from '@/components/station/page-heading';
 import { SponsorBanner } from '@/components/station/sponsor-banner';
 import type { Sponsor } from '@/components/station/sponsor-banner';
 import { StationDetailsProvider } from '@/components/station/station-details';
+import { YouTubeHighlights } from '@/components/station/youtube-highlights';
 import { useHugText } from '@/hooks/use-hug-text';
 import { cn } from '@/lib/utils';
 import stationRoutes from '@/routes/station';
@@ -30,6 +31,9 @@ import type {
 type Props = StationPageProps & {
     news: Post[];
     events: StationEvent[];
+    /** Long YouTube videos: the first plays big, the rest beside it. */
+    videos: SocialHighlight[];
+    /** Short-form clips only (Shorts, TikTok, Reels). */
     highlights: SocialHighlight[];
     programs: Program[];
     announcers: Announcer[];
@@ -47,6 +51,7 @@ export default function StationHome() {
         meta,
         news,
         events,
+        videos,
         highlights,
         programs,
         announcers,
@@ -189,6 +194,35 @@ export default function StationHome() {
                                 <EventRow key={event.id} event={event} />
                             ))}
                         </div>
+                    </div>
+                </section>
+            )}
+
+            {videos.length > 0 && (
+                <section
+                    aria-labelledby="videos-title"
+                    className="pt-16 sm:pt-24"
+                >
+                    <div className="mx-auto max-w-7xl px-4 sm:px-6">
+                        <div className="mb-8 flex items-end justify-between gap-4">
+                            <h2
+                                id="videos-title"
+                                className="font-oz-display text-3xl leading-none font-extrabold tracking-tight sm:text-4xl"
+                            >
+                                {t('Fresh on our YouTube')}
+                            </h2>
+                            {station.social.youtube && (
+                                <a
+                                    href={station.social.youtube}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={moreLink}
+                                >
+                                    {t('More on YouTube')}
+                                </a>
+                            )}
+                        </div>
+                        <YouTubeHighlights videos={videos} />
                     </div>
                 </section>
             )}
