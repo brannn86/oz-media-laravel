@@ -1,5 +1,6 @@
 import { t } from '@/lib/i18n';
 import { Head, Link, usePage } from '@inertiajs/react';
+import { useRef } from 'react';
 import { AnnouncerCarousel } from '@/components/station/announcer-carousel';
 import { BrandIcon } from '@/components/station/brand-icon';
 import { EventRow } from '@/components/station/event-row';
@@ -14,6 +15,7 @@ import { SectionHeading } from '@/components/station/page-heading';
 import { SponsorBanner } from '@/components/station/sponsor-banner';
 import type { Sponsor } from '@/components/station/sponsor-banner';
 import { StationDetailsProvider } from '@/components/station/station-details';
+import { useHugText } from '@/hooks/use-hug-text';
 import { cn } from '@/lib/utils';
 import stationRoutes from '@/routes/station';
 import type {
@@ -52,6 +54,8 @@ export default function StationHome() {
     } = usePage<Props>().props;
     const [lead, ...rest] = news;
     const whatsapp = station.contact.whatsapp?.replace(/\D/g, '');
+    const contactHeading = useRef<HTMLHeadingElement>(null);
+    useHugText(contactHeading);
 
     const banner = sponsor && (
         <SponsorBanner sponsor={sponsor} stationName={station.name} />
@@ -216,16 +220,18 @@ export default function StationHome() {
             )}
 
             <section aria-labelledby="contact-title" className="bg-oz-butter">
-                <div className="mx-auto grid max-w-7xl gap-x-10 gap-y-8 px-4 pt-16 sm:px-6 sm:pt-20 md:grid-cols-[1.2fr_1fr_auto] md:items-end md:pt-0">
-                    <div className="md:py-20">
+                {/* Three natural-width columns with the spare room split evenly between them. */}
+                <div className="mx-auto grid max-w-7xl gap-x-10 gap-y-8 px-4 pt-16 sm:px-6 sm:pt-20 md:grid-cols-[auto_auto_auto] md:items-end md:justify-between md:pt-0">
+                    <div className="max-w-md md:py-20">
                         <h2
+                            ref={contactHeading}
                             id="contact-title"
                             className="font-oz-display text-4xl leading-[0.95] font-extrabold tracking-tight text-balance sm:text-6xl"
                         >
                             {station.contact.heading}
                         </h2>
                     </div>
-                    <dl className="grid gap-5 text-base sm:grid-cols-2 md:py-20">
+                    <dl className="grid gap-x-10 gap-y-5 text-base sm:grid-cols-[auto_auto] md:py-20">
                         {whatsapp && (
                             <div>
                                 <dt className="text-sm font-semibold text-oz-black/60">
@@ -249,7 +255,7 @@ export default function StationHome() {
                                 <dt className="text-sm font-semibold text-oz-black/60">
                                     Email
                                 </dt>
-                                <dd className="mt-1 font-semibold break-words">
+                                <dd className="mt-1 font-semibold break-words sm:whitespace-nowrap">
                                     <a
                                         href={`mailto:${station.contact.email}`}
                                         className="hover:underline"
@@ -275,7 +281,7 @@ export default function StationHome() {
                                             {station.contact.address}
                                             <span className="sr-only">
                                                 {' '}
-                                                (open in maps)
+                                                {t('(open in maps)')}
                                             </span>
                                         </a>
                                     ) : (
