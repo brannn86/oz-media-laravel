@@ -135,4 +135,20 @@ class ProfileUpdateTest extends TestCase
 
         $this->assertNotNull($user->fresh());
     }
+
+    public function test_google_only_account_is_deleted_by_typing_the_phrase()
+    {
+        $user = User::factory()->create(['password' => null, 'google_id' => '123']);
+
+        $this->actingAs($user)
+            ->from('/oz-bandung/profile')
+            ->delete(route('profile.destroy'), ['confirmation' => 'delete'])
+            ->assertSessionHasErrors('confirmation');
+        $this->assertNotNull($user->fresh());
+
+        $this->actingAs($user)
+            ->delete(route('profile.destroy'), ['confirmation' => 'DELETE'])
+            ->assertSessionHasNoErrors();
+        $this->assertNull($user->fresh());
+    }
 }

@@ -40,7 +40,7 @@ export default function StationLayout({ children }: { children: ReactNode }) {
         >
             <LiveProvider account={account}>
                 <AuthDialogProvider
-                    stationName={station.name}
+                    stationSlug={station.slug}
                     googleSignIn={chat.google_sign_in}
                 >
                     <ChatProvider station={station} chat={chat}>

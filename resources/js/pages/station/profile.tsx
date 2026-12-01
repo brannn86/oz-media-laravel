@@ -259,15 +259,14 @@ export default function StationProfile() {
                                 </SettingsCard>
                             )}
 
-                            {/* Deleting asks for the password; Google-only accounts have none. */}
-                            {account.has_password && (
-                                <SettingsCard
-                                    title="Delete account"
-                                    text="Your account, OZ Poin and history go for good. This can't be undone."
-                                >
-                                    <DeleteUser />
-                                </SettingsCard>
-                            )}
+                            <SettingsCard
+                                title="Delete account"
+                                text="Your account, OZ Poin and history go for good. This can't be undone."
+                            >
+                                <DeleteUser
+                                    hasPassword={account.has_password}
+                                />
+                            </SettingsCard>
                         </div>
                     </div>
                 </div>

@@ -14,11 +14,15 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 
-export default function DeleteUser() {
-    const passwordInput = useRef<HTMLInputElement>(null);
+/** What Google-only accounts type to confirm (ProfileDeleteRequest::CONFIRMATION). */
+const CONFIRMATION = 'DELETE';
+
+export default function DeleteUser({ hasPassword }: { hasPassword: boolean }) {
+    const confirmInput = useRef<HTMLInputElement>(null);
 
     return (
         <Dialog>
@@ -39,10 +43,10 @@ export default function DeleteUser() {
                     Are you sure you want to delete your account?
                 </DialogTitle>
                 <DialogDescription>
-                    Once your account is deleted, all of its resources and data
-                    will also be permanently deleted. Please enter your password
-                    to confirm you would like to permanently delete your
-                    account.
+                    Your account, OZ Poin and history are deleted for good.{' '}
+                    {hasPassword
+                        ? 'Enter your password to confirm.'
+                        : `Type ${CONFIRMATION} to confirm.`}
                 </DialogDescription>
 
                 <Form
@@ -50,27 +54,49 @@ export default function DeleteUser() {
                     options={{
                         preserveScroll: true,
                     }}
-                    onError={() => passwordInput.current?.focus()}
+                    onError={() => confirmInput.current?.focus()}
                     resetOnSuccess
                     className="space-y-6"
                 >
                     {({ resetAndClearErrors, processing, errors }) => (
                         <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="password" className="sr-only">
-                                    Password
-                                </Label>
-
-                                <PasswordInput
-                                    id="password"
-                                    name="password"
-                                    ref={passwordInput}
-                                    placeholder="Password"
-                                    autoComplete="current-password"
-                                />
-
-                                <InputError message={errors.password} />
-                            </div>
+                            {hasPassword ? (
+                                <div className="grid gap-2">
+                                    <Label
+                                        htmlFor="delete-password"
+                                        className="sr-only"
+                                    >
+                                        Password
+                                    </Label>
+                                    <PasswordInput
+                                        id="delete-password"
+                                        name="password"
+                                        ref={confirmInput}
+                                        placeholder="Password"
+                                        autoComplete="current-password"
+                                    />
+                                    <InputError message={errors.password} />
+                                </div>
+                            ) : (
+                                <div className="grid gap-2">
+                                    <Label
+                                        htmlFor="delete-confirmation"
+                                        className="sr-only"
+                                    >
+                                        Type {CONFIRMATION} to confirm
+                                    </Label>
+                                    <Input
+                                        id="delete-confirmation"
+                                        name="confirmation"
+                                        ref={confirmInput}
+                                        placeholder={CONFIRMATION}
+                                        autoComplete="off"
+                                        autoCapitalize="characters"
+                                        spellCheck={false}
+                                    />
+                                    <InputError message={errors.confirmation} />
+                                </div>
+                            )}
 
                             <DialogFooter className="gap-2">
                                 <DialogClose asChild>

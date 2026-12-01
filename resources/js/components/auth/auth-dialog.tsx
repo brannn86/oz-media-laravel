@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useState } from 'react';
 import type { ReactNode } from 'react';
 import PasswordInput from '@/components/password-input';
 import { ListenerDetailsFields } from '@/components/station/listener-details-fields';
-import { OzMark } from '@/components/station/oz-mark';
+import { BrandLogo } from '@/components/station/brand-logo';
 import {
     OzField,
     ozInputClass,
@@ -66,11 +66,11 @@ const copy: Record<AuthMode, { title: string; text: string }> = {
  * (errors show in place) and the visitor never leaves the page they are on.
  */
 export function AuthDialogProvider({
-    stationName,
+    stationSlug,
     googleSignIn,
     children,
 }: {
-    stationName: string;
+    stationSlug: string;
     googleSignIn: boolean;
     children: ReactNode;
 }) {
@@ -101,7 +101,7 @@ export function AuthDialogProvider({
                     }}
                 >
                     <div className="bg-oz-yellow px-7 pt-7 pb-6 sm:px-8">
-                        <OzMark suffix={stationName.replace(/^OZ\s+/i, '')} />
+                        <BrandLogo brand={stationSlug} className="h-12" />
                         <DialogTitle className="mt-6 font-oz-display text-3xl leading-none font-extrabold tracking-tight">
                             {copy[mode].title}
                         </DialogTitle>
