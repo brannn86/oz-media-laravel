@@ -51,3 +51,15 @@ it('shares the map link for the address, but only web links', function () {
     $this->get('/oz-bandung')->assertInertia(fn (Assert $page) => $page
         ->missing('station.contact.map_url'));
 });
+
+it('shares the extra footer emails, leaving out empty ones', function () {
+    $this->station->update(['contact_info' => [
+        ...$this->station->contact_info,
+        'email_2' => 'marketing@ozmedianet.com',
+        'email_3' => '',
+    ]]);
+
+    $this->get('/oz-bandung')->assertInertia(fn (Assert $page) => $page
+        ->where('station.contact.email_2', 'marketing@ozmedianet.com')
+        ->missing('station.contact.email_3'));
+});

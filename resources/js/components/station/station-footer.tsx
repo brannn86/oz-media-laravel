@@ -74,16 +74,18 @@ export function StationFooter({ station }: { station: Station }) {
                                 </a>
                             </li>
                         )}
-                        {contact.email && (
-                            <li>
-                                <a
-                                    href={`mailto:${contact.email}`}
-                                    className="hover:text-oz-yellow"
-                                >
-                                    {contact.email}
-                                </a>
-                            </li>
-                        )}
+                        {[contact.email, contact.email_2, contact.email_3]
+                            .filter((email) => email)
+                            .map((email) => (
+                                <li key={email}>
+                                    <a
+                                        href={`mailto:${email}`}
+                                        className="hover:text-oz-yellow"
+                                    >
+                                        {email}
+                                    </a>
+                                </li>
+                            ))}
                         {contact.address && (
                             <li className="pt-2 text-sm leading-relaxed whitespace-pre-line text-oz-white/60">
                                 {contact.map_url ? (

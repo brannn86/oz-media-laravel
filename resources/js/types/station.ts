@@ -24,7 +24,16 @@ export type Station = {
     name: string;
     tagline: string | null;
     contact: Partial<
-        Record<'email' | 'phone' | 'address' | 'map_url' | 'whatsapp', string>
+        Record<
+            | 'email'
+            | 'email_2'
+            | 'email_3'
+            | 'phone'
+            | 'address'
+            | 'map_url'
+            | 'whatsapp',
+            string
+        >
     > & {
         /** Always set: the station's own or the default. */
         heading: string;

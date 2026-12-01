@@ -168,12 +168,23 @@ class StationSettings extends Page
                                 TextInput::make('contact_info.email')
                                     ->label('Email')
                                     ->email()
-                                    ->prefixIcon(Heroicon::OutlinedEnvelope),
+                                    ->prefixIcon(Heroicon::OutlinedEnvelope)
+                                    ->helperText('On the station home page, and first in the footer.'),
                                 TextInput::make('contact_info.whatsapp')
                                     ->label('WhatsApp')
                                     ->tel()
                                     ->prefixIcon(Heroicon::OutlinedChatBubbleLeftRight)
                                     ->helperText('International format, e.g. +6281234567890.'),
+                                TextInput::make('contact_info.email_2')
+                                    ->label('Email 2')
+                                    ->email()
+                                    ->prefixIcon(Heroicon::OutlinedEnvelope)
+                                    ->helperText('Footer only. Leave empty to hide it.'),
+                                TextInput::make('contact_info.email_3')
+                                    ->label('Email 3')
+                                    ->email()
+                                    ->prefixIcon(Heroicon::OutlinedEnvelope)
+                                    ->helperText('Footer only. Leave empty to hide it.'),
                                 Textarea::make('contact_info.address')
                                     ->label('Address')
                                     ->rows(3)
