@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 /**
@@ -58,6 +59,25 @@ class VideoStream
         return $id !== null && preg_match('/^[A-Za-z0-9_-]{6,20}$/', $id) && $id !== 'live_stream' ? $id : null;
     }
 
+    /** The channel of a live_stream?channel=UC... link. */
+    public static function youTubeChannelId(?string $url): ?string
+    {
+        if (blank($url) || ! self::isYouTube($url)) {
+            return null;
+        }
+
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+        $channel = $query['channel'] ?? null;
+
+        return is_string($channel) && preg_match('/^UC[A-Za-z0-9_-]{10,40}$/', $channel) ? $channel : null;
+    }
+
+    /** Where oz:youtube-live keeps the channel's current live video id. */
+    public static function liveVideoKey(string $channelId): string
+    {
+        return "youtube:live-video:{$channelId}";
+    }
+
     private static function youTubeEmbedUrl(string $url): ?string
     {
         if (! self::isYouTube($url)) {
@@ -67,8 +87,13 @@ class VideoStream
         parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
 
         // A channel's current livestream: /embed/live_stream?channel=UC...
-        if (isset($query['channel']) && is_string($query['channel'])) {
-            return 'https://www.youtube.com/embed/live_stream?channel='.rawurlencode($query['channel']).'&autoplay=1';
+        if ($channel = self::youTubeChannelId($url)) {
+            // YouTube's live_stream embed often says "unavailable" while live; oz:youtube-live finds the video itself.
+            $live = Cache::get(self::liveVideoKey($channel));
+
+            return $live
+                ? "https://www.youtube.com/embed/{$live}?autoplay=1"
+                : 'https://www.youtube.com/embed/live_stream?channel='.rawurlencode($channel).'&autoplay=1';
         }
 
         $id = self::youTubeVideoId($url);

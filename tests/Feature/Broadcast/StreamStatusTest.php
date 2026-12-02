@@ -58,7 +58,7 @@ it('broadcasts a new video URL on the station channel with the player payload', 
 
 it('offers video, with the intermission clip, only while a video URL is set', function () {
     Storage::fake(config('media-library.disk_name'));
-    $station = Station::factory()->create(['stream_video_url' => 'https://www.youtube.com/embed/live_stream?channel=UC123']);
+    $station = Station::factory()->create(['stream_video_url' => 'https://www.youtube.com/embed/live_stream?channel=UCdc4ztl0di-Fv58CI5TK73w']);
     $station->addMedia(fakeMp4())->toMediaCollection('intermission');
 
     $status = StreamStatusResource::make($station->refresh())->resolve();
@@ -80,8 +80,32 @@ it('works out how to play a video stream URL', function (?string $url, ?array $e
     'watch' => ['https://www.youtube.com/watch?v=abcdefghijk', ['type' => 'youtube', 'src' => 'https://www.youtube.com/embed/abcdefghijk?autoplay=1']],
     'youtu.be' => ['https://youtu.be/abcdefghijk', ['type' => 'youtube', 'src' => 'https://www.youtube.com/embed/abcdefghijk?autoplay=1']],
     'live' => ['https://www.youtube.com/live/abcdefghijk', ['type' => 'youtube', 'src' => 'https://www.youtube.com/embed/abcdefghijk?autoplay=1']],
-    'channel live' => ['https://www.youtube.com/embed/live_stream?channel=UC123', ['type' => 'youtube', 'src' => 'https://www.youtube.com/embed/live_stream?channel=UC123&autoplay=1']],
+    'channel live' => ['https://www.youtube.com/embed/live_stream?channel=UCdc4ztl0di-Fv58CI5TK73w', ['type' => 'youtube', 'src' => 'https://www.youtube.com/embed/live_stream?channel=UCdc4ztl0di-Fv58CI5TK73w&autoplay=1']],
     'hls' => ['https://cdn.example.com/live/index.m3u8?token=1', ['type' => 'hls', 'src' => 'https://cdn.example.com/live/index.m3u8?token=1']],
     'other embed' => ['https://player.example.com/live', ['type' => 'embed', 'src' => 'https://player.example.com/live']],
     'empty' => [null, null],
 ]);
+
+it('embeds the video a channel is live with, and tells players when it changes', function () {
+    Event::fake([StationStreamStatusUpdated::class]);
+    $channel = 'UCdc4ztl0di-Fv58CI5TK73w';
+    $station = Station::factory()->create(['stream_video_url' => "https://www.youtube.com/embed/live_stream?channel={$channel}"]);
+    Http::fakeSequence()
+        ->push('<link rel="canonical" href="https://www.youtube.com/watch?v=bMcdlG5NTVU">"isLive":true')
+        ->push('<link rel="canonical" href="https://www.youtube.com/watch?v=bMcdlG5NTVU">"isLive":true')
+        ->push('<link rel="canonical" href="https://www.youtube.com/channel/'.$channel.'">');
+
+    $this->artisan('oz:youtube-live')->assertSuccessful();
+
+    expect(StreamStatusResource::make($station)->resolve()['video']['src'])->toBe('https://www.youtube.com/embed/bMcdlG5NTVU?autoplay=1');
+    Event::assertDispatchedTimes(StationStreamStatusUpdated::class, 1);
+
+    // Still live with the same video: nothing to push.
+    $this->artisan('oz:youtube-live')->assertSuccessful();
+    Event::assertDispatchedTimes(StationStreamStatusUpdated::class, 1);
+
+    // Off air: back to the channel embed, which the player covers with the intermission.
+    $this->artisan('oz:youtube-live')->assertSuccessful();
+    expect(StreamStatusResource::make($station)->resolve()['video']['src'])->toBe("https://www.youtube.com/embed/live_stream?channel={$channel}&autoplay=1");
+    Event::assertDispatchedTimes(StationStreamStatusUpdated::class, 2);
+});

@@ -26,6 +26,12 @@ Schedule::command('oz:youtube-sync')
     ->runInBackground()
     ->onOneServer();
 
+// Which video a station's YouTube channel is live with, for live_stream?channel= links.
+Schedule::command('oz:youtube-live')
+    ->everyMinute()
+    ->withoutOverlapping(1)
+    ->onOneServer();
+
 // Peak live listeners per station per day, for the admin dashboard.
 Schedule::command('oz:sample-listeners')
     ->everyMinute()
