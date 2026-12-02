@@ -77,6 +77,12 @@ class SitemapController extends Controller
             foreach ($station->events()->latest('start_date')->get(['slug', 'updated_at']) as $event) {
                 $pages[] = [$at('events.show', ['slug' => $event->slug]), $event->updated_at];
             }
+
+            if ($station->about_cards_enabled) {
+                foreach ($station->aboutCards()->active()->ordered()->get(['slug', 'updated_at']) as $card) {
+                    $pages[] = [$at('about.show', ['slug' => $card->slug]), $card->updated_at];
+                }
+            }
         }
 
         return $pages;

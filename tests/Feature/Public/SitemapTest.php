@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\StationSiteType;
+use App\Models\AboutCard;
 use App\Models\Event;
 use App\Models\Post;
 use App\Models\Station;
@@ -16,6 +17,8 @@ it('lists every public page and leaves out what visitors cannot open', function 
     Post::factory()->for($this->bandung)->create(['slug' => 'draft-story']);
     Post::factory()->scheduled()->for($this->bandung)->create(['slug' => 'tomorrow-story']);
     Event::factory()->for($this->bandung)->create(['slug' => 'beach-gig']);
+    AboutCard::factory()->for($this->bandung)->create(['slug' => 'sejarah']);
+    AboutCard::factory()->for($this->bandung)->inactive()->create(['slug' => 'draft-card']);
 
     $xml = $this->get('/sitemap.xml')
         ->assertOk()
@@ -28,10 +31,10 @@ it('lists every public page and leaves out what visitors cannot open', function 
     }
 
     expect($paths)->toContain('/', '/oz-bandung', '/oz-bandung/programs',
-        '/oz-bandung/news/live-story', '/oz-bandung/events/beach-gig',
+        '/oz-bandung/news/live-story', '/oz-bandung/events/beach-gig', '/oz-bandung/about/sejarah',
         '/oz-bali', '/oz-bali/privacy')
         ->not->toContain('/oz-bandung/news/draft-story', '/oz-bandung/news/tomorrow-story',
-            '/oz-bandung/rewards', '/oz-bali/programs', '/oz-closed');
+            '/oz-bandung/rewards', '/oz-bandung/about/draft-card', '/oz-bali/programs', '/oz-closed');
 
     // Every listed page really opens.
     foreach ($paths as $path) {
