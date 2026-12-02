@@ -28,6 +28,8 @@ export function StationFooter({ station }: { station: Station }) {
                         tone="dark"
                         variant="icons"
                     />
+                    {/* Up here: the floating Request/Chat buttons cover the bottom-right corner. */}
+                    <LanguageSwitch className="mt-6" />
                 </div>
 
                 <nav aria-label="Footer">
@@ -121,7 +123,6 @@ export function StationFooter({ station }: { station: Station }) {
                         </Link>
                         .
                     </p>
-                    <LanguageSwitch />
                 </div>
             </div>
         </footer>
@@ -134,9 +135,12 @@ const LANGUAGES = [
 ] as const;
 
 /** Full page load on purpose: the server renders the page in the new language. */
-function LanguageSwitch() {
+function LanguageSwitch({ className }: { className?: string }) {
     return (
-        <nav aria-label={t('Language')} className="flex gap-1 font-bold">
+        <nav
+            aria-label={t('Language')}
+            className={cn('flex gap-1 font-bold', className)}
+        >
             {LANGUAGES.map(({ code, label, name }) => (
                 <a
                     key={code}
