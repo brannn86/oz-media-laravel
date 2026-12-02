@@ -9,6 +9,7 @@ use App\Observers\StationObserver;
 use Carbon\CarbonImmutable;
 use Database\Factories\StationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -46,6 +47,9 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property CarbonImmutable|null $ozubathon_starts_at When its 55 hours start; null: config('oz.ozubathon.default_starts_at').
  * @property list<string>|null $ozubathon_ticker The rolling text under the hero; null: config('oz.ozubathon.ticker').
  * @property bool $is_active
+ * @property string|null $youtube_refresh_token The connected YouTube channel's OAuth refresh token (encrypted, never sent out).
+ * @property string|null $youtube_channel_id
+ * @property string|null $youtube_channel_title
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
@@ -54,6 +58,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
     'slug', 'name', 'tagline', 'site_type', 'stream_audio_url', 'stream_video_url', 'stream_title_format', 'chat_slow_mode_seconds',
     'contact_info', 'social_links', 'about_content', 'about_cards_enabled', 'about_cards_heading', 'crew_enabled', 'crew_heading', 'privacy_policy_content', 'sponsor_name', 'sponsor_url', 'sponsor_enabled', 'rewards_page_enabled', 'ozubathon_enabled', 'ozubathon_starts_at', 'ozubathon_ticker', 'is_active',
 ])]
+#[Hidden(['youtube_refresh_token'])]
 class Station extends Model implements HasMedia
 {
     /** @use HasFactory<StationFactory> */
@@ -98,6 +103,7 @@ class Station extends Model implements HasMedia
             'chat_slow_mode_seconds' => 'integer',
             'contact_info' => 'array',
             'social_links' => 'array',
+            'youtube_refresh_token' => 'encrypted',
         ];
     }
 

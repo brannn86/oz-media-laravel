@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\NavigationGroup;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\StudioMode;
+use App\Http\Controllers\Admin\YouTubeConnectController;
 use App\Http\Middleware\ServeStorageFromThisHost;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Http\Middleware\Authenticate;
@@ -58,6 +59,9 @@ class AdminPanelProvider extends PanelProvider
             // source line, and with two on one line it caches the outer one (returns a Route).
             ->authenticatedRoutes(function () {
                 Route::get('/', fn () => redirect(Dashboard::getUrl()))->name('home');
+                // Connecting a station's YouTube channel (Station Settings > Streaming).
+                Route::get('youtube/connect/{station}', [YouTubeConnectController::class, 'redirect'])->name('youtube.connect');
+                Route::get('youtube/callback', [YouTubeConnectController::class, 'callback'])->name('youtube.callback');
             })
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([

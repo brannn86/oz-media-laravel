@@ -9,6 +9,7 @@ use App\Filament\NavigationGroup;
 use App\Http\Resources\StationResource;
 use App\Models\Station;
 use App\Support\StationCache;
+use App\Support\YouTube\YouTubeClient;
 use BackedEnum;
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Actions\Action;
@@ -27,8 +28,10 @@ use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -155,6 +158,7 @@ class StationSettings extends Page
                                     ->acceptedFileTypes(Station::INTERMISSION_MIME_TYPES)
                                     ->maxSize(20480)
                                     ->helperText('MP4 or WebM, up to 20 MB. Loops in the video player whenever the livestream is blank or offline (a show starting late, or not live on YouTube yet). Keep it short and light.'),
+                                $this->youTubeChatSection(),
                             ]),
                         Tab::make('Contact')
                             ->icon(Heroicon::OutlinedPhone)
@@ -352,6 +356,58 @@ class StationSettings extends Page
             ->title('Station settings saved')
             ->success()
             ->send();
+    }
+
+    /**
+     * Connecting the station's YouTube channel: while it is live, the website and YouTube chats are one conversation.
+     */
+    private function youTubeChatSection(): Section
+    {
+        return Section::make('YouTube live chat')
+            ->hidden(fn (Get $get): bool => $this->isBasic($get) || ! YouTubeClient::isConfigured())
+            ->compact()
+            ->schema([
+                Text::make(function (): string {
+                    $station = $this->station;
+
+                    return match (true) {
+                        filled($station->youtube_refresh_token) => "Connected: {$station->youtube_channel_title}. While it is live on YouTube, website messages are posted there as \"[Website] Name: message\" by this channel, and YouTube messages show in the website chat.",
+                        filled($station->youtube_channel_title) => "The connection to {$station->youtube_channel_title} was revoked or expired. Connect it again.",
+                        default => 'Connect the YouTube channel this station streams on to join its live chat with the website chat. Sign in with the account that owns or manages the channel.',
+                    };
+                }),
+                Actions::make([
+                    Action::make('connectYouTube')
+                        ->label(fn (): string => filled($this->station->youtube_refresh_token) ? 'Reconnect' : 'Connect YouTube channel')
+                        ->icon(Heroicon::OutlinedLink)
+                        ->color(fn (): string => filled($this->station->youtube_refresh_token) ? 'gray' : 'primary')
+                        ->url(fn (): string => route('filament.admin.youtube.connect', $this->station)),
+                    Action::make('disconnectYouTube')
+                        ->label('Disconnect')
+                        ->icon(Heroicon::OutlinedXMark)
+                        ->color('danger')
+                        ->visible(fn (): bool => filled($this->station->youtube_refresh_token))
+                        ->requiresConfirmation()
+                        ->modalDescription('The website chat carries on as before; YouTube messages stop coming in and website messages stop going out.')
+                        ->action(function (YouTubeClient $youtube): void {
+                            $token = $this->station->youtube_refresh_token;
+
+                            $this->station->forceFill([
+                                'youtube_refresh_token' => null,
+                                'youtube_channel_id' => null,
+                                'youtube_channel_title' => null,
+                            ])->save();
+
+                            YouTubeClient::forgetConnection($this->station);
+
+                            if ($token) {
+                                $youtube->revoke($token);
+                            }
+
+                            Notification::make()->title('YouTube channel disconnected')->success()->send();
+                        }),
+                ]),
+            ]);
     }
 
     /** The form, as currently filled in, is for a basic (player only) site. */

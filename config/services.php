@@ -44,4 +44,12 @@ return [
         'app_client_ids' => array_values(array_filter(explode(',', (string) env('GOOGLE_APP_CLIENT_IDS', '')))),
     ],
 
+    // YouTube live chat sync (Station Settings > Streaming). Its own Google OAuth client, so the YouTube
+    // permission screen never shows to listeners. Redirect URI: <admin host>/youtube/callback.
+    'youtube' => [
+        'client_id' => env('YOUTUBE_CLIENT_ID'),
+        'client_secret' => env('YOUTUBE_CLIENT_SECRET'),
+        'redirect' => env('YOUTUBE_REDIRECT_URI'),
+    ],
+
 ];

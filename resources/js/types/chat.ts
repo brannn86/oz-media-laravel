@@ -1,7 +1,8 @@
 /** See app/Http/Resources/Chat*Resource.php and AccountResource.php. */
 
 export type ChatUser = {
-    id: number;
+    /** Null for a YouTube author (no account here). */
+    id: number | null;
     name: string;
     avatar_url: string | null;
     is_staff: boolean;
@@ -11,6 +12,9 @@ export type ChatMessage = {
     id: number;
     body: string;
     is_pinned: boolean;
+    source: 'website' | 'youtube';
+    /** Website messages sent while the station is live on YouTube. */
+    youtube_status: 'pending' | 'sent' | 'failed' | null;
     created_at: string;
     user: ChatUser;
 };
@@ -23,6 +27,7 @@ export type ChatSettings = {
 };
 
 export type Account = ChatUser & {
+    id: number;
     email: string;
     has_password: boolean;
     has_google: boolean;

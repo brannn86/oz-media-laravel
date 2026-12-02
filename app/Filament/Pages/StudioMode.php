@@ -434,7 +434,7 @@ class StudioMode extends Page
     public function muteAction(): Action
     {
         return Action::make('mute')
-            ->label(fn (array $arguments): string => $this->findMessage($arguments)?->user?->isChatMuted() ? 'Unmute' : "Mute {$this->muteLabel($this->muteMinutes)}")
+            ->label(fn (array $arguments): string => $this->findMessage($arguments)?->isAuthorMuted() ? 'Unmute' : "Mute {$this->muteLabel($this->muteMinutes)}")
             ->icon(Heroicon::OutlinedSpeakerXMark)
             ->iconButton()
             ->color('gray')
@@ -442,7 +442,23 @@ class StudioMode extends Page
             ->authorize(fn (): bool => Gate::allows('moderate', ChatMessage::class))
             // Not offered on staff messages (see the view); ModerateChatAction refuses them too.
             ->action(function (array $arguments, ModerateChatAction $moderate): void {
-                $user = $this->findMessage($arguments)?->user;
+                $message = $this->findMessage($arguments);
+                $user = $message?->user;
+
+                // YouTube authors have no account: muting skips their YouTube messages for a while.
+                if ($message?->author_channel_id !== null && ! $user instanceof User) {
+                    if ($message->isAuthorMuted()) {
+                        $moderate->unmuteYouTubeAuthor($message->author_channel_id);
+                        Notification::make()->title("{$message->authorName()} can chat again")->success()->send();
+                    } else {
+                        $moderate->muteYouTubeAuthor($message->author_channel_id, $this->muteMinutes);
+                        Notification::make()->title("{$message->authorName()} muted for {$this->muteLabel($this->muteMinutes)}")->success()->send();
+                    }
+
+                    unset($this->messages, $this->pinned);
+
+                    return;
+                }
 
                 if (! $user instanceof User) {
                     return;

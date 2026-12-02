@@ -47,7 +47,7 @@ class ArchiveOldChatMessages implements ShouldBeUnique, ShouldQueue
     private function archiveOld(): void
     {
         $cutoff = now()->subDays((int) config('oz.retention.archive_chat_after_days'));
-        $columns = ['id', 'station_id', 'user_id', 'body', 'is_pinned', 'deleted_at', 'created_at', 'updated_at'];
+        $columns = ['id', 'station_id', 'user_id', 'body', 'is_pinned', 'deleted_at', 'created_at', 'updated_at', 'source', 'author_name', 'author_channel_id'];
 
         do {
             $ids = ChatMessage::withTrashed()

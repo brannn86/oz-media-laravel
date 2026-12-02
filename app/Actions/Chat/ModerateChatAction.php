@@ -9,6 +9,7 @@ use App\Events\Chat\ChatSettingsUpdated;
 use App\Models\ChatMessage;
 use App\Models\Station;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -78,6 +79,20 @@ class ModerateChatAction
         $user->forceFill(['chat_muted_until' => null])->save();
 
         return $user;
+    }
+
+    /**
+     * Mutes a YouTube author: oz:youtube-sync skips their messages until it ends.
+     * (Their messages on YouTube itself are YouTube's moderators' business.)
+     */
+    public function muteYouTubeAuthor(string $channelId, int $minutes): void
+    {
+        Cache::put(ChatMessage::youTubeMuteKey($channelId), true, now()->addMinutes($minutes));
+    }
+
+    public function unmuteYouTubeAuthor(string $channelId): void
+    {
+        Cache::forget(ChatMessage::youTubeMuteKey($channelId));
     }
 
     public function setSlowMode(Station $station, int $seconds): Station

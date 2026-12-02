@@ -18,6 +18,14 @@ Schedule::command('stations:sync-now-playing')
     ->withoutOverlapping(1)
     ->onOneServer();
 
+// YouTube live chat into the website chat (stays connected for most of the minute).
+// In the background so it doesn't hold up the tasks after it.
+Schedule::command('oz:youtube-sync')
+    ->everyMinute()
+    ->withoutOverlapping(2)
+    ->runInBackground()
+    ->onOneServer();
+
 // Peak live listeners per station per day, for the admin dashboard.
 Schedule::command('oz:sample-listeners')
     ->everyMinute()

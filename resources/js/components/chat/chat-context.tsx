@@ -127,6 +127,16 @@ export function ChatProvider({
         [visible, me?.id],
     );
 
+    useEchoPublic<{ message: ChatMessage }>(
+        settings.channel,
+        '.chat.message.updated',
+        ({ message }) => {
+            setMessages((current) =>
+                current.map((m) => (m.id === message.id ? message : m)),
+            );
+        },
+    );
+
     useEchoPublic<{ id: number }>(
         settings.channel,
         '.chat.message.deleted',

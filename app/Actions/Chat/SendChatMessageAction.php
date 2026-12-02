@@ -4,10 +4,12 @@ namespace App\Actions\Chat;
 
 use App\Actions\Concerns\BroadcastsSafely;
 use App\Events\Chat\ChatMessageSent;
+use App\Jobs\PostChatToYouTube;
 use App\Models\ChatMessage;
 use App\Models\Station;
 use App\Models\User;
 use App\Support\ProfanityFilter;
+use App\Support\YouTube\YouTubeClient;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
@@ -19,7 +21,8 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
  *
  * Order of checks: valid text, not muted, cooldown (max of the global floor
  * and the station's slow mode, per listener per station), then the message
- * is profanity-masked, saved and broadcast.
+ * is profanity-masked, saved and broadcast, and queued for YouTube while the
+ * station is live there.
  */
 class SendChatMessageAction
 {
@@ -48,14 +51,22 @@ class SendChatMessageAction
 
         $this->enforceCooldown($user, $station);
 
+        // While the station is live on YouTube, the message also goes there (queued, so chat never waits on YouTube).
+        $toYouTube = YouTubeClient::liveChatId($station) !== null && ! YouTubeClient::quotaExceeded();
+
         $message = $station->chatMessages()->create([
             'user_id' => $user->id,
             'body' => $this->filter->clean($body),
+            'youtube_status' => $toYouTube ? 'pending' : null,
         ]);
 
         $message->setRelation('user', $user)->setRelation('station', $station);
 
         $this->broadcastSafely(new ChatMessageSent($message));
+
+        if ($toYouTube) {
+            PostChatToYouTube::dispatch($station)->delay(PostChatToYouTube::BUNDLE_SECONDS);
+        }
 
         return $message;
     }

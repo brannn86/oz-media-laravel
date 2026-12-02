@@ -155,6 +155,14 @@ function MessageItem({
                             OZ
                         </span>
                     )}
+                    {message.source === 'youtube' && (
+                        <span
+                            className="rounded bg-[#ff0000] px-1.5 text-[0.7rem] font-extrabold text-white"
+                            title={t('From the YouTube live chat')}
+                        >
+                            YT
+                        </span>
+                    )}
                     <time
                         dateTime={message.created_at}
                         className="text-xs text-oz-ink/60"
@@ -165,6 +173,11 @@ function MessageItem({
                 <p className="text-[0.95rem] leading-snug break-words">
                     {message.body}
                 </p>
+                {mine && message.youtube_status === 'failed' && (
+                    <p className="text-xs text-oz-ink/60">
+                        {t('Not sent to YouTube')}
+                    </p>
+                )}
             </div>
         </li>
     );
