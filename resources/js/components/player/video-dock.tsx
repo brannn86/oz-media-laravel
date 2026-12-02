@@ -311,6 +311,13 @@ function YouTubeFeed({
                         onReady: ({ target }) => {
                             target.mute();
                             target.playVideo();
+
+                            // Mobile browsers often refuse autoplay. A known
+                            // video (not the channel fallback) shows anyway,
+                            // so it can be tapped to play.
+                            if (!src.includes('/live_stream')) {
+                                onStatusRef.current('live');
+                            }
                         },
                         onStateChange: ({ target, data }) => {
                             if (data === YT_STATE.PLAYING) {
