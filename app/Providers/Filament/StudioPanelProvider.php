@@ -35,6 +35,7 @@ class StudioPanelProvider extends PanelProvider
             ->domain($domain)
             ->path($domain ? '' : 'studio')
             ->viteTheme('resources/css/filament/admin/theme.css')
+            ->favicon(asset('favicon.svg'))
             ->login()
             ->brandName('OZ Studio')
             ->colors([

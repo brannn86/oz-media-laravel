@@ -42,6 +42,7 @@ class AdminPanelProvider extends PanelProvider
             ->domain($domain)
             ->path($domain ? '' : 'admin')
             ->viteTheme('resources/css/filament/admin/theme.css')
+            ->favicon(asset('favicon.svg'))
             ->login()
             ->brandName('OZ Media Admin')
             ->colors([
