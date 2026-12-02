@@ -61,6 +61,19 @@ export type Announcer = {
     programs?: { id: number; title: string }[];
 };
 
+/** A card on the About page; it opens its own page. */
+export type AboutCard = {
+    id: number;
+    slug: string;
+    title: string;
+    cover_image_url: string | null;
+};
+
+/** Someone behind the scenes, shaped like an announcer. */
+export type CrewMember = Omit<Announcer, 'slug' | 'programs'> & {
+    role: string | null;
+};
+
 export type Program = {
     id: number;
     slug: string;

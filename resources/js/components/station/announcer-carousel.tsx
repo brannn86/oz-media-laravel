@@ -1,6 +1,7 @@
+import { useContext } from 'react';
 import type { CSSProperties } from 'react';
 import { initials } from '@/components/station/announcer-avatar';
-import { useStationDetails } from '@/components/station/station-details';
+import { DetailsContext } from '@/components/station/station-details';
 import { cn } from '@/lib/utils';
 import type { Announcer } from '@/types';
 
@@ -14,10 +15,18 @@ const SPEED = 45;
 /**
  * The announcers as an endlessly scrolling strip. It pauses while hovered or
  * while a card has keyboard focus, and becomes a plain scrollable row for
- * visitors who prefer reduced motion. A tap opens the announcer's details.
+ * visitors who prefer reduced motion. A tap opens the announcer's details,
+ * or calls `onOpen` (the About page's Crew).
  */
-export function AnnouncerCarousel({ announcers }: { announcers: Announcer[] }) {
-    const { openAnnouncer } = useStationDetails();
+export function AnnouncerCarousel({
+    announcers,
+    onOpen,
+}: {
+    announcers: Pick<Announcer, 'id' | 'display_name' | 'avatar_url'>[];
+    onOpen?: (id: number) => void;
+}) {
+    const details = useContext(DetailsContext);
+    const openAnnouncer = onOpen ?? details?.openAnnouncer;
 
     // Repeat the list until one loop is wide enough, then render that loop
     // twice: sliding by exactly half the strip lands on an identical frame.
@@ -55,7 +64,7 @@ export function AnnouncerCarousel({ announcers }: { announcers: Announcer[] }) {
                         >
                             <button
                                 type="button"
-                                onClick={() => openAnnouncer(announcer.id)}
+                                onClick={() => openAnnouncer?.(announcer.id)}
                                 aria-haspopup="dialog"
                                 tabIndex={copy ? -1 : undefined}
                                 aria-label={announcer.display_name}

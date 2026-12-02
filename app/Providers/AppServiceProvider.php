@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Enums\AdminRole;
+use App\Models\AboutCard;
 use App\Models\Announcer;
+use App\Models\CrewMember;
 use App\Models\Event;
 use App\Models\Post;
 use App\Models\Program;
@@ -56,7 +58,7 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function invalidateStationCaches(): void
     {
-        foreach ([Station::class, Program::class, ProgramSchedule::class, Announcer::class, Post::class, Event::class, SocialHighlight::class] as $model) {
+        foreach ([Station::class, Program::class, ProgramSchedule::class, Announcer::class, Post::class, Event::class, SocialHighlight::class, AboutCard::class, CrewMember::class] as $model) {
             $model::observe(StationContentObserver::class);
         }
     }

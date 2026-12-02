@@ -58,6 +58,7 @@ Route::domain(config('oz.domains.main'))->group(function () {
             Route::get('news', [StationNewsController::class, 'index'])->name('news.index');
             Route::get('news/{slug}', [StationNewsController::class, 'show'])->name('news.show');
             Route::get('about', [StationController::class, 'about'])->name('about');
+            Route::get('about/{slug}', [StationController::class, 'aboutCard'])->name('about.show');
             Route::get('privacy', [StationController::class, 'privacy'])->name('privacy');
             Route::get('profile', StationProfileController::class)->middleware('auth')->name('profile');
             Route::get('profile/security', [SecurityController::class, 'edit'])

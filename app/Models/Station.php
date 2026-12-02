@@ -33,6 +33,10 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property array{heading?: string|null, email?: string|null, email_2?: string|null, email_3?: string|null, phone?: string|null, address?: string|null, map_url?: string|null, whatsapp?: string|null}|null $contact_info
  * @property array{instagram?: string|null, tiktok?: string|null, youtube?: string|null, threads?: string|null, x?: string|null}|null $social_links
  * @property string|null $about_content
+ * @property bool $about_cards_enabled Off: no cards on the About page (their pages 404).
+ * @property string|null $about_cards_heading
+ * @property bool $crew_enabled Off: no Crew on the About page.
+ * @property string|null $crew_heading
  * @property string|null $privacy_policy_content
  * @property string|null $sponsor_name
  * @property string|null $sponsor_url
@@ -48,7 +52,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 #[ObservedBy(StationObserver::class)]
 #[Fillable([
     'slug', 'name', 'tagline', 'site_type', 'stream_audio_url', 'stream_video_url', 'stream_title_format', 'chat_slow_mode_seconds',
-    'contact_info', 'social_links', 'about_content', 'privacy_policy_content', 'sponsor_name', 'sponsor_url', 'sponsor_enabled', 'rewards_page_enabled', 'ozubathon_enabled', 'ozubathon_starts_at', 'ozubathon_ticker', 'is_active',
+    'contact_info', 'social_links', 'about_content', 'about_cards_enabled', 'about_cards_heading', 'crew_enabled', 'crew_heading', 'privacy_policy_content', 'sponsor_name', 'sponsor_url', 'sponsor_enabled', 'rewards_page_enabled', 'ozubathon_enabled', 'ozubathon_starts_at', 'ozubathon_ticker', 'is_active',
 ])]
 class Station extends Model implements HasMedia
 {
@@ -73,6 +77,8 @@ class Station extends Model implements HasMedia
         'site_type' => 'full',
         'sponsor_enabled' => true,
         'rewards_page_enabled' => true,
+        'about_cards_enabled' => true,
+        'crew_enabled' => true,
         'ozubathon_enabled' => false,
     ];
 
@@ -84,6 +90,8 @@ class Station extends Model implements HasMedia
             'is_active' => 'boolean',
             'sponsor_enabled' => 'boolean',
             'rewards_page_enabled' => 'boolean',
+            'about_cards_enabled' => 'boolean',
+            'crew_enabled' => 'boolean',
             'ozubathon_enabled' => 'boolean',
             'ozubathon_starts_at' => 'immutable_datetime',
             'ozubathon_ticker' => 'array',
@@ -201,6 +209,22 @@ class Station extends Model implements HasMedia
     public function announcers(): HasMany
     {
         return $this->hasMany(Announcer::class);
+    }
+
+    /**
+     * @return HasMany<AboutCard, $this>
+     */
+    public function aboutCards(): HasMany
+    {
+        return $this->hasMany(AboutCard::class);
+    }
+
+    /**
+     * @return HasMany<CrewMember, $this>
+     */
+    public function crewMembers(): HasMany
+    {
+        return $this->hasMany(CrewMember::class);
     }
 
     /**

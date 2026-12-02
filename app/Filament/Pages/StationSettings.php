@@ -26,6 +26,7 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
@@ -281,6 +282,23 @@ class StationSettings extends Page
                                 RichEditor::make('about_content')
                                     ->hiddenLabel()
                                     ->fileAttachmentsDirectory('stations/about'),
+                                Grid::make(2)
+                                    ->schema([
+                                        Toggle::make('about_cards_enabled')
+                                            ->label('Show the About cards')
+                                            ->helperText('The cards under Station › About cards; each opens its own page.'),
+                                        TextInput::make('about_cards_heading')
+                                            ->label('About cards heading')
+                                            ->placeholder('Get to know us')
+                                            ->maxLength(255),
+                                        Toggle::make('crew_enabled')
+                                            ->label('Show the Crew')
+                                            ->helperText('The people under Station › Crew.'),
+                                        TextInput::make('crew_heading')
+                                            ->label('Crew heading')
+                                            ->placeholder('The crew')
+                                            ->maxLength(255),
+                                    ]),
                             ]),
                         Tab::make('Privacy Policy')
                             ->icon(Heroicon::OutlinedShieldCheck)

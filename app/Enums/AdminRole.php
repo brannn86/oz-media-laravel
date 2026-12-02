@@ -56,6 +56,8 @@ enum AdminRole: string implements HasColor, HasLabel
                 ...self::resource('Program'),
                 ...self::resource('ProgramSchedule'),
                 ...self::resource('Announcer'),
+                ...self::resource('AboutCard'),
+                ...self::resource('CrewMember'),
                 ...self::resource('Post'),
                 ...self::studio(),
                 ...self::analytics(),
@@ -83,7 +85,7 @@ enum AdminRole: string implements HasColor, HasLabel
     {
         $models = [
             'Station', 'Program', 'ProgramSchedule', 'Announcer', 'Post', 'Event', 'SocialHighlight', 'User',
-            'Reward', 'RewardRedemption',
+            'Reward', 'RewardRedemption', 'AboutCard', 'CrewMember',
         ];
 
         return [

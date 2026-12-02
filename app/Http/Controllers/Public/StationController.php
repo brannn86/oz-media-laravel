@@ -7,7 +7,9 @@ use App\Enums\DayOfWeek;
 use App\Enums\SocialPlatform;
 use App\Enums\VideoOrientation;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\AboutCardResource;
 use App\Http\Resources\AnnouncerResource;
+use App\Http\Resources\CrewMemberResource;
 use App\Http\Resources\EventResource;
 use App\Http\Resources\PostResource;
 use App\Http\Resources\ProgramResource;
@@ -165,9 +167,40 @@ class StationController extends Controller
         ]);
     }
 
-    public function about(Station $station): Response
+    public function about(Request $request, Station $station): Response
     {
-        return $this->contentPage('station/about', __('About')." | {$station->name}", $station->about_content);
+        return $this->contentPage('station/about', __('About')." | {$station->name}", $station->about_content)->with([
+            // Each section can be switched off in Station settings; null hides it.
+            'cards' => $station->about_cards_enabled ? [
+                'heading' => $station->about_cards_heading,
+                'items' => StationCache::remember($station, 'about-cards', fn (): array => AboutCardResource::collection(
+                    $station->aboutCards()->active()->with('media')->ordered()->get()
+                )->resolve($request)),
+            ] : null,
+            'crew' => $station->crew_enabled ? [
+                'heading' => $station->crew_heading,
+                'items' => StationCache::remember($station, 'about-crew', fn (): array => CrewMemberResource::collection(
+                    $station->crewMembers()->active()->with('media')->ordered()->get()
+                )->resolve($request)),
+            ] : null,
+        ]);
+    }
+
+    /**
+     * One About card on its own page.
+     */
+    public function aboutCard(Request $request, Station $station, string $slug): Response
+    {
+        abort_unless($station->about_cards_enabled, 404);
+
+        $card = $station->aboutCards()->active()->where('slug', $slug)->firstOrFail();
+        $body = filled($card->body) ? RichContentRenderer::make($card->body)->toHtml() : null;
+
+        return Inertia::render('station/about-card', [
+            'meta' => PageMeta::make("{$card->title} | {$station->name}", $body, $card->webpImageUrl('cover')),
+            'card' => AboutCardResource::make($card)->resolve($request),
+            'body' => $body,
+        ]);
     }
 
     public function privacy(Station $station): Response

@@ -3,7 +3,9 @@
 use App\Enums\AgeRange;
 use App\Events\StationStreamStatusUpdated;
 use App\Filament\Pages\StationSettings;
+use App\Filament\Resources\AboutCards\AboutCardResource;
 use App\Filament\Resources\Announcers\AnnouncerResource;
+use App\Filament\Resources\CrewMembers\CrewMemberResource;
 use App\Filament\Resources\Events\EventResource;
 use App\Filament\Resources\Posts\PostResource;
 use App\Filament\Resources\Programs\Pages\EditProgram;
@@ -48,6 +50,8 @@ it('renders every list and create page with seeded content', function (string $u
     fn () => EventResource::getUrl('index'),
     fn () => EventResource::getUrl('create'),
     fn () => SocialHighlightResource::getUrl('index'),
+    fn () => AboutCardResource::getUrl('index'),
+    fn () => CrewMemberResource::getUrl('index'),
     fn () => StationResource::getUrl('index'),
     fn () => StationResource::getUrl('create'),
     fn () => StationSettings::getUrl(['station' => 'oz-bandung']),

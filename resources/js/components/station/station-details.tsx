@@ -1,5 +1,5 @@
 import { t } from '@/lib/i18n';
-import { createContext, useContext, useState } from 'react';
+import { createContext, useState } from 'react';
 import type { ReactNode } from 'react';
 import { AnnouncerAvatar } from '@/components/station/announcer-avatar';
 import { CoverImage } from '@/components/station/cover-image';
@@ -15,7 +15,8 @@ type DetailsApi = {
     openAnnouncer: (id: number) => void;
 };
 
-const DetailsContext = createContext<DetailsApi | null>(null);
+/** Null outside the provider (the About page's cards bring their own click). */
+export const DetailsContext = createContext<DetailsApi | null>(null);
 
 /**
  * One popup for the station home's program and announcer cards. A host in a
@@ -87,18 +88,6 @@ export function StationDetailsProvider({
             )}
         </DetailsContext.Provider>
     );
-}
-
-export function useStationDetails(): DetailsApi {
-    const details = useContext(DetailsContext);
-
-    if (!details) {
-        throw new Error(
-            'useStationDetails() must be used inside <StationDetailsProvider>.',
-        );
-    }
-
-    return details;
 }
 
 function ProgramDialog({
@@ -184,18 +173,21 @@ function ProgramDialog({
     );
 }
 
-function AnnouncerDialog({
+/** Also the Crew popup on the About page (no shows; the role as `description`). */
+export function AnnouncerDialog({
     announcer,
     programs,
     open,
     onOpenChange,
     onProgram,
+    description,
 }: {
-    announcer: Announcer;
+    announcer: Omit<Announcer, 'slug'>;
     programs: Program[];
     open: boolean;
     onOpenChange: (open: boolean) => void;
     onProgram: (id: number) => void;
+    description?: string;
 }) {
     const shows = (announcer.programs ?? [])
         .map((show) => programs.find((p) => p.id === show.id))
@@ -207,9 +199,10 @@ function AnnouncerDialog({
             onOpenChange={onOpenChange}
             title={announcer.display_name}
             description={
-                announcer.display_name !== announcer.name
+                description ??
+                (announcer.display_name !== announcer.name
                     ? announcer.name
-                    : undefined
+                    : undefined)
             }
             media={
                 announcer.avatar_url ? (
