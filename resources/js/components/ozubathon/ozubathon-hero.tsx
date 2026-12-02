@@ -41,7 +41,12 @@ export function OzubathonHero({
 
     return (
         <section aria-labelledby="ozubathon-title" className="text-oz-black">
-            <OzubathonGround bandClassName="top-[12%] bottom-[22%] lg:top-[16%] lg:bottom-[20%]">
+            {/* z-10: the ground isolates its layers, which would trap the
+                hero's fixed mini player under the sections below. */}
+            <OzubathonGround
+                className="z-10"
+                bandClassName="top-[12%] bottom-[22%] lg:top-[16%] lg:bottom-[20%]"
+            >
                 {/* The poster's props, half off the page. */}
                 <img
                     src={`${ASSETS}/retro-mic.webp`}
