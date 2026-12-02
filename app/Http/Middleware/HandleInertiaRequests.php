@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Controllers\Auth\GoogleAuthController;
+use App\Models\Announcement;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -43,6 +45,10 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            // Lazy: only read when a page renders, and served from the cache.
+            'announcement' => fn () => ($announcement = Announcement::current())
+                ? [...$announcement, 'google_sign_in' => GoogleAuthController::isConfigured()]
+                : null,
         ];
     }
 }

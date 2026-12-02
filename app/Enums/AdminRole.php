@@ -85,7 +85,7 @@ enum AdminRole: string implements HasColor, HasLabel
     {
         $models = [
             'Station', 'Program', 'ProgramSchedule', 'Announcer', 'Post', 'Event', 'SocialHighlight', 'User',
-            'Reward', 'RewardRedemption', 'AboutCard', 'CrewMember',
+            'Reward', 'RewardRedemption', 'AboutCard', 'CrewMember', 'Announcement',
         ];
 
         return [

@@ -2,6 +2,7 @@ import { t } from '@/lib/i18n';
 import { Link, usePage } from '@inertiajs/react';
 import { ChevronLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { AnnouncementPopup } from '@/components/announcement-popup';
 import { PlayerProvider, usePlayer } from '@/components/player/player-context';
 import { BrandLogo } from '@/components/station/brand-logo';
 import { SocialLinks } from '@/components/station/social-links';
@@ -116,6 +117,7 @@ export default function BasicStationLayout({
                         </Link>
                     </p>
                 </footer>
+                <AnnouncementPopup brand={station.slug} />
             </div>
         </PlayerProvider>
     );

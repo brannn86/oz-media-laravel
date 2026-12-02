@@ -2,6 +2,7 @@ import { t } from '@/lib/i18n';
 import { router, usePage } from '@inertiajs/react';
 import { useEffect } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
+import { AnnouncementPopup } from '@/components/announcement-popup';
 import { AuthDialogProvider } from '@/components/auth/auth-dialog';
 import { ChatProvider } from '@/components/chat/chat-context';
 import { useListenerPresence } from '@/components/chat/use-listener-presence';
@@ -68,6 +69,7 @@ export default function StationLayout({ children }: { children: ReactNode }) {
                                 </div>
                                 <LiveDrawer />
                                 <PollPopup station={station} />
+                                <AnnouncementPopup brand={station.slug} />
                                 <VideoDock />
                                 <PlayerBar />
                             </PlayerBarSpace>

@@ -2,6 +2,7 @@ import { t } from '@/lib/i18n';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
+import { AnnouncementPopup } from '@/components/announcement-popup';
 import {
     OzubathonGround,
     Sparkle,
@@ -72,6 +73,7 @@ export default function CorporateHome() {
     return (
         <div className="min-h-svh bg-oz-white font-oz text-oz-black antialiased">
             <Head title={meta.title} />
+            <AnnouncementPopup />
 
             {ozubathon ? (
                 <OzubathonGround bandClassName="top-[52%] bottom-[8%] sm:top-[46%] sm:bottom-[14%]">
