@@ -74,26 +74,35 @@ export function AnnouncementPopup({ brand = 'oz-media' }: { brand?: string }) {
             open={open}
             onOpenChange={(next) => (next ? setOpen(true) : close())}
         >
-            <DialogContent className='max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto rounded-[2rem] border-none bg-oz-white p-0 font-oz text-oz-black sm:max-w-md'>
-                <div className='bg-oz-yellow px-7 pt-7 pb-6 sm:px-8'>
-                    <BrandLogo brand={brand} className='h-12' />
-                    <DialogTitle className='mt-6 font-oz-display text-3xl leading-none font-extrabold tracking-tight'>
-                        {announcement.title}
-                    </DialogTitle>
+            <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto rounded-[2rem] border-none bg-oz-white p-0 font-oz text-oz-black sm:max-w-md">
+                <div className="flex items-end gap-3 bg-oz-yellow pt-7 pr-4 pl-7 sm:pl-8">
+                    <div className="min-w-0 flex-1 pb-6">
+                        <BrandLogo brand={brand} className="h-12" />
+                        <DialogTitle className="mt-6 font-oz-display text-3xl leading-none font-extrabold tracking-tight">
+                            {announcement.title}
+                        </DialogTitle>
+                    </div>
+                    {/* Ozzy presenting the news; feet on the header's edge. */}
+                    <img
+                        src="/images/ozzy/ozzy-mic.webp"
+                        alt=""
+                        aria-hidden
+                        className="pointer-events-none mt-8 w-28 shrink-0 self-end select-none sm:w-36"
+                    />
                 </div>
 
-                <div className='grid gap-4 px-7 pt-6 pb-7 sm:px-8'>
+                <div className="grid gap-4 px-7 pt-6 pb-7 sm:px-8">
                     {announcement.body ? (
                         <DialogDescription asChild>
                             <div
-                                className='oz-prose text-oz-black'
+                                className="oz-prose text-oz-black"
                                 dangerouslySetInnerHTML={{
                                     __html: announcement.body,
                                 }}
                             />
                         </DialogDescription>
                     ) : (
-                        <DialogDescription className='sr-only'>
+                        <DialogDescription className="sr-only">
                             {announcement.title}
                         </DialogDescription>
                     )}
@@ -107,7 +116,7 @@ export function AnnouncementPopup({ brand = 'oz-media' }: { brand?: string }) {
                         </div>
                     )}
                     <button
-                        type='button'
+                        type="button"
                         onClick={close}
                         className={cn(ozPrimaryButtonClass, 'w-full')}
                     >
