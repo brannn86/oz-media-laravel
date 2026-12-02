@@ -49,7 +49,7 @@ it('gives long YouTube videos their own section and keeps the socials row short-
     $station = Station::where('slug', 'oz-bandung')->first();
     $station->socialHighlights()->delete();
 
-    foreach (range(1, 5) as $n) {
+    foreach (range(1, 6) as $n) {
         SocialHighlight::factory()->for($station)->featured()->create([
             'platform' => SocialPlatform::YouTube,
             'post_url' => "https://www.youtube.com/watch?v=video{$n}abcd",
@@ -61,7 +61,7 @@ it('gives long YouTube videos their own section and keeps the socials row short-
         'platform' => SocialPlatform::TikTok,
         'post_url' => 'https://www.tiktok.com/@ozradiobandung/video/7300000000000000000',
         'orientation' => null,
-        'sort_order' => 6,
+        'sort_order' => 7,
     ]);
     // Not featured: on neither.
     SocialHighlight::factory()->for($station)->create([
@@ -71,7 +71,7 @@ it('gives long YouTube videos their own section and keeps the socials row short-
     ]);
 
     $this->get('/oz-bandung')->assertInertia(fn (Assert $page) => $page
-        ->has('videos', 4)
+        ->has('videos', 5)
         ->where('videos.0.embed_url', 'https://www.youtube.com/embed/video1abcd?rel=0')
         ->has('highlights', 1)
         ->where('highlights.0.platform', 'tiktok')

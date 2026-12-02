@@ -191,7 +191,7 @@ export default function StationHome() {
                         />
                         <div className="divide-y divide-oz-black/10">
                             {events.map((event) => (
-                                <EventRow key={event.id} event={event} />
+                                <EventRow key={event.id} event={event} withCover />
                             ))}
                         </div>
                     </div>

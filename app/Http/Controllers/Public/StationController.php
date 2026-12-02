@@ -54,7 +54,7 @@ class StationController extends Controller
                 $station->posts()->published()->with('author')->latest('published_at')->limit(3)->get()
             )->resolve($request), ttl: self::TIME_SENSITIVE_TTL),
             'events' => StationCache::remember($station, 'home-events', fn (): array => EventResource::collection(
-                $station->events()->upcoming()->limit(3)->get()
+                $station->events()->with('media')->upcoming()->limit(3)->get()
             )->resolve($request), ttl: self::TIME_SENSITIVE_TTL),
             // Long YouTube videos get their own player section; the socials row is short-form only.
             ...StationCache::remember($station, 'home-highlights', fn (): array => $this->highlights($station, $request)),
@@ -207,11 +207,11 @@ class StationController extends Controller
             'videos' => SocialHighlightResource::collection(
                 $featured->get(VideoOrientation::Landscape->value, collect())
                     ->where('platform', SocialPlatform::YouTube)
-                    ->take(4)
+                    ->take(5)
                     ->values()
             )->resolve($request),
             'highlights' => SocialHighlightResource::collection(
-                $featured->get(VideoOrientation::Portrait->value, collect())->take(6)->values()
+                $featured->get(VideoOrientation::Portrait->value, collect())->values()
             )->resolve($request),
         ];
     }
