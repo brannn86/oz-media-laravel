@@ -77,3 +77,33 @@ it('gives long YouTube videos their own section and keeps the socials row short-
         ->where('highlights.0.platform', 'tiktok')
         ->where('highlights.0.embed_url', null));
 });
+
+it('gives YouTube podcasts their own row and keeps them out of the others', function () {
+    $this->seed([RolesAndPermissionsSeeder::class, OzBandungSeeder::class]);
+    $station = Station::where('slug', 'oz-bandung')->first();
+    $station->socialHighlights()->delete();
+
+    SocialHighlight::factory()->for($station)->featured()->create([
+        'platform' => SocialPlatform::YouTube,
+        'post_url' => 'https://www.youtube.com/watch?v=podcast1abc',
+        'is_podcast' => true,
+    ]);
+    SocialHighlight::factory()->for($station)->featured()->create([
+        'platform' => SocialPlatform::YouTube,
+        'post_url' => 'https://www.youtube.com/watch?v=videoabcdef',
+    ]);
+    // The podcast flag only counts on YouTube.
+    SocialHighlight::factory()->for($station)->featured()->create([
+        'platform' => SocialPlatform::TikTok,
+        'post_url' => 'https://www.tiktok.com/@ozradiobandung/video/7300000000000000000',
+        'is_podcast' => true,
+    ]);
+
+    $this->get('/oz-bandung')->assertInertia(fn (Assert $page) => $page
+        ->has('podcasts', 1)
+        ->where('podcasts.0.embed_url', 'https://www.youtube.com/embed/podcast1abc?rel=0')
+        ->has('videos', 1)
+        ->where('videos.0.embed_url', 'https://www.youtube.com/embed/videoabcdef?rel=0')
+        ->has('highlights', 1)
+        ->where('highlights.0.platform', 'tiktok'));
+});

@@ -58,7 +58,7 @@ class StationController extends Controller
             'events' => StationCache::remember($station, 'home-events', fn (): array => EventResource::collection(
                 $station->events()->with('media')->upcoming()->limit(3)->get()
             )->resolve($request), ttl: self::TIME_SENSITIVE_TTL),
-            // Long YouTube videos get their own player section; the socials row is short-form only.
+            // Podcasts and long YouTube videos get their own player sections; the socials row is short-form only.
             ...StationCache::remember($station, 'home-highlights', fn (): array => $this->highlights($station, $request)),
             // Shows in the order of the day (earliest start first), unscheduled ones last.
             'programs' => StationCache::remember($station, 'home-programs', fn (): array => ProgramResource::collection(
@@ -228,15 +228,19 @@ class StationController extends Controller
     /**
      * The featured highlights, split by shape: landscape YouTube videos (the
      * first is the big one) and the portrait clips (Shorts, TikTok, Reels).
+     * YouTube podcasts come out first and get their own player row.
      *
-     * @return array{videos: array<int, mixed>, highlights: array<int, mixed>}
+     * @return array{podcasts: array<int, mixed>, videos: array<int, mixed>, highlights: array<int, mixed>}
      */
     private function highlights(Station $station, Request $request): array
     {
-        $featured = $station->socialHighlights()->featured()->ordered()->get()
-            ->groupBy(fn (SocialHighlight $highlight): string => $highlight->resolvedOrientation()->value);
+        [$podcasts, $featured] = $station->socialHighlights()->featured()->ordered()->get()
+            ->partition(fn (SocialHighlight $highlight): bool => $highlight->is_podcast && $highlight->platform === SocialPlatform::YouTube);
+
+        $featured = $featured->groupBy(fn (SocialHighlight $highlight): string => $highlight->resolvedOrientation()->value);
 
         return [
+            'podcasts' => SocialHighlightResource::collection($podcasts->take(5)->values())->resolve($request),
             'videos' => SocialHighlightResource::collection(
                 $featured->get(VideoOrientation::Landscape->value, collect())
                     ->where('platform', SocialPlatform::YouTube)

@@ -34,6 +34,8 @@ type Props = StationPageProps & {
     events: StationEvent[];
     /** Long YouTube videos: the first plays big, the rest beside it. */
     videos: SocialHighlight[];
+    /** YouTube podcasts, laid out like `videos`. */
+    podcasts: SocialHighlight[];
     /** Short-form clips only (Shorts, TikTok, Reels). */
     highlights: SocialHighlight[];
     programs: Program[];
@@ -53,6 +55,7 @@ export default function StationHome() {
         news,
         events,
         videos,
+        podcasts,
         highlights,
         programs,
         announcers,
@@ -224,6 +227,23 @@ export default function StationHome() {
                             )}
                         </div>
                         <YouTubeHighlights videos={videos} />
+                    </div>
+                </section>
+            )}
+
+            {podcasts.length > 0 && (
+                <section
+                    aria-labelledby="podcasts-title"
+                    className="pt-16 sm:pt-24"
+                >
+                    <div className="mx-auto max-w-7xl px-4 sm:px-6">
+                        <h2
+                            id="podcasts-title"
+                            className="mb-8 font-oz-display text-3xl leading-none font-extrabold tracking-tight sm:text-4xl"
+                        >
+                            {t('Podcasts')}
+                        </h2>
+                        <YouTubeHighlights videos={podcasts} />
                     </div>
                 </section>
             )}

@@ -99,6 +99,9 @@ class SocialHighlightResource extends Resource
                 Grid::make(1)->schema([
                     Toggle::make('is_featured')
                         ->label('Featured on homepage'),
+                    Toggle::make('is_podcast')
+                        ->label('Podcast')
+                        ->helperText('YouTube only. Featured podcasts get their own row on the home page instead of the YouTube or socials rows.'),
                     TextInput::make('sort_order')
                         ->numeric()
                         ->default(0)
@@ -133,6 +136,8 @@ class SocialHighlightResource extends Resource
                     ->toggleable(),
                 ToggleColumn::make('is_featured')
                     ->label('Featured'),
+                ToggleColumn::make('is_podcast')
+                    ->label('Podcast'),
                 StationFields::column(),
                 TextColumn::make('created_at')
                     ->since()
@@ -142,6 +147,7 @@ class SocialHighlightResource extends Resource
             ->filters([
                 SelectFilter::make('platform')->options(SocialPlatform::class),
                 TernaryFilter::make('is_featured')->label('Featured'),
+                TernaryFilter::make('is_podcast')->label('Podcast'),
                 StationFields::filter(),
             ])
             ->recordActions([
