@@ -1,6 +1,7 @@
 import { t } from '@/lib/i18n';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { useRef } from 'react';
+import AppLogoIcon from '@/components/app-logo-icon';
 import { AnnouncerCarousel } from '@/components/station/announcer-carousel';
 import { BrandIcon } from '@/components/station/brand-icon';
 import { EventRow } from '@/components/station/event-row';
@@ -253,7 +254,10 @@ export default function StationHome() {
                 </section>
             )}
 
-            <section aria-labelledby="contact-title" className="bg-oz-butter">
+            <section
+                aria-labelledby="contact-title"
+                className="isolate overflow-hidden bg-oz-butter"
+            >
                 {/* Three natural-width columns with the spare room split evenly between them. */}
                 <div className="mx-auto grid max-w-7xl gap-x-10 gap-y-8 px-4 pt-16 sm:px-6 sm:pt-20 md:grid-cols-[auto_auto_auto] md:items-end md:justify-between md:pt-0">
                     <div className="max-w-md md:py-20">
@@ -325,7 +329,9 @@ export default function StationHome() {
                             </div>
                         )}
                     </dl>
-                    <div className="pointer-events-none self-end justify-self-end select-none md:justify-self-auto">
+                    <div className="pointer-events-none relative self-end justify-self-end select-none md:justify-self-auto">
+                        {/* Logogram "sun" behind Ozzy; the section clips its lower half. */}
+                        <AppLogoIcon className="absolute top-0 right-1/4 -z-10 w-[180%] max-w-none fill-current text-oz-white/60 [mask-image:linear-gradient(to_bottom,#000_30%,transparent_65%)]" />
                         <img
                             src="/images/ozzy/ozzy-speaker.webp"
                             alt=""
