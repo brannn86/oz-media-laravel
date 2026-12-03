@@ -27,7 +27,7 @@ export default function StationAbout() {
     return (
         <>
             <ContentPage
-                heading={t('About :station', { station: station.name })}
+                heading={t('OZ.')}
                 emptyText={t('Our story is being written. Check back soon.')}
             />
 

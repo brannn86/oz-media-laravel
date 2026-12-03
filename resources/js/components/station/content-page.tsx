@@ -27,11 +27,11 @@ export function ContentPage({
                 </h1>
                 {body ? (
                     <div
-                        className="oz-prose mt-10 max-w-[68ch]"
+                        className="oz-prose mt-5 max-w-[68ch]"
                         dangerouslySetInnerHTML={{ __html: body }}
                     />
                 ) : (
-                    <p className="mt-10 text-lg text-oz-ink">{emptyText}</p>
+                    <p className="mt-5 text-lg text-oz-ink">{emptyText}</p>
                 )}
             </div>
         </>
