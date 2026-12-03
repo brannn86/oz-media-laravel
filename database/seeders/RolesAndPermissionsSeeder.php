@@ -10,7 +10,8 @@ use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
- * Idempotent: syncs the three admin roles to the matrix in AdminRole::permissions().
+ * Idempotent: syncs the built-in admin roles to the matrix in AdminRole::permissions().
+ * Custom roles made in the admin are left alone.
  *
  * Re-run after adding a resource: php artisan db:seed --class=RolesAndPermissionsSeeder
  */
@@ -31,9 +32,6 @@ class RolesAndPermissionsSeeder extends Seeder
                 ? Permission::query()->where('guard_name', 'web')->get()
                 : $adminRole->permissions());
         }
-
-        // Strictly three roles.
-        Role::query()->whereNotIn('name', AdminRole::values())->delete();
 
         $this->seedDevUser();
 

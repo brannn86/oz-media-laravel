@@ -81,11 +81,7 @@ class UserResource extends Resource
                     ->schema([
                         CheckboxList::make('roles')
                             ->hiddenLabel()
-                            ->relationship(
-                                'roles',
-                                'name',
-                                fn (Builder $query) => $query->whereIn('name', AdminRole::values()),
-                            )
+                            ->relationship('roles', 'name')
                             ->getOptionLabelFromRecordUsing(fn ($record): string => AdminRole::tryFrom($record->name)?->getLabel() ?? $record->name)
                             ->descriptions([
                                 AdminRole::Dev->value => 'Full access: all content, stations, users and roles.',
@@ -134,7 +130,7 @@ class UserResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('roles')
-                    ->relationship('roles', 'name', fn (Builder $query) => $query->whereIn('name', AdminRole::values()))
+                    ->relationship('roles', 'name')
                     ->getOptionLabelFromRecordUsing(fn ($record): string => AdminRole::tryFrom($record->name)?->getLabel() ?? $record->name),
             ])
             ->recordActions([

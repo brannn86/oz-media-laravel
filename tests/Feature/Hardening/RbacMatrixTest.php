@@ -101,8 +101,9 @@ it('keeps abilities inside screens role-specific', function () {
         // Running song requests and polls on air: every staff role.
         ->and($editorial->can('Host:StudioMode'))->toBeTrue()
         ->and($listener->can('Host:StudioMode'))->toBeFalse()
-        // Roles stay fixed, even for dev.
-        ->and($dev->can('create', Role::class))->toBeFalse();
+        // Only dev creates custom roles.
+        ->and($dev->can('create', Role::class))->toBeTrue()
+        ->and($editorial->can('create', Role::class))->toBeFalse();
 });
 
 it('never lets a listener into the panel, even with a valid session', function () {

@@ -195,7 +195,7 @@ return [
             ],
         ],
         'exclude' => [
-            // Roles are fixed (dev / editorial / social_media); see App\Policies\RolePolicy.
+            // Hand-written policy: devs manage roles, built-ins can't be deleted; see App\Policies\RolePolicy.
             RoleResource::class,
             // Live chat screens follow Moderate:ChatMessage (App\Policies\BlockedWordPolicy).
             BlockedWordResource::class,

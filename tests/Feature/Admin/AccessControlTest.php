@@ -12,6 +12,7 @@ use App\Filament\Resources\Stations\StationResource;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\Station;
 use App\Models\User;
+use BezhanSalleh\FilamentShield\Resources\Roles\Pages\CreateRole;
 use BezhanSalleh\FilamentShield\Resources\Roles\Pages\EditRole;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Validation\ValidationException;
@@ -110,10 +111,39 @@ it('shows the rename error on the Edit Role form and keeps the role intact', fun
     expect($role->refresh()->name)->toBe('dev');
 });
 
-it('never allows creating or deleting roles, even for dev', function () {
+it('lets only dev create and delete custom roles, never the built-in ones', function () {
     $dev = userWithRole(AdminRole::Dev);
+    $editorial = userWithRole(AdminRole::Editorial);
+    $custom = Role::create(['name' => 'intern']);
 
-    expect($dev->can('create', Role::class))->toBeFalse()
+    expect($dev->can('create', Role::class))->toBeTrue()
+        ->and($dev->can('delete', $custom))->toBeTrue()
         ->and($dev->can('delete', Role::findByName('editorial')))->toBeFalse()
-        ->and($dev->can('update', Role::findByName('editorial')))->toBeTrue();
+        ->and($dev->can('update', Role::findByName('editorial')))->toBeTrue()
+        ->and($editorial->can('create', Role::class))->toBeFalse()
+        ->and($editorial->can('delete', $custom))->toBeFalse();
+});
+
+it('creates a custom role from the admin and gives its users only its permissions', function () {
+    $this->actingAs(userWithRole(AdminRole::Dev));
+
+    Livewire::test(CreateRole::class)
+        ->fillForm(['name' => 'intern'])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    Role::findByName('intern')->givePermissionTo(['ViewAny:Post']);
+    $intern = User::factory()->create()->assignRole('intern');
+
+    $this->actingAs($intern)->get(PostResource::getUrl('index'))->assertOk();
+    $this->actingAs($intern)->get(ProgramResource::getUrl('index'))->assertForbidden();
+    expect($intern->isStaff())->toBeTrue();
+});
+
+it('keeps custom roles when the roles seeder runs again', function () {
+    Role::create(['name' => 'intern']);
+
+    $this->seed(RolesAndPermissionsSeeder::class);
+
+    expect(Role::where('name', 'intern')->exists())->toBeTrue();
 });

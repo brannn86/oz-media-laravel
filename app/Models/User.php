@@ -102,11 +102,11 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
     }
 
     /**
-     * Staff hold an admin role; everyone else is a listener.
+     * Staff hold a role (built-in or custom); listeners never get one.
      */
     public function isStaff(): bool
     {
-        return $this->hasAnyRole(AdminRole::values());
+        return $this->roles->isNotEmpty();
     }
 
     public function isChatMuted(): bool
@@ -123,11 +123,11 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
     }
 
     /**
-     * Only users holding one of the admin roles may enter the Filament panel.
+     * Only staff may enter the Filament panel; what they see there follows their role's permissions.
      */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->hasAnyRole(AdminRole::values());
+        return $this->isStaff();
     }
 
     public function isDev(): bool

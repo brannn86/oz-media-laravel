@@ -3,7 +3,6 @@
 namespace App\Filament\Pages;
 
 use App\Actions\Chat\ModerateChatAction;
-use App\Enums\AdminRole;
 use App\Filament\NavigationGroup;
 use App\Models\ChatMessage;
 use App\Models\User;
@@ -165,13 +164,13 @@ class MutedListeners extends Page implements HasTable
     }
 
     /**
-     * Accounts without an admin role.
+     * Accounts without a role.
      *
      * @return Builder<User>
      */
     private static function listenersQuery(): Builder
     {
-        return User::query()->whereDoesntHave('roles', fn (Builder $query) => $query->whereIn('name', AdminRole::values()));
+        return User::query()->doesntHave('roles');
     }
 
     private function durationField(): ToggleButtons
