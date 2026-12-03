@@ -331,7 +331,7 @@ export default function StationHome() {
                     </dl>
                     <div className="pointer-events-none relative self-end justify-self-end select-none md:justify-self-auto">
                         {/* Logogram "sun" behind Ozzy; the section clips its lower half. */}
-                        <AppLogoIcon className="absolute top-0 right-1/4 -z-10 w-[180%] max-w-none fill-current text-oz-white/60 [mask-image:linear-gradient(to_bottom,#000_30%,transparent_65%)]" />
+                        <AppLogoIcon className="absolute top-0 right-1/4 -z-10 w-[180%] max-w-none fill-current text-oz-white/60 [mask-image:linear-gradient(to_bottom,#000_30%,rgb(0_0_0/0.5)_65%)]" />
                         <img
                             src="/images/ozzy/ozzy-speaker.webp"
                             alt=""
