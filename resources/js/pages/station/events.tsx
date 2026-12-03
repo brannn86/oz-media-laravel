@@ -26,7 +26,7 @@ export default function StationEvents() {
                         src="/images/ozzy/ozzy-guitar.webp"
                         alt=""
                         aria-hidden
-                        className="w-40 sm:w-48 md:w-56"
+                        className="w-44 sm:w-52 md:w-64"
                     />
                 }
             />
