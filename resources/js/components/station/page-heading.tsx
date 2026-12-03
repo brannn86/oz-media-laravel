@@ -16,7 +16,7 @@ export function PageHeading({
             <div
                 className={
                     illustration
-                        ? 'mx-auto grid max-w-7xl gap-6 px-4 pt-14 sm:px-6 sm:pt-20 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-10'
+                        ? 'mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-14 sm:px-6 sm:pt-20 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-10'
                         : 'mx-auto max-w-7xl px-4 pt-14 pb-10 sm:px-6 sm:pt-20'
                 }
             >
