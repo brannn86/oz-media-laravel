@@ -23,10 +23,10 @@ export default function StationEvents() {
                 )}
                 illustration={
                     <img
-                        src="/images/ozzy/ozzy-speakers-rock.webp"
+                        src="/images/ozzy/ozzy-guitar.webp"
                         alt=""
                         aria-hidden
-                        className="w-28 sm:w-32 md:w-40"
+                        className="w-40 sm:w-48 md:w-56"
                     />
                 }
             />
