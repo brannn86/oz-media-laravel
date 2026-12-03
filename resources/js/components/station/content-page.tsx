@@ -27,7 +27,7 @@ export function ContentPage({
                 </h1>
                 {body ? (
                     <div
-                        className="oz-prose mt-5 max-w-[68ch]"
+                        className="oz-prose mt-1 max-w-[68ch]"
                         dangerouslySetInnerHTML={{ __html: body }}
                     />
                 ) : (
