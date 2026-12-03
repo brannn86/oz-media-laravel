@@ -53,6 +53,8 @@ export default defineConfig({
                 '**/.cursor/**',
                 '**/.junie/**',
                 '**/vendor/**',
+                // Design source files; editors lock them while saving (EBUSY kills the watcher).
+                '**/brand/**',
             ],
         },
     },
