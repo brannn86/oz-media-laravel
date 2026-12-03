@@ -221,6 +221,11 @@
         @apply mt-8 font-oz-display text-xl leading-snug font-bold text-oz-black;
     }
 
+    /* A leading h2/h3 would otherwise push the body away from the page heading. */
+    .oz-prose > :first-child {
+        @apply mt-0;
+    }
+
     .oz-prose strong {
         @apply font-semibold text-oz-black;
     }
