@@ -1,9 +1,10 @@
 import { t } from '@/lib/i18n';
 import { Coins, X } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { useChat } from '@/components/chat/chat-context';
 import { ChatPanel } from '@/components/chat/chat-panel';
 import { useLive } from '@/components/live/live-context';
-import type { DrawerTab } from '@/components/live/live-context';
+import type { DrawerPlace, DrawerTab } from '@/components/live/live-context';
 import { RequestsPanel } from '@/components/live/requests-panel';
 import { cn } from '@/lib/utils';
 
@@ -13,22 +14,37 @@ const TABS: { id: DrawerTab; label: string }[] = [
 ];
 
 /**
- * The player's side drawer: live chat and song requests. Right-hand panel on
- * desktop, full screen above the player bar on phones. Listening carries on
- * while it is open.
+ * The player's drawer: live chat and song requests. On the side it is a
+ * right-hand panel on desktop, full screen above the player bar on phones;
+ * under the home hero player the caller positions it (`className`, `style`).
+ * Listening carries on while it is open.
  */
-export function LiveDrawer() {
+export function LiveDrawer({
+    place = 'side',
+    className,
+    style,
+}: {
+    place?: DrawerPlace;
+    className?: string;
+    style?: CSSProperties;
+}) {
     const live = useLive();
     const { unread } = useChat();
 
-    if (!live.drawerOpen) {
+    if (!live.drawerOpen || live.drawerPlace !== place) {
         return null;
     }
 
     return (
         <section
             aria-label={t('Live chat and song requests')}
-            className="fixed inset-x-0 top-0 bottom-(--oz-player-bar) z-40 flex flex-col bg-oz-white font-oz text-oz-black shadow-2xl motion-safe:animate-in motion-safe:slide-in-from-right-8 sm:top-16 sm:left-auto sm:w-[24rem] sm:border-l sm:border-oz-black/10"
+            style={style}
+            className={cn(
+                'flex flex-col bg-oz-white font-oz text-oz-black shadow-2xl',
+                place === 'side'
+                    ? 'fixed inset-x-0 top-0 bottom-(--oz-player-bar) z-40 motion-safe:animate-in motion-safe:slide-in-from-right-8 sm:top-16 sm:left-auto sm:w-[24rem] sm:border-l sm:border-oz-black/10'
+                    : className,
+            )}
         >
             <header className="flex items-center justify-between gap-2 border-b border-oz-black/10 px-3 py-2">
                 <div role="tablist" aria-label="Drawer" className="flex gap-1">
@@ -40,7 +56,7 @@ export function LiveDrawer() {
                             id={`drawer-tab-${tab.id}`}
                             aria-selected={live.drawerTab === tab.id}
                             aria-controls="drawer-panel"
-                            onClick={() => live.openDrawer(tab.id)}
+                            onClick={() => live.openDrawer(tab.id, place)}
                             className={cn(
                                 'relative rounded-full px-4 py-2 text-sm font-bold transition-colors focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none',
                                 live.drawerTab === tab.id

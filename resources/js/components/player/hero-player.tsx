@@ -17,6 +17,7 @@ import {
     ReactionOverlay,
     useReactions,
 } from '@/components/live/reactions';
+import { HeroDrawer } from '@/components/live/hero-drawer';
 import { useLive } from '@/components/live/live-context';
 import { AudioVisualizer } from '@/components/player/audio-visualizer';
 import { usePlayer } from '@/components/player/player-context';
@@ -131,6 +132,7 @@ export function HeroPlayer({
                     />
                 )}
             </div>
+            <HeroDrawer />
         </div>
     );
 }

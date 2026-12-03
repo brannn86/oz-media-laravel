@@ -3,12 +3,15 @@ import type { ReactNode } from 'react';
 import type { Account } from '@/types';
 
 export type DrawerTab = 'chat' | 'requests';
+/** Side panel (mini player, other pages) or dropping down under the home hero player. */
+export type DrawerPlace = 'side' | 'hero';
 
 type LiveApi = {
-    /** The side drawer holding Chat and Requests. */
+    /** The drawer holding Chat and Requests. */
     drawerOpen: boolean;
     drawerTab: DrawerTab;
-    openDrawer: (tab: DrawerTab) => void;
+    drawerPlace: DrawerPlace;
+    openDrawer: (tab: DrawerTab, place?: DrawerPlace) => void;
     closeDrawer: () => void;
     /** The signed-in listener, kept fresh by heartbeats, votes and redemptions. */
     account: Account | null;
@@ -30,6 +33,7 @@ export function LiveProvider({
 }) {
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [drawerTab, setDrawerTab] = useState<DrawerTab>('chat');
+    const [drawerPlace, setDrawerPlace] = useState<DrawerPlace>('side');
 
     // Follow the server's copy when it changes (login, page reload), but keep
     // optimistic point updates in between.
@@ -41,11 +45,14 @@ export function LiveProvider({
         setAccount(accountProp);
     }
 
-    const openDrawer = useCallback((tab: DrawerTab) => {
-        setDrawerTab(tab);
-        setDrawerOpen(true);
-    }, []);
-
+    const openDrawer = useCallback(
+        (tab: DrawerTab, place: DrawerPlace = 'side') => {
+            setDrawerTab(tab);
+            setDrawerPlace(place);
+            setDrawerOpen(true);
+        },
+        [],
+    );
     const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
     const updatePoints = useCallback(
@@ -68,6 +75,7 @@ export function LiveProvider({
             value={{
                 drawerOpen,
                 drawerTab,
+                drawerPlace,
                 openDrawer,
                 closeDrawer,
                 account,

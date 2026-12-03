@@ -34,9 +34,10 @@ export function PlayerBar() {
     // Hidden until the listener tunes in, and while the home hero player is
     // on screen (it has the same controls); chat and requests stay one tap
     // away meanwhile, except while the drawer is open (it has its own tabs
-    // and close button, and the buttons would sit on top of it).
+    // and close button, and the buttons would sit on top of it) and on the
+    // home page, where they hang under the hero player instead.
     if (!player.barVisible) {
-        if (live.drawerOpen) {
+        if (live.drawerOpen || player.videoInHero) {
             return null;
         }
 
@@ -179,12 +180,13 @@ function DrawerToggles() {
     const { unread } = useChat();
     const live = useLive();
 
-    const toggle = (tab: DrawerTab) =>
-        live.drawerOpen && live.drawerTab === tab
-            ? live.closeDrawer()
-            : live.openDrawer(tab);
+    const isOn = (tab: DrawerTab) =>
+        live.drawerOpen &&
+        live.drawerPlace === 'side' &&
+        live.drawerTab === tab;
 
-    const isOn = (tab: DrawerTab) => live.drawerOpen && live.drawerTab === tab;
+    const toggle = (tab: DrawerTab) =>
+        isOn(tab) ? live.closeDrawer() : live.openDrawer(tab);
 
     const buttonClass = controlButton;
 
