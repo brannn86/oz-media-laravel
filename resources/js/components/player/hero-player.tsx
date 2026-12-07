@@ -20,6 +20,7 @@ import {
 import { HeroDrawer } from '@/components/live/hero-drawer';
 import { useLive } from '@/components/live/live-context';
 import { AudioVisualizer } from '@/components/player/audio-visualizer';
+import { VolumeControl } from '@/components/player/player-bar';
 import { usePlayer } from '@/components/player/player-context';
 import type { StreamMode } from '@/components/player/player-context';
 import {
@@ -331,7 +332,7 @@ function HeroRadio({ broadcast }: { broadcast: Broadcast }) {
                 <AudioVisualizer analyser={analyser} playing={playing} />
             </div>
 
-            <p className="flex h-9 items-center gap-2 px-3 text-xs font-semibold text-oz-white/80 sm:h-12 sm:px-6 sm:text-sm">
+            <div className="flex h-9 items-center gap-2 px-3 text-xs font-semibold text-oz-white/80 sm:h-12 sm:px-6 sm:text-sm">
                 {nowPlaying.listeners !== null && (
                     <>
                         <Headphones className="size-4" aria-hidden />
@@ -340,7 +341,8 @@ function HeroRadio({ broadcast }: { broadcast: Broadcast }) {
                         right now
                     </>
                 )}
-            </p>
+                <VolumeControl className="ml-auto flex" />
+            </div>
         </div>
     );
 }
