@@ -61,7 +61,8 @@ class SubmitSongRequestAction
 
         $key = "song-request:{$station->id}:{$user->id}";
 
-        if (RateLimiter::tooManyAttempts($key, 1)) {
+        // One atomic increment (not check-then-hit), so two requests sent at once can't both get through.
+        if (RateLimiter::hit($key, (int) config('oz.requests.cooldown_seconds')) > 1) {
             $wait = RateLimiter::availableIn($key);
 
             throw new ThrottleRequestsException(
@@ -70,8 +71,6 @@ class SubmitSongRequestAction
                 ['Retry-After' => $wait],
             );
         }
-
-        RateLimiter::hit($key, (int) config('oz.requests.cooldown_seconds'));
 
         $request = $station->songRequests()->create([
             'user_id' => $user->id,

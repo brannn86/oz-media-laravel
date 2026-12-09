@@ -84,7 +84,8 @@ class SendChatMessageAction
         $key = "chat:{$station->id}:{$user->id}";
         $seconds = $this->cooldownSeconds($user, $station);
 
-        if (RateLimiter::tooManyAttempts($key, 1)) {
+        // One atomic increment (not check-then-hit), so two requests sent at once can't both get through.
+        if (RateLimiter::hit($key, $seconds) > 1) {
             $wait = RateLimiter::availableIn($key);
 
             throw new ThrottleRequestsException(
@@ -93,7 +94,5 @@ class SendChatMessageAction
                 ['Retry-After' => $wait],
             );
         }
-
-        RateLimiter::hit($key, $seconds);
     }
 }
