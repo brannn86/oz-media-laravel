@@ -192,19 +192,21 @@ function DrawerToggles() {
 
     return (
         <div className="flex shrink-0 gap-2">
-            <button
-                type="button"
-                onClick={() => toggle('requests')}
-                aria-expanded={isOn('requests')}
-                aria-label={t('Request a song')}
-                className={cn(
-                    buttonClass(isOn('requests')),
-                    'hidden sm:inline-flex',
-                )}
-            >
-                <Music className="size-5" aria-hidden />
-                <span className="hidden lg:inline">Request</span>
-            </button>
+            {live.songRequests && (
+                <button
+                    type="button"
+                    onClick={() => toggle('requests')}
+                    aria-expanded={isOn('requests')}
+                    aria-label={t('Request a song')}
+                    className={cn(
+                        buttonClass(isOn('requests')),
+                        'hidden sm:inline-flex',
+                    )}
+                >
+                    <Music className="size-5" aria-hidden />
+                    <span className="hidden lg:inline">Request</span>
+                </button>
+            )}
             <button
                 type="button"
                 onClick={() => toggle('chat')}

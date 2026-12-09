@@ -44,6 +44,8 @@ export type Station = {
     >;
     /** The OZ Poin page is switched on (points accrue either way). */
     rewards_page: boolean;
+    /** Listeners can send song requests (off: the Request tab is hidden). */
+    song_requests: boolean;
     /** The Ozubathon (55th-anniversary, 55-hour broadcast) theme, while it's on. */
     ozubathon: Ozubathon | null;
     channel: string;

@@ -172,16 +172,18 @@ it('hides the video settings for a basic station', function () {
         ->assertFormFieldHidden('intermission');
 });
 
-it('switches the ad space and the OZ Poin page off in station settings', function () {
+it('switches the ad space, the OZ Poin page and song requests off in station settings', function () {
     Livewire::test(StationSettings::class, ['stationSlug' => 'oz-bandung'])
-        ->fillForm(['sponsor_enabled' => false, 'rewards_page_enabled' => false])
+        ->assertFormFieldVisible('song_requests_enabled')
+        ->fillForm(['sponsor_enabled' => false, 'rewards_page_enabled' => false, 'song_requests_enabled' => false])
         ->call('save')
         ->assertHasNoFormErrors();
 
     $this->station->refresh();
 
     expect($this->station->sponsor_enabled)->toBeFalse()
-        ->and($this->station->rewards_page_enabled)->toBeFalse();
+        ->and($this->station->rewards_page_enabled)->toBeFalse()
+        ->and($this->station->song_requests_enabled)->toBeFalse();
     $this->get('/oz-bandung/rewards')->assertNotFound();
 });
 

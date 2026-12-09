@@ -48,7 +48,9 @@ export function LiveDrawer({
         >
             <header className="flex items-center justify-between gap-2 border-b border-oz-black/10 px-3 py-2">
                 <div role="tablist" aria-label="Drawer" className="flex gap-1">
-                    {TABS.map((tab) => (
+                    {TABS.filter(
+                        (tab) => tab.id === 'chat' || live.songRequests,
+                    ).map((tab) => (
                         <button
                             key={tab.id}
                             type="button"

@@ -40,7 +40,10 @@ export default function StationLayout({ children }: { children: ReactNode }) {
             broadcast={broadcast}
             nowPlaying={now_playing}
         >
-            <LiveProvider account={account}>
+            <LiveProvider
+                account={account}
+                songRequests={station.song_requests}
+            >
                 <AuthDialogProvider
                     stationSlug={station.slug}
                     googleSignIn={chat.google_sign_in}

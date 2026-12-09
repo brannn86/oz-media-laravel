@@ -10,6 +10,8 @@ type LiveApi = {
     /** The drawer holding Chat and Requests. */
     drawerOpen: boolean;
     drawerTab: DrawerTab;
+    /** The station takes song requests (off: the drawer only has Chat). */
+    songRequests: boolean;
     drawerPlace: DrawerPlace;
     openDrawer: (tab: DrawerTab, place?: DrawerPlace) => void;
     closeDrawer: () => void;
@@ -26,9 +28,11 @@ const LiveContext = createContext<LiveApi | null>(null);
  */
 export function LiveProvider({
     account: accountProp,
+    songRequests,
     children,
 }: {
     account: Account | null;
+    songRequests: boolean;
     children: ReactNode;
 }) {
     const [drawerOpen, setDrawerOpen] = useState(false);
@@ -74,7 +78,9 @@ export function LiveProvider({
         <LiveContext.Provider
             value={{
                 drawerOpen,
-                drawerTab,
+                // Requests switched off while that tab was open: show Chat.
+                drawerTab: songRequests ? drawerTab : 'chat',
+                songRequests,
                 drawerPlace,
                 openDrawer,
                 closeDrawer,

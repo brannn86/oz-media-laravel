@@ -43,6 +43,10 @@ class SubmitSongRequestAction
             'shoutout_message' => ['nullable', 'string', 'max:280'],
         ])->validate();
 
+        if (! $station->song_requests_enabled) {
+            throw ValidationException::withMessages(['song_title' => __('Song requests are closed right now.')]);
+        }
+
         if ($user->isChatMuted()) {
             throw new AccessDeniedHttpException(__('You are muted, so song requests are paused for now.'));
         }

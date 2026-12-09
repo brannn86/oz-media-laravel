@@ -97,7 +97,9 @@ export function HeroDrawer() {
             >
                 <span className="inline-flex items-center gap-2">
                     <MessageCircle className="size-4" aria-hidden />
-                    {t('Chat & Request')}
+                    {live.songRequests
+                        ? t('Chat & Request')
+                        : t('Live chat')}
                     {unread > 0 && !open && (
                         <span className="grid h-5 min-w-5 place-items-center rounded-full bg-oz-red px-1 text-[0.7rem] text-oz-white tabular-nums">
                             {unread > 99 ? '99+' : unread}

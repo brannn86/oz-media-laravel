@@ -43,6 +43,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property string|null $sponsor_url
  * @property bool $sponsor_enabled Off: no ad space under the player at all.
  * @property bool $rewards_page_enabled Off: the OZ Poin page is hidden (points still accrue).
+ * @property bool $song_requests_enabled Off: no new song requests, and the Request tab is hidden.
  * @property bool $ozubathon_enabled The Ozubathon (55th-anniversary subathon) theme is on.
  * @property CarbonImmutable|null $ozubathon_starts_at When its 55 hours start; null: config('oz.ozubathon.default_starts_at').
  * @property list<string>|null $ozubathon_ticker The rolling text under the hero; null: config('oz.ozubathon.ticker').
@@ -56,7 +57,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 #[ObservedBy(StationObserver::class)]
 #[Fillable([
     'slug', 'name', 'tagline', 'site_type', 'stream_audio_url', 'stream_video_url', 'stream_title_format', 'chat_slow_mode_seconds',
-    'contact_info', 'social_links', 'about_content', 'about_cards_enabled', 'about_cards_heading', 'crew_enabled', 'crew_heading', 'privacy_policy_content', 'sponsor_name', 'sponsor_url', 'sponsor_enabled', 'rewards_page_enabled', 'ozubathon_enabled', 'ozubathon_starts_at', 'ozubathon_ticker', 'is_active',
+    'contact_info', 'social_links', 'about_content', 'about_cards_enabled', 'about_cards_heading', 'crew_enabled', 'crew_heading', 'privacy_policy_content', 'sponsor_name', 'sponsor_url', 'sponsor_enabled', 'rewards_page_enabled', 'song_requests_enabled', 'ozubathon_enabled', 'ozubathon_starts_at', 'ozubathon_ticker', 'is_active',
 ])]
 #[Hidden(['youtube_refresh_token'])]
 class Station extends Model implements HasMedia
@@ -82,6 +83,7 @@ class Station extends Model implements HasMedia
         'site_type' => 'full',
         'sponsor_enabled' => true,
         'rewards_page_enabled' => true,
+        'song_requests_enabled' => true,
         'about_cards_enabled' => true,
         'crew_enabled' => true,
         'ozubathon_enabled' => false,
@@ -95,6 +97,7 @@ class Station extends Model implements HasMedia
             'is_active' => 'boolean',
             'sponsor_enabled' => 'boolean',
             'rewards_page_enabled' => 'boolean',
+            'song_requests_enabled' => 'boolean',
             'about_cards_enabled' => 'boolean',
             'crew_enabled' => 'boolean',
             'ozubathon_enabled' => 'boolean',

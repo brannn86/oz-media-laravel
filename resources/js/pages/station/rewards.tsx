@@ -57,12 +57,17 @@ export default function StationRewards() {
                 },
             ),
         },
-        {
-            title: t('Get a request played'),
-            text: t(':points poin when the studio picks your song request.', {
-                points: earning.song_request_approved,
-            }),
-        },
+        ...(station.song_requests
+            ? [
+                  {
+                      title: t('Get a request played'),
+                      text: t(
+                          ':points poin when the studio picks your song request.',
+                          { points: earning.song_request_approved },
+                      ),
+                  },
+              ]
+            : []),
         {
             title: t('Vote in live polls'),
             text: t(':points poin for every song battle or trivia vote.', {

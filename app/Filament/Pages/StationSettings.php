@@ -128,6 +128,10 @@ class StationSettings extends Page
                                     ->label('Show the OZ Poin page')
                                     ->helperText('Off hides the OZ Poin page and its links. Listeners keep earning points, so nothing is lost when you switch it back on.')
                                     ->hidden(fn (Get $get): bool => $this->isBasic($get)),
+                                Toggle::make('song_requests_enabled')
+                                    ->label('Accept song requests')
+                                    ->helperText('Off hides the Request tab and stops new requests. Requests already in the queue stay in Studio Mode.')
+                                    ->hidden(fn (Get $get): bool => $this->isBasic($get)),
                             ]),
                         Tab::make('Streaming')
                             ->icon(Heroicon::OutlinedSignal)

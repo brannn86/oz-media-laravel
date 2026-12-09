@@ -30,3 +30,22 @@ it('removes the ad space when it is switched off', function () {
 
     $this->get('/oz-bandung')->assertInertia(fn (Assert $page) => $page->where('sponsor', null));
 });
+
+it('closes song requests when they are switched off, keeping the queue readable', function () {
+    $this->get('/oz-bandung')->assertInertia(fn (Assert $page) => $page->where('station.song_requests', true));
+
+    $this->station->update(['song_requests_enabled' => false]);
+
+    $this->get('/oz-bandung')->assertInertia(fn (Assert $page) => $page->where('station.song_requests', false));
+
+    Sanctum::actingAs(User::factory()->create());
+    $this->postJson('/api/v1/stations/oz-bandung/requests', ['song_title' => 'Lagu', 'artist' => 'Band'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['song_title' => 'closed']);
+    expect($this->station->songRequests()->count())->toBe(0);
+    $this->getJson('/api/v1/stations/oz-bandung/requests')->assertOk();
+
+    // Switched back on, nothing is left over (no cooldown was used up).
+    $this->station->update(['song_requests_enabled' => true]);
+    $this->postJson('/api/v1/stations/oz-bandung/requests', ['song_title' => 'Lagu', 'artist' => 'Band'])->assertCreated();
+});
