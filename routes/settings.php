@@ -7,7 +7,8 @@ use Illuminate\Support\Facades\Route;
 // The settings pages live on the station site now; these keep old links working.
 // shortcut: always OZ Bandung's pages; remember the listener's station if more stations get accounts.
 Route::redirect('settings', '/oz-bandung/profile');
-Route::redirect('settings/profile', '/oz-bandung/profile')->name('profile.edit');
+// GET only: Route::redirect answers every method and would swallow the PATCH and DELETE below.
+Route::get('settings/profile', fn () => redirect('/oz-bandung/profile'))->name('profile.edit');
 Route::redirect('settings/security', '/oz-bandung/profile/security')->name('security.edit');
 Route::redirect('settings/appearance', '/oz-bandung/profile');
 
