@@ -141,6 +141,15 @@ describe('rewards', function () {
         $this->postJson($this->url)->assertUnprocessable()->assertJsonValidationErrors('reward');
     });
 
+    it('refuses accounts whose email is not confirmed', function () {
+        $this->listener->forceFill(['email_verified_at' => null])->save();
+        Sanctum::actingAs($this->listener);
+
+        $this->postJson($this->url)->assertUnprocessable()->assertJsonValidationErrors('reward');
+        expect($this->reward->refresh()->stock)->toBe(1)
+            ->and($this->listener->refresh()->points_balance)->toBe(300);
+    });
+
     it('refuses when the balance is too low', function () {
         $this->reward->update(['points_cost' => 1000]);
         Sanctum::actingAs($this->listener);

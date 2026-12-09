@@ -21,10 +21,15 @@ class RedeemRewardAction
     public function __construct(private readonly SpendPointsAction $spend) {}
 
     /**
-     * @throws ValidationException when inactive, sold out, unavailable on this station or too expensive
+     * @throws ValidationException when the email is unconfirmed, inactive, sold out, unavailable on this station or too expensive
      */
     public function handle(User $user, Reward $reward, Station $station, ?string $note = null): RewardRedemption
     {
+        // Points are easy to farm with throwaway accounts; prizes are real, so the email must be.
+        if (! $user->hasVerifiedEmail()) {
+            throw ValidationException::withMessages(['reward' => __('Confirm your email address before redeeming rewards.')]);
+        }
+
         if (filled($note) && mb_strlen((string) $note) > 500) {
             throw ValidationException::withMessages(['note' => __('Keep the note under 500 characters.')]);
         }
