@@ -3,10 +3,12 @@
 use App\Actions\Points\AwardPointsAction;
 use App\Actions\Points\SpendPointsAction;
 use App\Enums\PointReason;
+use App\Jobs\AwardPoints;
 use App\Models\PointTransaction;
 use App\Models\Station;
 use App\Models\User;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\Sanctum;
 
@@ -155,4 +157,15 @@ it('ranks listeners by points earned on the station, this week and all time', fu
     $this->getJson('/api/v1/stations/oz-bandung/leaderboard?period=all')
         ->assertJsonPath('data.0.user.name', 'Budi')
         ->assertJsonPath('data.0.points', 130);
+});
+
+it('drops a queued award quietly when the listener deleted their account', function () {
+    config(['queue.default' => 'database']);
+    AwardPoints::dispatch($this->user, 5, PointReason::Listening, $this->station);
+    $this->user->delete();
+
+    $this->artisan('queue:work', ['--once' => true, '--queue' => config('oz.queues.points'), '--stop-when-empty' => true]);
+
+    expect(DB::table('jobs')->count())->toBe(0)
+        ->and(DB::table('failed_jobs')->count())->toBe(0);
 });

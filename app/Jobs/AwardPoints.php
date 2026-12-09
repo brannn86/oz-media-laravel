@@ -22,6 +22,9 @@ class AwardPoints implements ShouldQueue
 
     public int $tries = 5;
 
+    /** The listener deleted their account before it ran: nothing to award. */
+    public bool $deleteWhenMissingModels = true;
+
     /** @var list<int> */
     public array $backoff = [5, 30, 120, 600];
 
