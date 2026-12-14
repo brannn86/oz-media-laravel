@@ -303,6 +303,13 @@ php artisan test --compact tests/Feature/Hardening
 
 Tests run on in-memory SQLite with the array cache set to serialize like Redis, so Redis and Postgres aren't needed. `phpunit.xml` turns off PHP's garbage collector because PHP 8.5.12 can corrupt the heap on long single-process runs.
 
+## Team dashboard
+
+An internal dashboard for the team (`dashboard.ozmedianet.com`, or `/dashboard` locally), in Bahasa Indonesia: the Digital team's content workflow under the SOP (stages, PIC, deadlines, approvals and their SLA) and the monthly report to management. Only invited `@ozmedianet.com` accounts with a dashboard role can sign in; listeners and admin-only staff can't. Docs, in Indonesian:
+
+- [docs/dashboard/panduan-pengguna.md](docs/dashboard/panduan-pengguna.md): user guide (also in the dashboard under **Panduan**)
+- [docs/dashboard/teknis.md](docs/dashboard/teknis.md): how it is built, rules, roles, local setup and deploy
+
 ## Deploying to production
 
 On every deploy:
@@ -313,6 +320,7 @@ npm ci && npm run build
 php artisan migrate --force
 php artisan db:seed --class=RolesAndPermissionsSeeder --force   # permissions for new admin pages; safe to re-run
 php artisan db:seed --class=OzBaliSeeder --force             # creates OZ Bali (/oz-bali, basic site) if missing; safe to re-run
+php artisan db:seed --class=DashboardSeeder --force          # team dashboard roles and permissions; safe to re-run
 php artisan optimize
 php artisan filament:optimize
 php artisan queue:restart
@@ -332,7 +340,7 @@ Production `.env` checklist: `APP_ENV=production`, `APP_DEBUG=false`, `CACHE_STO
 
 Domains:
 
-- `.env`: `APP_URL=https://ozmedianet.com`, `MAIN_DOMAIN=ozmedianet.com`, `ADMIN_DOMAIN=admin.ozmedianet.com`, `STUDIO_DOMAIN=studio.ozmedianet.com`, `SESSION_DOMAIN=.ozmedianet.com`, `SESSION_SECURE_COOKIE=true`.
+- `.env`: `APP_URL=https://ozmedianet.com`, `MAIN_DOMAIN=ozmedianet.com`, `ADMIN_DOMAIN=admin.ozmedianet.com`, `STUDIO_DOMAIN=studio.ozmedianet.com`, `DASHBOARD_DOMAIN=dashboard.ozmedianet.com`, `SESSION_DOMAIN=.ozmedianet.com`, `SESSION_SECURE_COOKIE=true`.
 - DNS: `A`/`CNAME` records for `admin` and `studio` pointing at the same server as `ozmedianet.com`, and the web server (and TLS certificate) serving all three hosts from the same `public/` directory.
 - Google sign-in: the redirect URI stays `https://ozmedianet.com/auth/google/callback`.
 

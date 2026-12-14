@@ -3,6 +3,7 @@
 use App\Enums\AdminRole;
 use App\Enums\ContentStage;
 use App\Enums\DashboardRole;
+use App\Filament\Dashboard\Pages\Guide;
 use App\Filament\Dashboard\Resources\ContentItems\ContentItemActions;
 use App\Filament\Dashboard\Resources\ContentItems\ContentItemResource;
 use App\Filament\Dashboard\Resources\ContentItems\Pages\CreateContentItem;
@@ -189,4 +190,12 @@ describe('content list', function () {
             ->toHaveKey($management->id)
             ->not->toHaveKey($this->head->id);
     });
+});
+
+it('shows the user guide to everyone on the dashboard', function () {
+    $this->actingAs(dashboardUser(DashboardRole::Creator))
+        ->get(Guide::getUrl(panel: 'dashboard'))
+        ->assertOk()
+        ->assertSee('Aturan yang dijaga sistem')
+        ->assertSee('<table>', false);
 });
