@@ -61,3 +61,9 @@ Schedule::command('analytics:prune-visitors')
     ->dailyAt('03:45')
     ->timezone('Asia/Jakarta')
     ->onOneServer();
+
+// Team dashboard: tell each PIC about content due tomorrow (queued emails).
+Schedule::command('oz:content-deadlines')
+    ->dailyAt('08:00')
+    ->timezone('Asia/Jakarta')
+    ->onOneServer();
