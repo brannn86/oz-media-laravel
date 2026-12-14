@@ -171,9 +171,11 @@ it('tells the PIC when they are assigned, but not when they assign themselves', 
 
 it('renders the workflow email in Indonesian with a dashboard link', function () {
     $item = itemInApproval();
-    $mail = (new ContentItemNotification($item, ContentItemNotification::REVISION, 'Perbaiki audio'))->toMail($this->creator);
+    $notification = new ContentItemNotification($item, ContentItemNotification::REVISION, 'Perbaiki audio');
+    $mail = $notification->toMail($this->creator);
 
-    expect($mail->subject)->toBe("Revisi diminta: {$item->title}")
+    expect($notification->locale)->toBe('id')
+        ->and($mail->subject)->toBe("Revisi diminta: {$item->title}")
         ->and($mail->actionUrl)->toContain("/dashboard/content-items/{$item->id}/edit")
         ->and(implode(' ', $mail->introLines))->toContain('Perbaiki audio');
 });

@@ -25,6 +25,9 @@ class ContentItemNotification extends Notification implements ShouldQueue
 
     public const DEADLINE = 'deadline';
 
+    /** The item was deleted before the email went out: drop it rather than fail. */
+    public bool $deleteWhenMissingModels = true;
+
     public int $tries = 3;
 
     /** @var list<int> */
@@ -33,6 +36,7 @@ class ContentItemNotification extends Notification implements ShouldQueue
     public function __construct(public ContentItem $item, public string $kind, public ?string $note = null)
     {
         $this->onQueue(config('oz.queues.mail'));
+        $this->locale('id'); // the dashboard is Indonesian-only; the queue worker runs in English
     }
 
     /**

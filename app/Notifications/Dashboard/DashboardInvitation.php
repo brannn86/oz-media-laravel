@@ -26,6 +26,7 @@ class DashboardInvitation extends Notification implements ShouldQueue
     public function __construct(public string $token)
     {
         $this->onQueue(config('oz.queues.mail'));
+        $this->locale('id'); // the dashboard is Indonesian-only; the queue worker runs in English
     }
 
     public static function sendTo(User $user): void

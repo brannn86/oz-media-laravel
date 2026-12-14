@@ -12,6 +12,7 @@ use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
+use Livewire\Component;
 
 /**
  * Setujui, Minta Revisi and Pindah Tahap, shared by the table, the edit page and the board.
@@ -105,9 +106,10 @@ class ContentItemActions
     /** Shows a rule the model refused (ValidationException) as a notification instead of a silent error. */
     private static function guarded(Closure $callback): Closure
     {
-        return function (ContentItem $record, array $data, Action $action) use ($callback): void {
+        return function (ContentItem $record, array $data, Action $action, Component $livewire) use ($callback): void {
             try {
                 $callback($record, $data);
+                $livewire->dispatch('stage-changed');
             } catch (ValidationException $e) {
                 Notification::make()->danger()->title($e->validator->errors()->first())->send();
                 $action->halt();

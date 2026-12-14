@@ -106,6 +106,7 @@ describe('content list', function () {
         Livewire::test(EditContentItem::class, ['record' => $this->mine->getKey()])
             ->assertFormFieldDisabled('pic_id')
             ->assertFormFieldDisabled('approver_id')
+            ->assertFormFieldDisabled('deadline')
             ->assertFormFieldEnabled('drive_url');
     });
 

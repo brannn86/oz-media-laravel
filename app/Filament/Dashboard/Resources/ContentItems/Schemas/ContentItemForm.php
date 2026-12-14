@@ -94,7 +94,8 @@ class ContentItemForm
                             ->disabled(fn (): bool => ! $isManager()),
                         DateTimePicker::make('deadline')
                             ->seconds(false)
-                            ->required(),
+                            ->required()
+                            ->disabled(fn (): bool => ! $isManager()),
                         DateTimePicker::make('publish_at')
                             ->label('Jadwal tayang')
                             ->seconds(false),

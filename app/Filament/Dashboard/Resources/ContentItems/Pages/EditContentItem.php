@@ -23,6 +23,12 @@ class EditContentItem extends EditRecord
         ];
     }
 
+    /** A substantial edit may have moved the item back to Approval. */
+    protected function afterSave(): void
+    {
+        $this->dispatch('stage-changed');
+    }
+
     public function getSubheading(): string
     {
         $due = $this->record->approvalDueAt();
