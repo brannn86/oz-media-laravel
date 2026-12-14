@@ -48,20 +48,25 @@ enum DashboardRole: string implements HasLabel
 
     /**
      * Creators and designers get only ViewAny and see just the items they are PIC of.
+     * Monthly reports: the analyst and Head write them, the Head submits, management approves.
      *
      * @return list<string>
      */
     public function permissions(): array
     {
         return match ($this) {
-            self::Management => ['ViewAny:ContentItem', 'ViewAll:ContentItem', ContentType::Sensitif->permission()],
+            self::Management => [
+                'ViewAny:ContentItem', 'ViewAll:ContentItem', ContentType::Sensitif->permission(),
+                'ViewAny:MonthlyReport', 'Approve:MonthlyReport',
+            ],
             self::DigitalHead => [
                 'ViewAny:ContentItem', 'ViewAll:ContentItem', 'Create:ContentItem', 'Update:ContentItem', 'Delete:ContentItem',
                 ContentType::Rutin->permission(), ContentType::Komersial->permission(), ContentType::Event->permission(),
                 'Manage:DashboardUser',
+                'ViewAny:MonthlyReport', 'Update:MonthlyReport', 'Submit:MonthlyReport', 'Manage:PlatformMetric',
             ],
-            self::ContentStrategist => ['ViewAny:ContentItem', 'ViewAll:ContentItem', 'Create:ContentItem', 'Update:ContentItem'],
-            self::DigitalAnalyst => ['ViewAny:ContentItem', 'ViewAll:ContentItem'],
+            self::ContentStrategist => ['ViewAny:ContentItem', 'ViewAll:ContentItem', 'Create:ContentItem', 'Update:ContentItem', 'ViewAny:MonthlyReport'],
+            self::DigitalAnalyst => ['ViewAny:ContentItem', 'ViewAll:ContentItem', 'ViewAny:MonthlyReport', 'Update:MonthlyReport', 'Manage:PlatformMetric'],
             self::Creator, self::Designer => ['ViewAny:ContentItem'],
         };
     }
