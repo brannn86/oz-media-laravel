@@ -23,6 +23,8 @@ return [
         'main' => env('MAIN_DOMAIN') ?: null,
         'admin' => env('ADMIN_DOMAIN') ?: null,
         'studio' => env('STUDIO_DOMAIN') ?: null,
+        // The internal team dashboard (dashboard.ozmedianet.com); /dashboard locally.
+        'dashboard' => env('DASHBOARD_DOMAIN') ?: null,
     ],
 
     /*

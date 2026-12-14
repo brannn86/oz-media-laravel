@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Policies;
+
+use App\Enums\ContentStage;
+use App\Models\ContentItem;
+use App\Models\User;
+
+/**
+ * Team dashboard content. Creators and designers have no Update permission but
+ * may work on items where they are PIC, within the production stages.
+ */
+class ContentItemPolicy
+{
+    public function viewAny(User $user): bool
+    {
+        return $user->can('ViewAny:ContentItem');
+    }
+
+    public function view(User $user, ContentItem $item): bool
+    {
+        return $user->can('ViewAll:ContentItem') || $item->pic_id === $user->id;
+    }
+
+    public function create(User $user): bool
+    {
+        return $user->can('Create:ContentItem');
+    }
+
+    public function update(User $user, ContentItem $item): bool
+    {
+        return $user->can('Update:ContentItem') || $item->pic_id === $user->id;
+    }
+
+    public function delete(User $user, ContentItem $item): bool
+    {
+        return $user->can('Delete:ContentItem');
+    }
+
+    public function deleteAny(User $user): bool
+    {
+        return $user->can('Delete:ContentItem');
+    }
+
+    /** Publishing itself only happens through approve(); the model refuses it without one. */
+    public function move(User $user, ContentItem $item, ContentStage $to): bool
+    {
+        if ($user->can('Update:ContentItem')) {
+            return true;
+        }
+
+        return $item->pic_id === $user->id && $item->stage->isProduction() && $to->isProduction();
+    }
+
+    /** Setujui and Minta Revisi. */
+    public function approve(User $user, ContentItem $item): bool
+    {
+        return $item->stage === ContentStage::Approval && $user->can($item->content_type->permission());
+    }
+}

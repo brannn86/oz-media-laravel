@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\AdminRole;
 use App\Enums\AgeRange;
+use App\Enums\DashboardRole;
 use App\Enums\Gender;
 use App\Notifications\Auth\ResetPasswordNotification;
 use App\Notifications\Auth\VerifyEmailNotification;
@@ -16,6 +17,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -24,6 +26,7 @@ use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Models\Role;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -102,11 +105,21 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
     }
 
     /**
-     * Staff hold a role (built-in or custom); listeners never get one.
+     * Admin and studio staff hold a role (built-in or custom) other than a team
+     * dashboard role; listeners never get one. Drives panel access and chat (staff badge, no slow mode).
      */
     public function isStaff(): bool
     {
-        return $this->roles->isNotEmpty();
+        return $this->roles->contains(fn (Role $role): bool => DashboardRole::tryFrom($role->name) === null);
+    }
+
+    /**
+     * The team dashboard: a company mailbox plus a dashboard role (or dev).
+     */
+    public function isDashboardUser(): bool
+    {
+        return DashboardRole::allowsEmail($this->email)
+            && $this->roles->contains(fn (Role $role): bool => DashboardRole::tryFrom($role->name) !== null || $role->name === AdminRole::Dev->value);
     }
 
     public function isChatMuted(): bool
@@ -123,11 +136,11 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
     }
 
     /**
-     * Only staff may enter the Filament panel; what they see there follows their role's permissions.
+     * Admin and studio: staff only. Dashboard: see isDashboardUser(). Inside, permissions decide what they see.
      */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->isStaff();
+        return $panel->getId() === 'dashboard' ? $this->isDashboardUser() : $this->isStaff();
     }
 
     public function isDev(): bool
@@ -149,6 +162,14 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Pas
     public function sendEmailVerificationNotification(): void
     {
         $this->notify((new VerifyEmailNotification)->locale(app()->getLocale()));
+    }
+
+    /**
+     * @return BelongsToMany<Department, $this>
+     */
+    public function departments(): BelongsToMany
+    {
+        return $this->belongsToMany(Department::class);
     }
 
     /**

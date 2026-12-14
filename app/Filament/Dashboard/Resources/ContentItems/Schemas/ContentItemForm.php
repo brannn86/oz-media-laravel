@@ -1,0 +1,164 @@
+<?php
+
+namespace App\Filament\Dashboard\Resources\ContentItems\Schemas;
+
+use App\Enums\ContentPillar;
+use App\Enums\ContentPlatform;
+use App\Enums\ContentType;
+use App\Enums\DashboardRole;
+use App\Models\Department;
+use App\Models\User;
+use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * The SOP's minimum calendar fields (Bab 3-1). Who does and approves the work
+ * is set by people with Update permission; a PIC fills in the rest.
+ */
+class ContentItemForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        $isManager = fn (): bool => auth()->user()->can('Update:ContentItem');
+
+        return $schema
+            ->columns(3)
+            ->components([
+                Section::make('Konten')
+                    ->columnSpan(2)
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('title')
+                            ->label('Tema / judul')
+                            ->required()
+                            ->maxLength(255)
+                            ->columnSpanFull(),
+                        Textarea::make('objective')
+                            ->label('Tujuan')
+                            ->rows(2)
+                            ->columnSpanFull(),
+                        Select::make('pillar')
+                            ->label('Pilar konten')
+                            ->options(ContentPillar::class)
+                            ->required(),
+                        TextInput::make('format')
+                            ->placeholder('Reels, carousel, video panjang, artikel ...')
+                            ->required()
+                            ->maxLength(100),
+                        CheckboxList::make('platforms')
+                            ->label('Platform')
+                            ->options(ContentPlatform::class)
+                            ->columns(3)
+                            ->required()
+                            ->columnSpanFull(),
+                        TextInput::make('target_audience')
+                            ->label('Target audiens')
+                            ->maxLength(255)
+                            ->columnSpanFull(),
+                        Textarea::make('caption')
+                            ->label('Caption / copy')
+                            ->rows(4)
+                            ->columnSpanFull(),
+                    ]),
+                Section::make('PIC & jadwal')
+                    ->columnSpan(1)
+                    ->schema([
+                        Select::make('content_type')
+                            ->label('Jenis konten')
+                            ->helperText('Menentukan siapa yang menyetujui dan batas waktunya.')
+                            ->options(ContentType::class)
+                            ->default(ContentType::Rutin)
+                            ->required()
+                            ->live()
+                            ->disabled(fn (): bool => ! $isManager()),
+                        Select::make('pic_id')
+                            ->label('PIC')
+                            ->options(fn (): array => self::staff()->pluck('name', 'id')->all())
+                            ->default(fn (): int => auth()->id())
+                            ->searchable()
+                            ->required()
+                            ->disabled(fn (): bool => ! $isManager()),
+                        Select::make('approver_id')
+                            ->label('Approver')
+                            ->helperText('Hanya yang berhak menyetujui jenis konten ini.')
+                            ->options(fn (Get $get): array => self::approvers($get('content_type')))
+                            ->searchable()
+                            ->required()
+                            ->disabled(fn (): bool => ! $isManager()),
+                        DateTimePicker::make('deadline')
+                            ->seconds(false)
+                            ->required(),
+                        DateTimePicker::make('publish_at')
+                            ->label('Jadwal tayang')
+                            ->seconds(false),
+                        Select::make('department_id')
+                            ->label('Departemen')
+                            ->relationship('department', 'name')
+                            ->default(fn (): ?int => auth()->user()->departments()->value('departments.id')
+                                ?? Department::query()->where('slug', Department::DIGITAL)->value('id'))
+                            ->required()
+                            ->disabled(fn (): bool => ! $isManager()),
+                    ]),
+                Section::make('Arsip & tautan')
+                    ->columnSpan(2)
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('drive_url')
+                            ->label('Link Google Drive')
+                            ->helperText('Wajib sebelum Approval: file final ada di arsip kantor, bukan hanya di HP.')
+                            ->url()
+                            ->maxLength(255),
+                        TextInput::make('published_url')
+                            ->label('Link postingan')
+                            ->url()
+                            ->maxLength(255),
+                    ]),
+                Section::make('Terkait')
+                    ->columnSpan(1)
+                    ->collapsible()
+                    ->schema([
+                        Select::make('program_id')->label('Program')->relationship('program', 'title')->searchable()->preload(),
+                        Select::make('announcer_id')->label('Penyiar')->relationship('announcer', 'name')->searchable()->preload(),
+                        Select::make('event_id')->label('Event')->relationship('event', 'title')->searchable(),
+                    ]),
+            ]);
+    }
+
+    /**
+     * Everyone who can sign in to the dashboard (company mailbox and a dashboard role).
+     *
+     * @return Builder<User>
+     */
+    public static function staff()
+    {
+        return User::query()
+            ->where('email', 'like', '%@'.DashboardRole::EMAIL_DOMAIN)
+            ->whereHas('roles', fn ($query) => $query->whereIn('name', DashboardRole::values()))
+            ->orderBy('name');
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function approvers(ContentType|string|null $type): array
+    {
+        $type = $type instanceof ContentType ? $type : ContentType::tryFrom((string) $type);
+
+        if (! $type) {
+            return [];
+        }
+
+        return User::permission($type->permission())
+            ->where('email', 'like', '%@'.DashboardRole::EMAIL_DOMAIN)
+            ->orderBy('name')
+            ->pluck('name', 'id')
+            ->all();
+    }
+}

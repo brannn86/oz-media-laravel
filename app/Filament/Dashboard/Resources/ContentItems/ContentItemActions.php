@@ -1,0 +1,117 @@
+<?php
+
+namespace App\Filament\Dashboard\Resources\ContentItems;
+
+use App\Enums\ContentStage;
+use App\Models\ContentItem;
+use Closure;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Notifications\Notification;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Setujui, Minta Revisi and Pindah Tahap, shared by the table, the edit page and the board.
+ * The rules themselves are in ContentItem and ContentItemPolicy.
+ */
+class ContentItemActions
+{
+    /**
+     * @return list<Action>
+     */
+    public static function all(): array
+    {
+        return [self::approve(), self::requestRevision(), self::move()];
+    }
+
+    public static function approve(): Action
+    {
+        return Action::make('approve')
+            ->label('Setujui')
+            ->icon(Heroicon::OutlinedCheckCircle)
+            ->color('success')
+            ->visible(fn (ContentItem $record): bool => auth()->user()->can('approve', $record))
+            ->modalHeading(fn (ContentItem $record): string => 'Setujui: '.$record->title)
+            ->modalDescription('Konten akan pindah ke Publishing.')
+            ->schema([
+                Textarea::make('note')->label('Catatan (opsional)')->rows(2),
+            ])
+            ->action(self::guarded(function (ContentItem $record, array $data): void {
+                $record->approve(auth()->user(), $data['note'] ?? null);
+                Notification::make()->success()->title('Konten disetujui')->send();
+            }));
+    }
+
+    public static function requestRevision(): Action
+    {
+        return Action::make('requestRevision')
+            ->label('Minta Revisi')
+            ->icon(Heroicon::OutlinedArrowUturnLeft)
+            ->color('warning')
+            ->visible(fn (ContentItem $record): bool => auth()->user()->can('approve', $record))
+            ->modalHeading(fn (ContentItem $record): string => 'Minta revisi: '.$record->title)
+            ->schema([
+                Textarea::make('note')->label('Apa yang perlu direvisi?')->rows(3)->required(),
+            ])
+            ->action(self::guarded(function (ContentItem $record, array $data): void {
+                $record->requestRevision(auth()->user(), $data['note']);
+                Notification::make()->success()->title('Revisi diminta, PIC sudah diberi tahu')->send();
+            }));
+    }
+
+    public static function move(): Action
+    {
+        return Action::make('move')
+            ->label('Pindah tahap')
+            ->icon(Heroicon::OutlinedArrowsRightLeft)
+            ->color('gray')
+            ->visible(fn (ContentItem $record): bool => self::stageOptions($record) !== [])
+            ->schema(fn (ContentItem $record): array => [
+                Select::make('stage')->label('Ke tahap')->options(self::stageOptions($record))->required(),
+                Textarea::make('note')->label('Catatan (opsional)')->rows(2),
+            ])
+            ->action(self::guarded(function (ContentItem $record, array $data): void {
+                self::moveTo($record, ContentStage::from($data['stage']), $data['note'] ?? null);
+                Notification::make()->success()->title('Tahap diperbarui')->send();
+            }));
+    }
+
+    /** Checks the policy, then moves; the model may still refuse (no approval, no Drive link). */
+    public static function moveTo(ContentItem $record, ContentStage $stage, ?string $note = null): void
+    {
+        Gate::authorize('move', [$record, $stage]);
+
+        $record->moveTo($stage, $note);
+    }
+
+    /**
+     * Stages this user may move the item to. Publishing only through Setujui.
+     *
+     * @return array<string, string>
+     */
+    public static function stageOptions(ContentItem $record): array
+    {
+        return collect(ContentStage::cases())
+            ->reject(fn (ContentStage $stage): bool => $stage === $record->stage
+                || ($stage->needsApproval() && ! $record->stage->needsApproval())
+                || ! auth()->user()->can('move', [$record, $stage]))
+            ->mapWithKeys(fn (ContentStage $stage): array => [$stage->value => $stage->getLabel()])
+            ->all();
+    }
+
+    /** Shows a rule the model refused (ValidationException) as a notification instead of a silent error. */
+    private static function guarded(Closure $callback): Closure
+    {
+        return function (ContentItem $record, array $data, Action $action) use ($callback): void {
+            try {
+                $callback($record, $data);
+            } catch (ValidationException $e) {
+                Notification::make()->danger()->title($e->validator->errors()->first())->send();
+                $action->halt();
+            }
+        };
+    }
+}

@@ -99,6 +99,14 @@ return [
             'expire' => 60,
             'throttle' => 60,
         ],
+
+        // Team dashboard: also sends the invite (set-password) email, so its links last longer.
+        'dashboard' => [
+            'provider' => 'users',
+            'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
+            'expire' => 48 * 60,
+            'throttle' => 60,
+        ],
     ],
 
     /*

@@ -1,5 +1,8 @@
 <?php
 
+use App\Enums\DashboardRole;
+use App\Models\Department;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
@@ -58,4 +61,16 @@ function fakeMp4(string $name = 'intermission.mp4'): UploadedFile
     return UploadedFile::fake()
         ->createWithContent($name, $header.str_repeat("\0", 1024))
         ->mimeType('video/mp4');
+}
+
+/**
+ * A team dashboard user (company mailbox, in the Digital department). Needs DashboardSeeder.
+ */
+function dashboardUser(DashboardRole $role, ?string $email = null): User
+{
+    $user = User::factory()->create(['email' => $email ?? fake()->unique()->userName().'@ozmedianet.com']);
+    $user->assignRole($role->value);
+    $user->departments()->attach(Department::query()->where('slug', Department::DIGITAL)->value('id'));
+
+    return $user;
 }
