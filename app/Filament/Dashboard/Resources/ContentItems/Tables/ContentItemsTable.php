@@ -40,6 +40,10 @@ class ContentItemsTable
                     ->color('gray')
                     ->formatStateUsing(fn (string $state): string => ContentPlatform::tryFrom($state)?->getLabel() ?? $state)
                     ->toggleable(),
+                TextColumn::make('production.title')
+                    ->label('Produksi')
+                    ->placeholder('—')
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('content_type')
                     ->label('Jenis')
                     ->toggleable(),
@@ -64,6 +68,7 @@ class ContentItemsTable
                 SelectFilter::make('content_type')->label('Jenis')->options(ContentType::class),
                 SelectFilter::make('pillar')->label('Pilar')->options(ContentPillar::class),
                 SelectFilter::make('pic_id')->label('PIC')->options(fn (): array => ContentItemForm::staff()->pluck('name', 'id')->all()),
+                SelectFilter::make('production_id')->label('Produksi')->relationship('production', 'title')->searchable(),
                 Filter::make('overdue')->label('Lewat deadline')->query(fn (Builder $query) => $query->overdue()),
             ])
             ->recordActions([

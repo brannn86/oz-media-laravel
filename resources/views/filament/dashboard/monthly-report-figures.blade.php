@@ -6,6 +6,7 @@
         'Tepat waktu' => F::percent($figures['on_time']['percent'] ?? null),
         'Persetujuan sesuai SLA' => F::percent($figures['approval_sla']['percent'] ?? null),
         'Lolos QC tanpa perbaikan' => F::percent($figures['qc_pass']['percent'] ?? null),
+        'Turunan per produksi' => F::decimal($figures['versions_per_production']['average'] ?? null),
         'Perlu revisi' => F::percent($figures['revised']['percent'] ?? null),
     ];
 @endphp

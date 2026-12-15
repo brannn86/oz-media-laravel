@@ -13,6 +13,7 @@ use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
@@ -125,6 +126,14 @@ class ContentItemForm
                     ->columnSpan(1)
                     ->collapsible()
                     ->schema([
+                        Select::make('production_id')
+                            ->label('Produksi')
+                            ->helperText('Kalau konten ini turunan dari satu produksi (wawancara, event, momen studio).')
+                            ->relationship('production', 'title')
+                            ->searchable()
+                            ->preload()
+                            ->disabled(fn (): bool => ! $isManager())
+                            ->hidden(fn ($livewire): bool => $livewire instanceof RelationManager),
                         Select::make('program_id')->label('Program')->relationship('program', 'title')->searchable()->preload(),
                         Select::make('announcer_id')->label('Penyiar')->relationship('announcer', 'name')->searchable()->preload(),
                         Select::make('event_id')->label('Event')->relationship('event', 'title')->searchable(),

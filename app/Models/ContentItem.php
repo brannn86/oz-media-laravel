@@ -33,6 +33,7 @@ use Illuminate\Validation\ValidationException;
  *
  * @property int $id
  * @property int $department_id
+ * @property int|null $production_id
  * @property string $title
  * @property string|null $objective
  * @property string|null $target_audience
@@ -56,7 +57,7 @@ use Illuminate\Validation\ValidationException;
  * @property int|null $approved_by
  */
 #[Fillable([
-    'department_id', 'title', 'objective', 'target_audience', 'pillar', 'platforms', 'format', 'content_type',
+    'department_id', 'production_id', 'title', 'objective', 'target_audience', 'pillar', 'platforms', 'format', 'content_type',
     'caption', 'pic_id', 'approver_id', 'deadline', 'publish_at', 'drive_url', 'published_url',
     'program_id', 'announcer_id', 'event_id',
 ])]
@@ -147,6 +148,13 @@ class ContentItem extends Model
                 $item->approver->notify(new ContentItemNotification($item, ContentItemNotification::APPROVAL));
             }
         });
+    }
+
+    /** The production this is a version (turunan) of, if any (SOP Tim Produksi Bab 4-2). */
+    /** @return BelongsTo<Production, $this> */
+    public function production(): BelongsTo
+    {
+        return $this->belongsTo(Production::class);
     }
 
     public function moveTo(ContentStage $stage, ?string $note = null): void

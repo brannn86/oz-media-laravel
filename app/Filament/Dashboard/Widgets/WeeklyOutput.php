@@ -27,7 +27,7 @@ class WeeklyOutput extends StatsOverviewWidget
     {
         $counts = self::counts();
 
-        return collect(ContentPlatform::cases())
+        return collect(self::targeted())
             ->map(function (ContentPlatform $platform) use ($counts): Stat {
                 $target = $platform->target();
                 $count = $counts[$platform->value];
@@ -38,6 +38,16 @@ class WeeklyOutput extends StatsOverviewWidget
                     ->color($count >= $target['min'] ? 'success' : 'warning');
             })
             ->all();
+    }
+
+    /**
+     * Platforms the SOP sets a target for.
+     *
+     * @return list<ContentPlatform>
+     */
+    private static function targeted(): array
+    {
+        return array_values(array_filter(ContentPlatform::cases(), fn (ContentPlatform $platform): bool => $platform->target() !== null));
     }
 
     /**
@@ -64,7 +74,7 @@ class WeeklyOutput extends StatsOverviewWidget
             ->withCasts(['first_published_at' => 'datetime'])
             ->get(['content_items.platforms', 'first.first_published_at']);
 
-        return collect(ContentPlatform::cases())
+        return collect(self::targeted())
             ->mapWithKeys(fn (ContentPlatform $platform): array => [
                 $platform->value => $items->filter(fn (ContentItem $item): bool => in_array($platform->value, $item->platforms, true)
                     && $item->first_published_at->gte($since[$platform->target()['period']]))->count(),

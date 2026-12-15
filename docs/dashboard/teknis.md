@@ -56,6 +56,7 @@ Semua tabel baru (migrasi aditif; tabel lama tidak diubah):
 | `content_items` | Konten: field kalender SOP, PIC, approver, deadline, stage, link Drive dan postingan, FK opsional ke program/penyiar/event, `approval_requested_at`, `approved_at`, `approved_by` |
 | `content_stage_logs` | Setiap perpindahan tahap: dari, ke, user, catatan, waktu |
 | `platform_metrics` | Angka bulanan per akun (unik per bulan + akun) |
+| `productions` | Satu kegiatan produksi (SOP Tim Produksi Bab 4-2): brief, jadwal, lokasi/talent, hak penggunaan, folder arsip, PIC Produksi (opsional), FK opsional ke program/penyiar/event. `content_items.production_id` (nullable, `nullOnDelete`) menghubungkan turunannya |
 | `monthly_reports` | Laporan bulanan (unik per departemen + bulan); `figures` = angka yang dibekukan saat diajukan |
 
 Kolom `month` menyimpan tanggal 1 bulan itu, dengan cast `date:Y-m-d`. Cast `date` biasa diserialisasi sebagai string UTC, sehingga 1 November WIB terbaca 31 Oktober di form.
@@ -75,6 +76,8 @@ Semua aturan SOP ada di `App\Models\ContentItem::booted()` dan method-nya, jadi 
 - `moveTo()`, `passQc()`, `requestQcFix()`, `approve()`, `requestRevision()`. `passQc()`/`requestQcFix()` mengecek policy `qc`, `approve()`/`requestRevision()` mengecek policy `approve`. Policy `move` ke Approval dari QC = policy `qc`.
 - UI memakai `ContentItemActions` (Lolos QC, Minta Perbaikan, Setujui, Minta Revisi, Pindah tahap) di tabel, halaman edit, dan papan. Penolakan dari model tampil sebagai notifikasi merah, dan event Livewire `stage-changed` menyegarkan Riwayat tahap.
 
+Produksi: `ProductionResource` dengan `VersionsRelationManager` (form = `ContentItemForm`, isian awal dari produksi kecuali link Drive). `ProductionPolicy` mengikuti izin konten; PIC Produksi boleh mengubah produksinya. Hubungkan/lepas turunan butuh `Update:ContentItem`, dicek di action-nya sendiri karena Filament tidak memakai policy untuk associate pada has-many.
+
 Output mingguan: widget `WeeklyOutput` menghitung konten per platform yang **pertama kali** masuk Publishing sejak Senin (YouTube panjang: sejak awal bulan), dibanding `ContentPlatform::target()` (angka awal SOP Bab 6-2; masih tetap di kode, bisa diubah Head mulai v2).
 
 SLA: `ContentType::slaMinutes()` (rutin 240, komersial 480, event/sensitif `null`) dan `App\Support\WorkingHours` (Senin–Jumat 09.00–17.00 WIB, tanpa hari libur).
@@ -87,6 +90,7 @@ SLA: `ContentType::slaMinutes()` (rutin 240, komersial 480, event/sensitif `null
   - **dipublikasikan** = pertama kali masuk Publishing bulan itu (rinci per platform dan pilar);
   - **tepat waktu** = dipublikasikan ≤ deadline;
   - **SLA** = persetujuan (Approval → Publishing) bulan itu yang ≤ `WorkingHours::addMinutes(masuk Approval terakhir, SLA)`;
+  - **turunan per produksi** = produksi dengan `scheduled_at` (atau `created_at` kalau kosong) di bulan itu, dan turunannya yang punya `approval_requested_at` (sudah dibuat, lewat QC);
   - **perlu revisi** = dari yang dipublikasikan, yang punya log `ContentItem::REVISION_NOTE` sebelum publish pertama;
   - **channels** = metrik platform + pertumbuhan followers (angka dan %) + ER per reach + rata-rata waktu tonton, mengikuti rumus SOP Tim Digital Bab 10-3.
 - `MonthlyReport::submit()` mewajibkan tiga narasi (`REQUIRED_TO_SUBMIT`), membekukan angka ke kolom `figures`, dan mengirim email ke semua pemegang `Approve:MonthlyReport`. `returnForRevision()` mengosongkan `figures` lagi.
@@ -159,5 +163,5 @@ Komentar `shortcut:` di kode menandai batasan berikut:
 
 ## Rencana berikutnya (README perencanaan, bagian 7)
 
-- **v2**: item induk/anak (satu syuting → banyak versi platform), kalender mingguan dengan tema harian, target yang bisa diubah, log leads dan kampanye bersama Sales, bobot KPI dan skor (SOP Tim Digital Bab 10-4 sudah mengusulkan bobot 25/20/20/20/15; menunggu pengesahan).
+- **v2** (sisa; produksi dan turunannya sudah ada): kalender mingguan dengan tema harian, target yang bisa diubah, log leads dan kampanye bersama Sales, bobot KPI dan skor (SOP Tim Digital Bab 10-4 sudah mengusulkan bobot 25/20/20/20/15; menunggu pengesahan).
 - **v3**: departemen lain (pipeline Sales, KPI On Air); tarik data otomatis dari API IG/TikTok/YT hanya kalau input manual terasa berat.

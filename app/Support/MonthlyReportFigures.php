@@ -8,7 +8,9 @@ use App\Enums\MetricChannel;
 use App\Models\ContentItem;
 use App\Models\ContentStageLog;
 use App\Models\PlatformMetric;
+use App\Models\Production;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
@@ -21,6 +23,8 @@ use Illuminate\Support\Collection;
  * - Tepat waktu: of those, published on or before their deadline.
  * - SLA persetujuan: approvals this month that came within the type's SLA (types decided by urgency don't count).
  * - Lolos QC tanpa perbaikan: of the produced, never sent back with Minta Perbaikan (Production SOP 12-4, target ≥ 95%).
+ * - Turunan per produksi: productions held this month (scheduled, else created), and their versions that
+ *   reached Approval, i.e. were actually made (Production SOP 12-4, target ≥ 5).
  * - Perlu revisi: of the published, sent back with Minta Revisi at least once (Production SOP 12-4, target ≤ 10%).
  * - Channels: follower growth (end − start) ÷ start, ER per reach and average watch time, per SOP Tim Digital Bab 10-3.
  */
@@ -96,6 +100,7 @@ final class MonthlyReportFigures
             'approval_sla' => self::ratio($slaMet, $slaTotal),
             'qc_pass' => self::ratio($qcClean, $produced),
             'revised' => self::ratio($revised, $published->count()),
+            'versions_per_production' => self::versionsPerProduction($departmentId, $start, $end),
             'channels' => self::channels($start),
         ];
     }
@@ -106,10 +111,38 @@ final class MonthlyReportFigures
         return $value === null ? '—' : number_format($value, 0, ',', '.');
     }
 
+    /** 5,3, or a dash when there was nothing to count. */
+    public static function decimal(?float $value): string
+    {
+        return $value === null ? '—' : number_format($value, 1, ',', '.');
+    }
+
     /** 87,5%, or a dash when there was nothing to count. */
     public static function percent(?float $value): string
     {
         return $value === null ? '—' : str_replace('.', ',', (string) $value).'%';
+    }
+
+    /**
+     * @return array{productions: int, versions: int, average: float|null}
+     */
+    private static function versionsPerProduction(int $departmentId, CarbonImmutable $start, CarbonImmutable $end): array
+    {
+        $productions = Production::query()
+            ->where('department_id', $departmentId)
+            ->where(fn (Builder $query) => $query
+                ->whereBetween('scheduled_at', [$start, $end])
+                ->orWhere(fn (Builder $query) => $query->whereNull('scheduled_at')->whereBetween('created_at', [$start, $end])))
+            ->withCount(['versions' => fn (Builder $query) => $query->whereNotNull('approval_requested_at')])
+            ->get();
+
+        $versions = (int) $productions->sum('versions_count');
+
+        return [
+            'productions' => $productions->count(),
+            'versions' => $versions,
+            'average' => $productions->isNotEmpty() ? round($versions / $productions->count(), 1) : null,
+        ];
     }
 
     /**

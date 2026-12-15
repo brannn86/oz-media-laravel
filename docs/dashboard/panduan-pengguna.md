@@ -57,6 +57,7 @@ Head bisa memberi **hak menyetujui** ke orang tertentu (delegasi, SOP Bab 5-1). 
 - **Dasbor**: **output minggu ini** per platform dibanding target, konten yang **lewat deadline**, dan yang **menunggu persetujuan**.
 - **Papan Konten**: papan kanban per tahap.
 - **Konten**: daftar semua konten, dengan filter.
+- **Produksi**: satu kegiatan produksi dan semua turunannya (lihat di bawah).
 - **Laporan** (Laporan Bulanan, Metrik Platform): untuk Head, Analyst, Strategist, dan Management.
 - **Pengguna**: hanya untuk Head.
 - **Panduan**: halaman ini.
@@ -77,6 +78,7 @@ Kotak di atas Dasbor menunjukkan berapa konten yang sudah tayang (masuk Publishi
 - Satu konten untuk beberapa platform dihitung di setiap platformnya.
 - Konten yang disetujui ulang setelah perubahan substansial tetap dihitung sekali.
 - Untuk Instagram Story, dashboard menghitung **konten**, bukan frame.
+- **Podcast** bisa dipilih sebagai platform turunan (SOP Tim Produksi Bab 4-2), tetapi belum punya target di SOP, jadi tidak muncul di kotak ini.
 - Target ini angka awal SOP. Kualitas tetap didahulukan; jangan memaksakan jumlah kalau kualitas turun.
 
 ### Tugas Saya
@@ -102,6 +104,33 @@ Klik **Konten → Buat konten** dan isi:
 - **Terkait** (opsional): Program, Penyiar, atau Event yang berhubungan.
 
 Creator dan designer bisa mengisi link Drive, caption, dan field konten lainnya pada konten miliknya. PIC, approver, jenis konten, deadline, dan departemen hanya bisa diubah Head atau Strategist.
+
+### Produksi dan turunannya (satu produksi, banyak materi)
+
+SOP Tim Produksi Bab 4-2: satu kegiatan produksi jangan hanya menghasilkan satu konten. Contoh: dari satu sesi wawancara penyiar dengan narasumber:
+
+| Hasil produksi | Distribusi |
+|---|---|
+| Wawancara lengkap | YouTube |
+| Potongan menarik 30–60 detik | Instagram Reels |
+| Potongan video vertikal | TikTok |
+| Cuplikan tambahan | YouTube Shorts |
+| Foto tambahan | Instagram Carousel |
+| Ringkasan wawancara | Website |
+| Audio pilihan | Podcast |
+
+Cara memakainya (Head dan Content Strategist):
+
+1. Buka **Produksi → Buat produksi**. Isi nama produksi, jadwal, **PIC Produksi**, dan **brief**: tujuan, format dan durasi, referensi visual, kebutuhan peralatan, tenggat draf dan final, lokasi/talent/narasumber, serta status hak penggunaan musik dan materi pihak ketiga (Bab 5-4). Kalau PIC Produksi dikosongkan, Head yang bertanggung jawab.
+2. Setelah disimpan, di bagian **Turunan** klik **Tambah turunan** untuk setiap materi yang direncanakan, **sebelum produksi**. Judul, PIC, departemen, dan program/penyiar/event terisi dari produksinya; pilih platform, format, approver, dan deadline untuk masing-masing.
+3. Konten yang sudah ada bisa dihubungkan lewat **Hubungkan konten yang ada**, atau lewat field **Produksi** di halaman konten.
+4. Isi **Folder arsip produksi** dengan folder Drive tempat raw footage dan file sumber. Raw footage di-backup paling lambat hari yang sama dengan shooting (Bab 10-2).
+
+Setiap turunan adalah konten biasa: punya PIC, deadline, Quality Control, dan persetujuan sendiri, dan wajib punya **link Drive file final-nya sendiri** sebelum QC. Folder produksi tidak ikut terisi ke turunan, karena setiap turunan butuh satu file final (Bab 10-3).
+
+Daftar turunan di halaman produksi sekaligus menjadi daftar serah terima (Bab 6-5). Angka di kolom **Turunan** berwarna hijau kalau sudah mencapai 5, acuan awal SOP. Menghapus produksi tidak menghapus turunannya; turunan hanya dilepas dari produksi itu.
+
+PIC Produksi bisa mengubah jadwal, brief, dan folder arsip produksinya. Creator dan designer hanya melihat produksi yang mereka pegang atau yang punya turunan milik mereka.
 
 ### Memindahkan tahap
 
@@ -192,6 +221,7 @@ Buka **Laporan → Laporan Bulanan → Buat laporan**, pilih bulannya, lalu simp
   - **Tepat waktu**: dari konten yang dipublikasikan, berapa persen yang masuk Publishing paling lambat pada deadline-nya.
   - **Persetujuan sesuai SLA**: dari persetujuan bulan itu, berapa persen yang selesai dalam batas waktu. Konten event dan sensitif tidak dihitung.
   - **Lolos QC tanpa perbaikan**: dari konten yang diproduksi, berapa persen yang lolos QC tanpa pernah diminta perbaikan. Acuan awal SOP Tim Produksi (Bab 12-4): minimal 95%.
+  - **Turunan per produksi**: rata-rata jumlah turunan yang benar-benar dibuat (sudah lolos QC dan masuk Approval) dari produksi yang dijadwalkan bulan itu. Acuan awal SOP Tim Produksi (Bab 12-4): minimal 5.
   - **Perlu revisi**: dari konten yang dipublikasikan, berapa persen yang pernah dikembalikan lewat **Minta Revisi**. Acuan awal SOP Tim Produksi (Bab 12-4): paling banyak 10%.
   - **Metrik platform** dari langkah 1.
 - **Narasi** (wajib sebelum diajukan): **Kenapa berhasil?**, **Kenapa belum berhasil?**, dan **Rencana bulan depan**. Management ingin tahu alasannya, bukan hanya angkanya.

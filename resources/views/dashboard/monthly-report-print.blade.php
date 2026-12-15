@@ -18,7 +18,7 @@
         h2 { font-size: 12pt; margin: 1.5rem 0 .5rem; padding-bottom: .25rem; border-bottom: 1px solid #ccc; break-after: avoid; }
         .meta { color: #555; margin: 0; }
         .status { display: inline-block; padding: .1rem .5rem; border: 1px solid #999; border-radius: 1rem; font-size: 9pt; }
-        .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+        .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
         .tile { border: 1px solid #ddd; border-radius: .5rem; padding: .5rem .75rem; }
         .tile b { display: block; font-size: 16pt; }
         .tile span { color: #555; font-size: 9pt; }
@@ -62,6 +62,9 @@
             <div class="tile"><b>{{ F::percent($figures['approval_sla']['percent']) }}</b><span>persetujuan sesuai SLA ({{ $figures['approval_sla']['count'] }}/{{ $figures['approval_sla']['total'] }})</span></div>
             @isset($figures['qc_pass'])
                 <div class="tile"><b>{{ F::percent($figures['qc_pass']['percent']) }}</b><span>lolos QC tanpa perbaikan ({{ $figures['qc_pass']['count'] }}/{{ $figures['qc_pass']['total'] }})</span></div>
+            @endisset
+            @isset($figures['versions_per_production'])
+                <div class="tile"><b>{{ F::decimal($figures['versions_per_production']['average']) }}</b><span>turunan per produksi ({{ $figures['versions_per_production']['versions'] }} materi dari {{ $figures['versions_per_production']['productions'] }} produksi)</span></div>
             @endisset
             @isset($figures['revised'])
                 <div class="tile"><b>{{ F::percent($figures['revised']['percent']) }}</b><span>perlu revisi ({{ $figures['revised']['count'] }}/{{ $figures['revised']['total'] }})</span></div>
