@@ -54,12 +54,30 @@ Head bisa memberi **hak menyetujui** ke orang tertentu (delegasi, SOP Bab 5-1). 
 
 ### Menu
 
-- **Dasbor**: ringkasan konten yang **lewat deadline** dan yang **menunggu persetujuan**.
+- **Dasbor**: **output minggu ini** per platform dibanding target, konten yang **lewat deadline**, dan yang **menunggu persetujuan**.
 - **Papan Konten**: papan kanban per tahap.
 - **Konten**: daftar semua konten, dengan filter.
 - **Laporan** (Laporan Bulanan, Metrik Platform): untuk Head, Analyst, Strategist, dan Management.
 - **Pengguna**: hanya untuk Head.
 - **Panduan**: halaman ini.
+
+### Output minggu ini
+
+Kotak di atas Dasbor menunjukkan berapa konten yang sudah tayang (masuk Publishing) minggu ini, Senin–Minggu, per platform, dibanding target awal SOP Bab 6-2. Kotak berwarna hijau kalau target minimum sudah tercapai, kuning kalau belum.
+
+| Platform | Target |
+|---|---|
+| Instagram Feed / Reels | 5–7 konten/minggu |
+| Instagram Story | 3–8 frame/hari (21–56/minggu) |
+| TikTok | 5–7 video/minggu |
+| YouTube Shorts | 3–5 video/minggu |
+| YouTube (video panjang) | 2–4 video/bulan, dihitung per bulan |
+| Website | 2–4 artikel/minggu |
+
+- Satu konten untuk beberapa platform dihitung di setiap platformnya.
+- Konten yang disetujui ulang setelah perubahan substansial tetap dihitung sekali.
+- Untuk Instagram Story, dashboard menghitung **konten**, bukan frame.
+- Target ini angka awal SOP. Kualitas tetap didahulukan; jangan memaksakan jumlah kalau kualitas turun.
 
 ### Tugas Saya
 

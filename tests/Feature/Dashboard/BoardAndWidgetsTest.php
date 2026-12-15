@@ -5,6 +5,7 @@ use App\Enums\DashboardRole;
 use App\Filament\Dashboard\Pages\ContentBoard;
 use App\Filament\Dashboard\Widgets\ApprovalQueue;
 use App\Filament\Dashboard\Widgets\OverdueContent;
+use App\Filament\Dashboard\Widgets\WeeklyOutput;
 use App\Models\ContentItem;
 use App\Notifications\Dashboard\ContentItemNotification;
 use Carbon\CarbonImmutable;
@@ -109,4 +110,36 @@ it('reminds the PIC the day before the deadline, once, and not for published ite
 
     Notification::assertSentToTimes($this->creator, ContentItemNotification::class, 1);
     Notification::assertSentTo($this->creator, ContentItemNotification::class, fn ($n) => $n->kind === ContentItemNotification::DEADLINE && $n->item->is($this->item));
+});
+
+it('counts this week\'s output per platform against the SOP targets', function () {
+    $this->actingAs($this->head);
+    $publish = function (array $platforms, string $at): ContentItem {
+        $this->travelTo(CarbonImmutable::parse($at, 'Asia/Jakarta'));
+        $item = ContentItem::factory()->create(['platforms' => $platforms, 'drive_url' => 'https://drive.google.com/x', 'approver_id' => $this->head->id]);
+        toApproval($item);
+        $item->refresh()->approve($this->head);
+
+        return $item;
+    };
+
+    $publish(['instagram_feed', 'tiktok'], '2026-12-14 10:00');  // Monday this week
+    $reapproved = $publish(['instagram_feed'], '2026-12-15 10:00');
+    $publish(['tiktok'], '2026-12-13 20:00');                     // last Sunday: not this week
+    $publish(['youtube'], '2026-12-02 10:00');                    // long-form counts per month
+
+    // Re-approved after a substantial edit: still one piece of output.
+    $this->travelTo(CarbonImmutable::parse('2026-12-16 09:00', 'Asia/Jakarta'));
+    $reapproved->refresh()->update(['caption' => 'Caption baru']);
+    $reapproved->refresh()->approve($this->head);
+
+    expect(WeeklyOutput::counts())->toBe([
+        'instagram_feed' => 2, 'instagram_story' => 0, 'tiktok' => 1, 'youtube' => 1, 'youtube_shorts' => 0, 'website' => 0,
+    ]);
+
+    Livewire::test(WeeklyOutput::class)
+        ->assertSee('Output minggu ini')
+        ->assertSee('2 / 5–7')
+        ->assertSee('target 2–4/bulan')
+        ->assertSee('dihitung per konten, bukan per frame');
 });

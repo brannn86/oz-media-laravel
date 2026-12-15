@@ -75,6 +75,8 @@ Semua aturan SOP ada di `App\Models\ContentItem::booted()` dan method-nya, jadi 
 - `moveTo()`, `passQc()`, `requestQcFix()`, `approve()`, `requestRevision()`. `passQc()`/`requestQcFix()` mengecek policy `qc`, `approve()`/`requestRevision()` mengecek policy `approve`. Policy `move` ke Approval dari QC = policy `qc`.
 - UI memakai `ContentItemActions` (Lolos QC, Minta Perbaikan, Setujui, Minta Revisi, Pindah tahap) di tabel, halaman edit, dan papan. Penolakan dari model tampil sebagai notifikasi merah, dan event Livewire `stage-changed` menyegarkan Riwayat tahap.
 
+Output mingguan: widget `WeeklyOutput` menghitung konten per platform yang **pertama kali** masuk Publishing sejak Senin (YouTube panjang: sejak awal bulan), dibanding `ContentPlatform::target()` (angka awal SOP Bab 6-2; masih tetap di kode, bisa diubah Head mulai v2).
+
 SLA: `ContentType::slaMinutes()` (rutin 240, komersial 480, event/sensitif `null`) dan `App\Support\WorkingHours` (Senin–Jumat 09.00–17.00 WIB, tanpa hari libur).
 
 ## Laporan bulanan

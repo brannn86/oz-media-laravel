@@ -24,4 +24,23 @@ enum ContentPlatform: string implements HasLabel
             self::Website => 'Website',
         };
     }
+
+    /**
+     * Starting output target from SOP Tim Digital Bab 6-2, as min, max, the period it counts over
+     * and the SOP's own wording. Stories are set per day (frames); the week's equivalent is 7×.
+     *
+     * shortcut: fixed to the SOP's starting numbers; make them editable by the Head in v2 ("target yang bisa diubah").
+     *
+     * @return array{min: int, max: int, period: 'week'|'month', sop: string}
+     */
+    public function target(): array
+    {
+        return match ($this) {
+            self::InstagramFeed, self::TikTok => ['min' => 5, 'max' => 7, 'period' => 'week', 'sop' => '5–7/minggu'],
+            self::InstagramStory => ['min' => 21, 'max' => 56, 'period' => 'week', 'sop' => '3–8 frame/hari'],
+            self::YouTubeShorts => ['min' => 3, 'max' => 5, 'period' => 'week', 'sop' => '3–5/minggu'],
+            self::YouTube => ['min' => 2, 'max' => 4, 'period' => 'month', 'sop' => '2–4/bulan'],
+            self::Website => ['min' => 2, 'max' => 4, 'period' => 'week', 'sop' => '2–4 artikel/minggu'],
+        };
+    }
 }
