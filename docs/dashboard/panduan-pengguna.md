@@ -47,8 +47,9 @@ Head bisa memberi **hak menyetujui** ke orang tertentu (delegasi, SOP Bab 5-1). 
 3. **Approval hanya lewat Quality Control.** Konten baru bisa diajukan ke approver setelah Content Strategist (atau Head) menekan **Lolos QC**. Pembuat konten tidak bisa meloloskan QC sendiri.
 4. **Tidak ada publish tanpa persetujuan.** Konten hanya bisa masuk Publishing lewat tombol **Setujui**. Persetujuan tidak pernah otomatis, meskipun batas waktunya lewat.
 5. **Perubahan substansial setelah disetujui perlu persetujuan ulang.** Kalau judul, tujuan, format, platform, jenis konten, caption, atau link Drive diubah saat konten di tahap Publishing, konten otomatis kembali ke **Approval** dan approver diberi tahu lewat email. Konten tidak perlu QC ulang, cukup persetujuan ulang.
-6. **Mundur tahap menghapus persetujuan.** Kalau konten yang sudah disetujui dipindah kembali ke tahap sebelumnya (misalnya Editing), persetujuannya hilang dan konten harus disetujui lagi.
-7. **Setiap perpindahan tahap tercatat**: siapa yang memindahkan, kapan, dan catatannya. Riwayatnya ada di bagian **Riwayat tahap** pada halaman konten.
+6. **Catat publikasinya.** Sebelum konten masuk Monitoring & Evaluasi, isi **link postingan** dan **jadwal tayang** (waktu tayang sebenarnya). Ini Publishing Log SOP Bab 6-3 dan tanggal publikasi Content Calendar (Bab 3-1).
+7. **Mundur tahap menghapus persetujuan.** Kalau konten yang sudah disetujui dipindah kembali ke tahap sebelumnya (misalnya Editing), persetujuannya hilang dan konten harus disetujui lagi.
+8. **Setiap perpindahan tahap tercatat**: siapa yang memindahkan, kapan, dan catatannya. Riwayatnya ada di bagian **Riwayat tahap** pada halaman konten.
 
 ## 5. Bekerja sehari-hari
 
@@ -309,6 +310,9 @@ Link Google Drive belum diisi.
 
 **Kenapa tidak bisa memindahkan ke Approval?**
 Konten harus lolos Quality Control dulu. Hanya Content Strategist atau Head yang bisa menekan **Lolos QC**.
+
+**Kenapa tidak bisa masuk Monitoring & Evaluasi?**
+Link postingan atau jadwal tayang belum diisi.
 
 **Konten yang sudah disetujui tiba-tiba kembali ke Approval.**
 Ada perubahan substansial (judul, caption, link Drive, dan lain-lain) setelah disetujui. Lihat **Riwayat tahap** untuk tahu siapa yang mengubahnya.

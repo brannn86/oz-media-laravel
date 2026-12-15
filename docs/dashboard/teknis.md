@@ -72,6 +72,7 @@ Semua aturan SOP ada di `App\Models\ContentItem::booted()` dan method-nya, jadi 
   - Persetujuan hanya ada di Publishing/Evaluation; pindah ke tahap lain menghapusnya.
   - Masuk Publishing/Evaluation tanpa persetujuan → `ValidationException`.
   - Masuk Quality Control atau Approval tanpa `drive_url` → `ValidationException`.
+  - Masuk Monitoring & Evaluasi tanpa `published_url` dan `publish_at` → `ValidationException`.
   - Masuk Approval selain dari Quality Control (atau dari Publishing lewat perubahan substansial) → `ValidationException`.
   - Masuk Approval mengisi `approval_requested_at`.
 - `created`/`updated`: menulis `content_stage_logs` dan mengirim email (PIC ditunjuk, perlu QC ke `qcReviewers()`: Content Strategist departemen atau Head kalau tidak ada, perlu persetujuan).

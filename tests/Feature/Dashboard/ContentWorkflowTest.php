@@ -71,6 +71,19 @@ it('needs the Drive link before Quality Control', function () {
     expect(fn () => $item->moveTo(ContentStage::Qc))->toThrow(ValidationException::class, 'Isi link Google Drive dulu sebelum masuk Quality Control.');
 });
 
+it('records the post link and publish time before monitoring starts', function () {
+    $item = itemInApproval();
+    $item->refresh()->approve($this->head);
+
+    expect(fn () => $item->refresh()->moveTo(ContentStage::Evaluation))
+        ->toThrow(ValidationException::class, 'Isi link postingan dan jadwal tayang dulu sebelum masuk Monitoring & Evaluasi.');
+
+    $item->refresh()->update(['published_url' => 'https://www.instagram.com/p/abc', 'publish_at' => now()]);
+    $item->refresh()->moveTo(ContentStage::Evaluation);
+
+    expect($item->fresh()->stage)->toBe(ContentStage::Evaluation);
+});
+
 it('reaches Approval only through Quality Control', function (ContentStage $from) {
     $item = ContentItem::factory()->create(['drive_url' => 'https://drive.google.com/x']);
     $item->moveTo($from);

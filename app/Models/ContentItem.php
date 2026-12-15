@@ -30,6 +30,7 @@ use Illuminate\Validation\ValidationException;
  * - Quality Control needs the Drive link (nothing only on personal phones), and Approval is
  *   only reached from Quality Control (SOP Bab 4: Produksi → QC → Approval);
  * - Publishing and Evaluation need an approval, which only exists in those stages;
+ * - Evaluation needs the post link and publish time (Publishing Log, Bab 6-3; calendar, Bab 3-1);
  * - a substantial edit while in Publishing sends the item back to Approval (SOP 5-3).
  *
  * @property int $id
@@ -114,6 +115,11 @@ class ContentItem extends Model
             if ($item->isDirty('stage') && in_array($item->stage, [ContentStage::Qc, ContentStage::Approval], true) && blank($item->drive_url)) {
                 // SOP: nothing only on personal phones; the material must be in the archive to be checked.
                 throw ValidationException::withMessages(['stage' => 'Isi link Google Drive dulu sebelum masuk '.$item->stage->getLabel().'.']);
+            }
+
+            // Publishing Log (SOP Bab 4, 6-3) and the calendar's publish time (Bab 3-1): recorded before monitoring starts.
+            if ($item->isDirty('stage') && $item->stage === ContentStage::Evaluation && (blank($item->published_url) || $item->publish_at === null)) {
+                throw ValidationException::withMessages(['stage' => 'Isi link postingan dan jadwal tayang dulu sebelum masuk Monitoring & Evaluasi.']);
             }
 
             if ($item->isDirty('stage') && $item->stage === ContentStage::Approval) {
