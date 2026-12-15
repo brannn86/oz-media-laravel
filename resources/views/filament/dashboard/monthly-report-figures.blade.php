@@ -5,6 +5,7 @@
         'Konten dipublikasikan' => F::number($figures['published'] ?? 0),
         'Tepat waktu' => F::percent($figures['on_time']['percent'] ?? null),
         'Persetujuan sesuai SLA' => F::percent($figures['approval_sla']['percent'] ?? null),
+        'Perlu revisi' => F::percent($figures['revised']['percent'] ?? null),
     ];
 @endphp
 
@@ -35,10 +36,10 @@
         @forelse ($figures['channels'] ?? [] as $channel)
             <p>
                 {{ $channel['channel'] }}: followers {{ F::number($channel['followers']) }}
-                ({{ $channel['growth'] === null ? '—' : ($channel['growth'] >= 0 ? '+' : '').F::number($channel['growth']) }}),
+                ({{ $channel['growth'] === null ? '—' : ($channel['growth'] >= 0 ? '+' : '').F::number($channel['growth']) }}{{ isset($channel['growth_percent']) ? ', '.F::percent($channel['growth_percent']) : '' }}),
                 reach {{ F::number($channel['reach']) }},
                 engagement rate {{ F::percent($channel['engagement_rate']) }},
-                views {{ F::number($channel['views']) }}
+                views {{ F::number($channel['views']) }}{{ isset($channel['average_watch_seconds']) ? ', rata-rata tonton '.$channel['average_watch_seconds'].' detik' : '' }}
             </p>
         @empty
             <span class="text-gray-500">belum diisi untuk bulan ini (menu Metrik Platform).</span>

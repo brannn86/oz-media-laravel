@@ -82,7 +82,8 @@ SLA: `ContentType::slaMinutes()` (rutin 240, komersial 480, event/sensitif `null
   - **dipublikasikan** = pertama kali masuk Publishing bulan itu (rinci per platform dan pilar);
   - **tepat waktu** = dipublikasikan ≤ deadline;
   - **SLA** = persetujuan (Approval → Publishing) bulan itu yang ≤ `WorkingHours::addMinutes(masuk Approval terakhir, SLA)`;
-  - **channels** = metrik platform + pertumbuhan followers dibanding bulan sebelumnya + ER (interaksi ÷ reach).
+  - **perlu revisi** = dari yang dipublikasikan, yang punya log `ContentItem::REVISION_NOTE` sebelum publish pertama;
+  - **channels** = metrik platform + pertumbuhan followers (angka dan %) + ER per reach + rata-rata waktu tonton, mengikuti rumus SOP Tim Digital Bab 10-3.
 - `MonthlyReport::submit()` mewajibkan tiga narasi (`REQUIRED_TO_SUBMIT`), membekukan angka ke kolom `figures`, dan mengirim email ke semua pemegang `Approve:MonthlyReport`. `returnForRevision()` mengosongkan `figures` lagi.
 - Halaman cetak: route `filament.dashboard.monthly-reports.print` → `PrintMonthlyReportController` → `resources/views/dashboard/monthly-report-print.blade.php`. HTML biasa dengan CSS cetak A4; PDF dibuat lewat dialog cetak browser, tanpa paket tambahan.
 
@@ -153,5 +154,5 @@ Komentar `shortcut:` di kode menandai batasan berikut:
 
 ## Rencana berikutnya (README perencanaan, bagian 7)
 
-- **v2**: item induk/anak (satu syuting → banyak versi platform), kalender mingguan dengan tema harian, target yang bisa diubah, log leads dan kampanye bersama Sales, bobot KPI dan skor (bobot SOP 10-4 masih harus diisi management).
+- **v2**: item induk/anak (satu syuting → banyak versi platform), kalender mingguan dengan tema harian, target yang bisa diubah, log leads dan kampanye bersama Sales, bobot KPI dan skor (SOP Tim Digital Bab 10-4 sudah mengusulkan bobot 25/20/20/20/15; menunggu pengesahan).
 - **v3**: departemen lain (pipeline Sales, KPI On Air); tarik data otomatis dari API IG/TikTok/YT hanya kalau input manual terasa berat.

@@ -74,7 +74,19 @@ it('works out production, timeliness and approval SLA from the stage log', funct
         ->published->toBe(3)
         ->on_time->toBe(['count' => 2, 'total' => 3, 'percent' => 66.7])
         ->approval_sla->toBe(['count' => 1, 'total' => 2, 'percent' => 50.0])
-        ->by_platform->toBe(['Instagram Feed/Reels' => 2, 'TikTok' => 1, 'Website' => 1]);
+        ->by_platform->toBe(['Instagram Feed/Reels' => 2, 'TikTok' => 1, 'Website' => 1])
+        ->revised->toBe(['count' => 0, 'total' => 3, 'percent' => 0.0]);
+});
+
+it('counts published items that needed a revision', function () {
+    $item = workedItem(['deadline' => '2026-11-30 17:00'], '2026-11-02 09:00');
+    $item->refresh()->requestRevision($this->head, 'Logo terlalu kecil');
+    $item->refresh()->moveTo(ContentStage::Approval);
+    $item->refresh()->approve($this->head);
+    workedItem(['deadline' => '2026-11-30 17:00'], '2026-11-03 09:00', '2026-11-03 10:00');
+
+    expect(MonthlyReportFigures::for($this->digital, CarbonImmutable::parse('2026-11-01'))['revised'])
+        ->toBe(['count' => 1, 'total' => 2, 'percent' => 50.0]);
 });
 
 it('counts an item only in the month it was first published, even after a re-approval', function () {
@@ -87,15 +99,15 @@ it('counts an item only in the month it was first published, even after a re-app
         ->and(MonthlyReportFigures::for($this->digital, CarbonImmutable::parse('2026-12-01'))['published'])->toBe(0);
 });
 
-it('shows follower growth and engagement rate per account', function () {
+it('works out growth, engagement rate and average watch time per account (SOP Bab 10-3)', function () {
     PlatformMetric::create(['month' => '2026-10-01', 'channel' => MetricChannel::Instagram, 'followers' => 1000]);
-    PlatformMetric::create(['month' => '2026-11-01', 'channel' => MetricChannel::Instagram, 'followers' => 1200, 'reach' => 1000, 'engagement' => 50]);
+    PlatformMetric::create(['month' => '2026-11-01', 'channel' => MetricChannel::Instagram, 'followers' => 1200, 'reach' => 1000, 'engagement' => 50, 'views' => 600, 'watch_time_minutes' => 100]);
     PlatformMetric::create(['month' => '2026-11-01', 'channel' => MetricChannel::TikTok, 'followers' => 300, 'reach' => 0]);
 
     $channels = collect(MonthlyReportFigures::for($this->digital, CarbonImmutable::parse('2026-11-01'))['channels'])->keyBy('channel');
 
-    expect($channels['Instagram'])->growth->toBe(200)->engagement_rate->toBe(5.0)
-        ->and($channels['TikTok'])->growth->toBeNull()->engagement_rate->toBeNull();
+    expect($channels['Instagram'])->growth->toBe(200)->growth_percent->toBe(20.0)->engagement_rate->toBe(5.0)->average_watch_seconds->toBe(10)
+        ->and($channels['TikTok'])->growth->toBeNull()->growth_percent->toBeNull()->engagement_rate->toBeNull()->average_watch_seconds->toBeNull();
 });
 
 it('runs the report from draft to approval, freezing the figures', function () {

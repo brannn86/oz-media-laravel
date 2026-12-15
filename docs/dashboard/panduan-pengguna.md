@@ -142,10 +142,13 @@ Setiap awal bulan, buka **Laporan → Metrik Platform → Buat**, lalu salin ang
 | Waktu tonton (menit) | Untuk video (YouTube, TikTok) |
 | Catatan | Hal penting (misalnya kampanye berbayar atau postingan viral) |
 
-Sistem menghitung sendiri:
+Sistem menghitung sendiri, dengan rumus SOP Tim Digital Bab 10-3:
 
-- **Pertumbuhan followers**: dibanding bulan sebelumnya. Bulan sebelumnya harus diisi juga supaya angka ini muncul.
-- **Engagement rate (ER) = interaksi ÷ reach.**
+- **Pertumbuhan followers** = (followers akhir − followers bulan lalu) ÷ followers bulan lalu, ditampilkan dalam angka dan persen. Bulan sebelumnya harus diisi juga supaya angka ini muncul.
+- **Engagement rate (ER)** = (like + komentar + share + save) ÷ reach × 100%.
+- **Rata-rata waktu tonton** = waktu tonton ÷ views, dalam detik.
+
+Ambil semua angka dari insight resmi platform (Meta Business Suite, TikTok Analytics, YouTube Studio) untuk periode yang sama.
 
 ### Langkah 2: susun laporan (Analyst atau Head)
 
@@ -156,6 +159,7 @@ Buka **Laporan → Laporan Bulanan → Buat laporan**, pilih bulannya, lalu simp
   - **Konten dipublikasikan**: konten yang pertama kali masuk Publishing bulan itu, dirinci per platform dan per pilar.
   - **Tepat waktu**: dari konten yang dipublikasikan, berapa persen yang masuk Publishing paling lambat pada deadline-nya.
   - **Persetujuan sesuai SLA**: dari persetujuan bulan itu, berapa persen yang selesai dalam batas waktu. Konten event dan sensitif tidak dihitung.
+  - **Perlu revisi**: dari konten yang dipublikasikan, berapa persen yang pernah dikembalikan lewat **Minta Revisi**. Acuan awal SOP Tim Produksi (Bab 12-4): paling banyak 10%.
   - **Metrik platform** dari langkah 1.
 - **Narasi** (wajib sebelum diajukan): **Kenapa berhasil?**, **Kenapa belum berhasil?**, dan **Rencana bulan depan**. Management ingin tahu alasannya, bukan hanya angkanya.
 - **Konten terbaik**: pilih maksimal 5 konten yang tayang bulan itu, beserta alasannya.

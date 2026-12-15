@@ -20,6 +20,8 @@ use Illuminate\Support\Collection;
  * - Dipublikasikan: items that entered Publishing for the first time this month.
  * - Tepat waktu: of those, published on or before their deadline.
  * - SLA persetujuan: approvals this month that came within the type's SLA (types decided by urgency don't count).
+ * - Perlu revisi: of the published, sent back with Minta Revisi at least once (Production SOP 12-4, target ≤ 10%).
+ * - Channels: follower growth (end − start) ÷ start, ER per reach and average watch time, per SOP Tim Digital Bab 10-3.
  */
 final class MonthlyReportFigures
 {
@@ -44,6 +46,7 @@ final class MonthlyReportFigures
         $produced = 0;
         $published = collect();
         $onTime = 0;
+        $revised = 0;
         $slaTotal = 0;
         $slaMet = 0;
 
@@ -60,6 +63,8 @@ final class MonthlyReportFigures
             if ($firstPublishing && $inMonth($firstPublishing)) {
                 $published->push($item);
                 $onTime += $firstPublishing->created_at->lte($item->deadline) ? 1 : 0;
+                $revised += $logs->contains(fn (ContentStageLog $log): bool => $log->id < $firstPublishing->id
+                    && str_starts_with((string) $log->note, ContentItem::REVISION_NOTE)) ? 1 : 0;
             }
 
             $minutes = $item->content_type->slaMinutes();
@@ -85,6 +90,7 @@ final class MonthlyReportFigures
             'by_pillar' => self::countBy($published->map(fn (ContentItem $item): string => $item->pillar->getLabel())),
             'on_time' => self::ratio($onTime, $published->count()),
             'approval_sla' => self::ratio($slaMet, $slaTotal),
+            'revised' => self::ratio($revised, $published->count()),
             'channels' => self::channels($start),
         ];
     }
@@ -116,17 +122,20 @@ final class MonthlyReportFigures
             ->map(function (MetricChannel $channel) use ($current, $previous): array {
                 $metric = $current[$channel->value];
                 $before = $previous[$channel->value]->followers ?? null;
+                $growth = $metric->followers !== null && $before !== null ? $metric->followers - $before : null;
 
                 return [
                     'channel' => $channel->getLabel(),
                     'followers' => $metric->followers,
-                    'growth' => $metric->followers !== null && $before !== null ? $metric->followers - $before : null,
+                    'growth' => $growth,
+                    'growth_percent' => $growth !== null && $before ? round($growth / $before * 100, 1) : null,
                     'reach' => $metric->reach,
                     'impressions' => $metric->impressions,
                     'engagement' => $metric->engagement,
                     'engagement_rate' => $metric->engagementRate(),
                     'views' => $metric->views,
                     'watch_time_minutes' => $metric->watch_time_minutes,
+                    'average_watch_seconds' => $metric->averageWatchSeconds(),
                     'notes' => $metric->notes,
                 ];
             })

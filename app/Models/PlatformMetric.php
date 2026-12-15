@@ -39,10 +39,16 @@ class PlatformMetric extends Model
     }
 
     /**
-     * Engagement rate = interactions ÷ reach (the PDF doesn't define one; README open question 3).
+     * Engagement rate per reach = interactions ÷ reach × 100% (SOP Tim Digital Bab 10-3).
      */
     public function engagementRate(): ?float
     {
         return $this->reach ? round($this->engagement / $this->reach * 100, 2) : null;
+    }
+
+    /** Average watch time = total watch time ÷ views (SOP Tim Digital Bab 10-3), in seconds. */
+    public function averageWatchSeconds(): ?int
+    {
+        return $this->views && $this->watch_time_minutes !== null ? (int) round($this->watch_time_minutes * 60 / $this->views) : null;
     }
 }

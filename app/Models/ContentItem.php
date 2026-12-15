@@ -158,11 +158,14 @@ class ContentItem extends Model
     }
 
     /** Minta Revisi: back to Editing with the reason, and the PIC is told. */
+    /** Starts the stage-log note of a revision request; the monthly report counts revisions by it. */
+    public const REVISION_NOTE = 'Minta revisi: ';
+
     public function requestRevision(User $by, string $note): void
     {
         Gate::forUser($by)->authorize('approve', $this);
 
-        $this->moveTo(ContentStage::Editing, 'Minta revisi: '.$note);
+        $this->moveTo(ContentStage::Editing, self::REVISION_NOTE.$note);
         $this->pic->notify(new ContentItemNotification($this, ContentItemNotification::REVISION, $note));
     }
 
