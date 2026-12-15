@@ -53,6 +53,7 @@ it('adds a version from the production, starting from its title and people but n
             'title' => 'Wawancara band kampus — potongan vertikal',
             'pillar' => 'music',
             'format' => 'Video vertikal 30–60 detik',
+            'media_type' => 'video',
             'platforms' => [ContentPlatform::TikTok->value],
             'approver_id' => $this->head->id,
             'deadline' => '2026-12-22 17:00',

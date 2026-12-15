@@ -6,6 +6,7 @@ use App\Enums\ContentPillar;
 use App\Enums\ContentPlatform;
 use App\Enums\ContentType;
 use App\Enums\DashboardRole;
+use App\Enums\MediaType;
 use App\Models\Department;
 use App\Models\User;
 use Filament\Forms\Components\CheckboxList;
@@ -53,6 +54,11 @@ class ContentItemForm
                             ->placeholder('Reels, carousel, video panjang, artikel ...')
                             ->required()
                             ->maxLength(100),
+                        Select::make('media_type')
+                            ->label('Jenis materi')
+                            ->helperText('Video: brief minimal 7 hari kerja sebelum tayang; desain: 3 (SOP Bab 4).')
+                            ->options(MediaType::class)
+                            ->required(),
                         CheckboxList::make('platforms')
                             ->label('Platform')
                             ->options(ContentPlatform::class)

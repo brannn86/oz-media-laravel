@@ -33,7 +33,10 @@ class EditContentItem extends EditRecord
     {
         $due = $this->record->approvalDueAt();
 
+        $brief = $this->record->briefLeadWarning();
+
         return 'Tahap: '.$this->record->stage->getLabel()
-            .($due ? ' · batas persetujuan '.$due->translatedFormat('D d M H:i').' WIB' : '');
+            .($due ? ' · batas persetujuan '.$due->translatedFormat('D d M H:i').' WIB' : '')
+            .($brief ? ' · ⚠ '.$brief : '');
     }
 }

@@ -67,3 +67,10 @@ Schedule::command('oz:content-deadlines')
     ->dailyAt('08:00')
     ->timezone('Asia/Jakarta')
     ->onOneServer();
+
+// Team dashboard: Monday weekly report, monthly report start and 5th-working-day deadline (queued emails).
+Schedule::command('oz:report-reminders')
+    ->weekdays()
+    ->dailyAt('08:00')
+    ->timezone('Asia/Jakarta')
+    ->onOneServer();

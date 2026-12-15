@@ -6,6 +6,7 @@ use App\Enums\ContentPillar;
 use App\Enums\ContentStage;
 use App\Enums\ContentType;
 use App\Enums\DashboardRole;
+use App\Enums\MediaType;
 use App\Notifications\Dashboard\ContentItemNotification;
 use App\Support\WorkingHours;
 use Carbon\CarbonImmutable;
@@ -40,6 +41,7 @@ use Illuminate\Validation\ValidationException;
  * @property ContentPillar $pillar
  * @property list<string> $platforms
  * @property string $format
+ * @property MediaType|null $media_type
  * @property ContentType $content_type
  * @property string|null $caption
  * @property int $pic_id
@@ -57,7 +59,7 @@ use Illuminate\Validation\ValidationException;
  * @property int|null $approved_by
  */
 #[Fillable([
-    'department_id', 'production_id', 'title', 'objective', 'target_audience', 'pillar', 'platforms', 'format', 'content_type',
+    'department_id', 'production_id', 'media_type', 'title', 'objective', 'target_audience', 'pillar', 'platforms', 'format', 'content_type',
     'caption', 'pic_id', 'approver_id', 'deadline', 'publish_at', 'drive_url', 'published_url',
     'program_id', 'announcer_id', 'event_id',
 ])]
@@ -87,6 +89,7 @@ class ContentItem extends Model
             'publish_at' => 'datetime',
             'approval_requested_at' => 'datetime',
             'approved_at' => 'datetime',
+            'media_type' => MediaType::class,
         ];
     }
 
@@ -262,6 +265,35 @@ class ContentItem extends Model
      *
      * @param  Builder<ContentItem>  $query
      */
+    /**
+     * A warning when the brief came in (or, still in Planning, will come in) later than SOP Tim Digital
+     * Bab 4 asks: ≥ 7 working days before publishing for video, ≥ 3 for design. The SOP marks the
+     * timing as a proposal, so this only warns. Measured to the publish time, else the deadline.
+     */
+    public function briefLeadWarning(): ?string
+    {
+        $required = $this->media_type?->briefLeadDays();
+
+        if ($required === null || $this->stage->needsApproval()) {
+            return null;
+        }
+
+        $publishAt = $this->publish_at ?? $this->deadline;
+        $briefedAt = $this->stageLogs()->where('to_stage', ContentStage::Brief)->oldest('id')->value('created_at');
+        $waiting = $briefedAt === null && $this->stage === ContentStage::Planning;
+        $days = WorkingHours::workingDaysBetween($briefedAt ? Carbon::parse($briefedAt) : ($waiting ? now() : $this->created_at), $publishAt);
+
+        if ($days >= $required) {
+            return null;
+        }
+
+        $rule = "SOP: brief {$this->media_type->getLabel()} minimal {$required} hari kerja sebelum tayang.";
+
+        return $waiting
+            ? "Tinggal {$days} hari kerja sampai tayang dan brief belum masuk. {$rule}"
+            : "Brief masuk {$days} hari kerja sebelum tayang. {$rule}";
+    }
+
     public function scopeOverdue(Builder $query): void
     {
         $query->where('deadline', '<', now())

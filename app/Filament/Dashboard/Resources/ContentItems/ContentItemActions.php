@@ -121,6 +121,10 @@ class ContentItemActions
         Gate::authorize('move', [$record, $stage]);
 
         $record->moveTo($stage, $note);
+
+        if ($stage === ContentStage::Brief && ($warning = $record->briefLeadWarning())) {
+            Notification::make()->warning()->title('Brief mepet')->body($warning)->persistent()->send();
+        }
     }
 
     /**

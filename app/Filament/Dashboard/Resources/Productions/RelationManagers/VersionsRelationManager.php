@@ -41,7 +41,7 @@ class VersionsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->description('Satu produksi, banyak materi: buat semua turunan yang direncanakan sebelum produksi (SOP Tim Produksi Bab 4-2). Acuan awal: rata-rata minimal '.Production::TARGET_VERSIONS.' turunan per produksi.')
+            ->description('Satu produksi, banyak materi: buat semua turunan yang direncanakan sebelum produksi (SOP Tim Produksi Bab 4-2). Target: rata-rata minimal '.$this->getOwnerRecord()->department->versionsTarget().' turunan per produksi.')
             ->modifyQueryUsing(fn (Builder $query) => $query->visibleTo(auth()->user())->with('pic'))
             ->defaultSort('deadline')
             ->recordTitleAttribute('title')

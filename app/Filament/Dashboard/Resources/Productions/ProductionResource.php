@@ -114,7 +114,7 @@ class ProductionResource extends Resource
                     ->label('Turunan')
                     ->counts('versions')
                     ->badge()
-                    ->color(fn (int $state): string => $state >= Production::TARGET_VERSIONS ? 'success' : 'gray'),
+                    ->color(fn (int $state, Production $record): string => $state >= $record->department->versionsTarget() ? 'success' : 'gray'),
             ])
             ->recordActions([EditAction::make()])
             ->toolbarActions([DeleteBulkAction::make()]);
@@ -125,7 +125,7 @@ class ProductionResource extends Resource
      */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->visibleTo(auth()->user())->with('pic');
+        return parent::getEloquentQuery()->visibleTo(auth()->user())->with(['pic', 'department']);
     }
 
     public static function getRelations(): array

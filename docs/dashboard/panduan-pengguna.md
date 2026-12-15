@@ -56,10 +56,12 @@ Head bisa memberi **hak menyetujui** ke orang tertentu (delegasi, SOP Bab 5-1). 
 
 - **Dasbor**: **output minggu ini** per platform dibanding target, konten yang **lewat deadline**, dan yang **menunggu persetujuan**.
 - **Papan Konten**: papan kanban per tahap.
+- **Kalender Konten**: konten per hari tayang dalam satu minggu, dengan tema harian.
 - **Konten**: daftar semua konten, dengan filter.
 - **Produksi**: satu kegiatan produksi dan semua turunannya (lihat di bawah).
 - **Laporan** (Laporan Bulanan, Metrik Platform): untuk Head, Analyst, Strategist, dan Management.
 - **Pengguna**: hanya untuk Head.
+- **Target & Kalender**: hanya untuk Head (lihat bagian di bawah).
 - **Panduan**: halaman ini.
 
 ### Output minggu ini
@@ -79,7 +81,35 @@ Kotak di atas Dasbor menunjukkan berapa konten yang sudah tayang (masuk Publishi
 - Konten yang disetujui ulang setelah perubahan substansial tetap dihitung sekali.
 - Untuk Instagram Story, dashboard menghitung **konten**, bukan frame.
 - **Podcast** bisa dipilih sebagai platform turunan (SOP Tim Produksi Bab 4-2), tetapi belum punya target di SOP, jadi tidak muncul di kotak ini.
-- Target ini angka awal SOP. Kualitas tetap didahulukan; jangan memaksakan jumlah kalau kualitas turun.
+- Angka di atas adalah target awal SOP. Head bisa mengubahnya di **Target & Kalender**. Kualitas tetap didahulukan; jangan memaksakan jumlah kalau kualitas turun.
+
+### Kalender Konten
+
+Kalender menampilkan satu minggu, Senin–Minggu, menurut **jadwal tayang** setiap konten (SOP Bab 3-1), dengan tema hariannya:
+
+| Hari | Tema awal SOP | Isi |
+|---|---|---|
+| Senin | Music Monday | Music playlist, rekomendasi lagu, dan informasi artis |
+| Selasa | Lifestyle & Trends | Topik anak muda, tren, karier, dan gaya hidup |
+| Rabu | OZ On Air | Potongan siaran, penyiar, dan momen studio |
+| Kamis | Community & Kampus | Cerita komunitas, kampus, dan kolaborasi |
+| Jumat | Weekend Preview | Agenda akhir pekan, event, dan hiburan |
+| Sabtu | — | Aktivitas lapangan, event, dan interaksi audiens |
+| Minggu | Weekly Recap | Konten terbaik, rangkuman, dan teaser minggu berikutnya |
+
+- Tema harian adalah tema editorial. Bukan berarti setiap hari hanya boleh satu jenis konten; konten sponsor, berita penting, dan momen aktual tetap bisa masuk.
+- Pakai **Sebelumnya**, **Minggu ini**, dan **Berikutnya** untuk berpindah minggu. Klik judul untuk membuka kontennya.
+- Konten dengan deadline minggu itu yang belum punya jadwal tayang muncul di bawah, di **Belum ada jadwal tayang**. Isi jadwal tayangnya, karena Content Calendar wajib memuat tanggal dan waktu publikasi.
+
+### Target & Kalender (Head)
+
+SOP Bab 2-1: Head menyusun target tim dan menyetujui kalender editorial. Di **Target & Kalender**, Head bisa mengubah:
+
+- **Target output per platform**: minimum, maksimum, dan per minggu atau per bulan. Kosongkan minimum kalau platform tidak punya target (misalnya Podcast, yang belum punya target di SOP).
+- **Turunan per produksi**: target rata-rata materi dari satu produksi (acuan awal 5).
+- **Tema harian** untuk Kalender Konten.
+
+Semua mulai dari angka SOP. SOP meminta target OZ ditetapkan pada akhir bulan ke-3 berdasarkan data baseline akun OZ (Bab 10-3). **Kembalikan ke angka SOP** mengembalikan semuanya ke angka awal.
 
 ### Tugas Saya
 
@@ -99,11 +129,14 @@ Klik **Konten → Buat konten** dan isi:
 - **Jenis konten**: menentukan siapa yang boleh menyetujui dan berapa lama batas waktunya (lihat bagian 6).
 - **PIC**: orang yang mengerjakan. PIC mendapat email "Tugas baru".
 - **Approver**: hanya muncul orang yang berhak menyetujui jenis konten yang dipilih.
-- **Deadline** dan **Jadwal tayang**.
+- **Jenis materi**: video, desain grafis, foto, artikel, atau audio. Dipakai untuk mengecek waktu brief (lihat di bawah).
+- **Deadline** dan **Jadwal tayang**. Jadwal tayang menentukan posisi konten di Kalender Konten.
 - **Link Google Drive** dan **Link postingan** (diisi setelah tayang).
 - **Terkait** (opsional): Program, Penyiar, atau Event yang berhubungan.
 
 Creator dan designer bisa mengisi link Drive, caption, dan field konten lainnya pada konten miliknya. PIC, approver, jenis konten, deadline, dan departemen hanya bisa diubah Head atau Strategist.
+
+**Waktu brief (SOP Bab 4).** Brief sebaiknya masuk paling lambat **7 hari kerja** sebelum tayang untuk video, dan **3 hari kerja** untuk desain. Kalau lebih mepet, dashboard memberi peringatan: di judul halaman konten, di kolom **Brief** daftar konten ("Mepet"), dan saat konten dipindah ke Content Brief. Ini hanya peringatan, tidak menghalangi, karena waktu ini masih usulan di SOP. Waktu dihitung dari saat konten masuk Content Brief (atau dari sekarang kalau masih Planning) sampai jadwal tayang, atau deadline kalau jadwal tayang belum diisi.
 
 ### Produksi dan turunannya (satu produksi, banyak materi)
 
@@ -180,6 +213,9 @@ Tombol ini hanya muncul untuk orang yang berhak menyetujui jenis konten tersebut
 | Perlu persetujuan | Approver | Saat konten masuk Approval, termasuk setelah perubahan substansial |
 | Revisi diminta | PIC | Saat approver menekan Minta Revisi |
 | Deadline besok | PIC | Setiap pagi pukul 08.00 WIB, untuk konten dengan deadline besok yang belum tayang |
+| Weekly Performance Report | Head dan Analyst | Setiap Senin pukul 08.00 WIB, berisi angka minggu lalu: output per platform dibanding target, konten lewat deadline, yang menunggu QC dan persetujuan |
+| Laporan bulanan dimulai | Head dan Analyst | Hari kerja ke-1 setiap bulan: isi Metrik Platform dan susun laporan bulan lalu |
+| Batas laporan bulanan | Head dan Analyst | Hari kerja ke-5, kalau laporan bulan lalu belum diajukan (SOP Bab 4) |
 | Laporan bulanan diajukan | Management | Saat Head mengajukan laporan |
 | Laporan disetujui / dikembalikan | Yang mengajukan | Saat management memutuskan |
 

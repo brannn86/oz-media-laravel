@@ -7,6 +7,7 @@ use App\Filament\Dashboard\Widgets\ApprovalQueue;
 use App\Filament\Dashboard\Widgets\OverdueContent;
 use App\Filament\Dashboard\Widgets\WeeklyOutput;
 use App\Models\ContentItem;
+use App\Models\Department;
 use App\Notifications\Dashboard\ContentItemNotification;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DashboardSeeder;
@@ -133,7 +134,7 @@ it('counts this week\'s output per platform against the SOP targets', function (
     $reapproved->refresh()->update(['caption' => 'Caption baru']);
     $reapproved->refresh()->approve($this->head);
 
-    expect(WeeklyOutput::counts())->toBe([
+    expect(WeeklyOutput::counts(Department::query()->where('slug', Department::DIGITAL)->sole()))->toBe([
         'instagram_feed' => 2, 'instagram_story' => 0, 'tiktok' => 1, 'youtube' => 1, 'youtube_shorts' => 0, 'website' => 0,
     ]);
 

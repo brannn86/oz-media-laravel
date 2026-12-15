@@ -32,7 +32,7 @@ enum ContentPlatform: string implements HasLabel
      * and the SOP's own wording. Stories are set per day (frames); the week's equivalent is 7×.
      * Podcast is a version in the SOP's example (Tim Produksi Bab 4-2) but has no target: null.
      *
-     * shortcut: fixed to the SOP's starting numbers; make them editable by the Head in v2 ("target yang bisa diubah").
+     * The Head can change them per department (Department::platformTarget, page Target & Kalender).
      *
      * @return array{min: int, max: int, period: 'week'|'month', sop: string}|null
      */

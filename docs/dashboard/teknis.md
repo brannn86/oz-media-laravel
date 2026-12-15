@@ -38,6 +38,7 @@ Untuk developer yang merawat dashboard. Panduan pemakaian ada di [panduan-penggu
 | `QC:ContentItem` | Lolos QC dan Minta Perbaikan (Content Strategist dan Head) |
 | `Approve:Rutin`, `Approve:Komersial`, `Approve:Event`, `Approve:Sensitif` | Menyetujui per jenis konten (bisa diberikan langsung ke orang = delegasi) |
 | `Manage:DashboardUser` | Menu Pengguna |
+| `Manage:Target` | Target & Kalender (Head) |
 | `ViewAny:MonthlyReport` | Melihat laporan dan metrik |
 | `Update:MonthlyReport` | Membuat dan mengubah draf laporan |
 | `Submit:MonthlyReport` | Mengajukan laporan |
@@ -53,9 +54,10 @@ Semua tabel baru (migrasi aditif; tabel lama tidak diubah):
 | Tabel | Isi |
 |---|---|
 | `departments`, `department_user` | Departemen dan anggotanya |
-| `content_items` | Konten: field kalender SOP, PIC, approver, deadline, stage, link Drive dan postingan, FK opsional ke program/penyiar/event, `approval_requested_at`, `approved_at`, `approved_by` |
+| `content_items` | Konten: field kalender SOP, jenis materi (`media_type`), PIC, approver, deadline, stage, link Drive dan postingan, FK opsional ke program/penyiar/event, `approval_requested_at`, `approved_at`, `approved_by` |
 | `content_stage_logs` | Setiap perpindahan tahap: dari, ke, user, catatan, waktu |
 | `platform_metrics` | Angka bulanan per akun (unik per bulan + akun) |
+| `departments.settings` | Target dan tema harian yang diatur Head (JSON; null = angka SOP) |
 | `productions` | Satu kegiatan produksi (SOP Tim Produksi Bab 4-2): brief, jadwal, lokasi/talent, hak penggunaan, folder arsip, PIC Produksi (opsional), FK opsional ke program/penyiar/event. `content_items.production_id` (nullable, `nullOnDelete`) menghubungkan turunannya |
 | `monthly_reports` | Laporan bulanan (unik per departemen + bulan); `figures` = angka yang dibekukan saat diajukan |
 
@@ -78,7 +80,11 @@ Semua aturan SOP ada di `App\Models\ContentItem::booted()` dan method-nya, jadi 
 
 Produksi: `ProductionResource` dengan `VersionsRelationManager` (form = `ContentItemForm`, isian awal dari produksi kecuali link Drive). `ProductionPolicy` mengikuti izin konten; PIC Produksi boleh mengubah produksinya. Hubungkan/lepas turunan butuh `Update:ContentItem`, dicek di action-nya sendiri karena Filament tidak memakai policy untuk associate pada has-many.
 
-Output mingguan: widget `WeeklyOutput` menghitung konten per platform yang **pertama kali** masuk Publishing sejak Senin (YouTube panjang: sejak awal bulan), dibanding `ContentPlatform::target()` (angka awal SOP Bab 6-2; masih tetap di kode, bisa diubah Head mulai v2).
+Output mingguan: widget `WeeklyOutput` menghitung konten departemen per platform yang **pertama kali** masuk Publishing dalam minggu (Senin–Minggu) atau bulan berjalan, sesuai periode targetnya. Target = `Department::platformTarget()`: isian Head di `departments.settings`, atau `ContentPlatform::target()` (angka awal SOP Bab 6-2).
+
+Target & Kalender (`TargetSettings`, izin `Manage:Target`, hanya Head): menyimpan `targets`, `versions_target`, dan `day_themes` di `departments.settings` (JSON, null = angka SOP). `Department::DAY_THEMES` dan `VERSIONS_TARGET` adalah angka awal SOP. Kalender Konten (`ContentCalendar`) mengelompokkan konten per hari menurut `publish_at`; konten tanpa `publish_at` dengan deadline minggu itu ditampilkan terpisah.
+
+Waktu brief: `ContentItem::briefLeadWarning()` membandingkan hari kerja antara masuk Content Brief (dari log; kalau masih Planning, sekarang) dan `publish_at` (atau deadline) dengan `MediaType::briefLeadDays()` (video 7, desain 3). Hanya peringatan; berhenti setelah disetujui.
 
 SLA: `ContentType::slaMinutes()` (rutin 240, komersial 480, event/sensitif `null`) dan `App\Support\WorkingHours` (Senin–Jumat 09.00–17.00 WIB, tanpa hari libur).
 
@@ -100,6 +106,7 @@ SLA: `ContentType::slaMinutes()` (rutin 240, komersial 480, event/sensitif `null
 
 - `ContentItemNotification`, `MonthlyReportNotification`, dan `DashboardInvitation` dikirim lewat antrean `mail` (`config('oz.queues.mail')`) dengan locale `id`, karena worker antrean berjalan dalam bahasa Inggris. Email untuk data yang sudah dihapus dibuang (`deleteWhenMissingModels`).
 - `php artisan oz:content-deadlines` berjalan setiap hari pukul 08.00 WIB (`routes/console.php`) dan mengirim email ke PIC yang deadline kontennya besok.
+- `php artisan oz:report-reminders` berjalan Senin–Jumat pukul 08.00 WIB (`ReportReminderNotification`): Senin = Weekly Performance Report dengan angka minggu lalu; hari kerja ke-1 = laporan bulanan dimulai; hari kerja ke-5 = batas, kalau laporan bulan lalu masih Draf. Penerima: pengguna dashboard di departemen itu dengan `Update:MonthlyReport` (Head, Analyst). Hari kerja dihitung `WorkingHours::nthWorkingDayOfMonth()`.
 - **Antrean harus berjalan**: tanpa worker, email tidak terkirim.
 
 ## Menjalankan secara lokal
@@ -156,12 +163,12 @@ Helper `dashboardUser(DashboardRole $role, ?string $email)` ada di `tests/Pest.p
 
 Komentar `shortcut:` di kode menandai batasan berikut:
 
-- **Hari libur nasional** belum dihitung dalam SLA (`WorkingHours`).
+- **Hari libur nasional** belum dihitung dalam SLA, waktu brief, dan hari kerja ke-5 laporan bulanan (`WorkingHours`).
 - **Lingkup departemen**: `ViewAll:ContentItem` melihat konten semua departemen. Batasi lewat `department_user` saat departemen kedua aktif (`ContentItem::scopeVisibleTo`).
 - **Perhitungan laporan** memuat seluruh log departemen sampai akhir bulan. Cukup untuk ribuan konten; pindahkan ke agregasi SQL kalau mulai lambat (`MonthlyReportFigures`).
 - Metrik platform berlaku untuk seluruh OZ, belum dipisah per stasiun (Bandung/Bali).
 
 ## Rencana berikutnya (README perencanaan, bagian 7)
 
-- **v2** (sisa; produksi dan turunannya sudah ada): kalender mingguan dengan tema harian, target yang bisa diubah, log leads dan kampanye bersama Sales, bobot KPI dan skor (SOP Tim Digital Bab 10-4 sudah mengusulkan bobot 25/20/20/20/15; menunggu pengesahan).
+- **v2** (sisa; produksi dan turunannya, kalender mingguan dengan tema harian, dan target yang bisa diubah sudah ada): log leads dan kampanye bersama Sales, bobot KPI dan skor (SOP Tim Digital Bab 10-4 sudah mengusulkan bobot 25/20/20/20/15; menunggu pengesahan).
 - **v3**: departemen lain (pipeline Sales, KPI On Air); tarik data otomatis dari API IG/TikTok/YT hanya kalau input manual terasa berat.

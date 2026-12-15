@@ -56,6 +56,14 @@ class ContentItemsTable
                     ->dateTime('d M Y H:i')
                     ->sortable()
                     ->color(fn (ContentItem $record): ?string => $record->deadline->isPast() && ! $record->stage->needsApproval() ? 'danger' : null),
+                TextColumn::make('brief_lead')
+                    ->label('Brief')
+                    ->state(fn (ContentItem $record): ?string => $record->briefLeadWarning() ? 'Mepet' : null)
+                    ->tooltip(fn (ContentItem $record): ?string => $record->briefLeadWarning())
+                    ->badge()
+                    ->color('warning')
+                    ->placeholder('—')
+                    ->toggleable(),
                 TextColumn::make('publish_at')
                     ->label('Tayang')
                     ->dateTime('d M Y H:i')

@@ -30,9 +30,6 @@ use Illuminate\Support\Carbon;
 ])]
 class Production extends Model
 {
-    /** Production SOP 12-4: average versions per production, starting target. */
-    public const TARGET_VERSIONS = 5;
-
     protected function casts(): array
     {
         return [

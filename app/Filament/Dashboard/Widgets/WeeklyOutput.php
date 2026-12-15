@@ -6,6 +6,8 @@ use App\Enums\ContentPlatform;
 use App\Enums\ContentStage;
 use App\Models\ContentItem;
 use App\Models\ContentStageLog;
+use App\Models\Department;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -13,7 +15,8 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 /**
  * This week's output per platform against the SOP's starting targets (Bab 6-2), for the
  * weekly evaluation (Bab 10-2). Output = first time an item entered Publishing, as in the
- * monthly report, so a re-approval isn't counted twice. YouTube long-form counts per month.
+ * monthly report, so a re-approval isn't counted twice. Targets are the Head's (Target & Kalender),
+ * else the SOP's starting ones; a target can be per week or per month.
  */
 class WeeklyOutput extends StatsOverviewWidget
 {
@@ -25,41 +28,47 @@ class WeeklyOutput extends StatsOverviewWidget
 
     protected function getStats(): array
     {
-        $counts = self::counts();
+        $department = Department::current();
+        $counts = self::counts($department);
 
-        return collect(self::targeted())
-            ->map(function (ContentPlatform $platform) use ($counts): Stat {
-                $target = $platform->target();
+        return collect(self::targets($department))
+            ->map(function (array $target, string $platform) use ($counts): Stat {
+                $platform = ContentPlatform::from($platform);
                 $count = $counts[$platform->value];
-                $note = $platform === ContentPlatform::InstagramStory ? ' · dihitung per konten, bukan per frame' : '';
+                $per = $target['period'] === 'month' ? 'bulan' : 'minggu';
+                $note = $platform === ContentPlatform::InstagramStory ? ' (SOP: 3–8 frame/hari) · dihitung per konten, bukan per frame' : '';
 
                 return Stat::make($platform->getLabel(), $count.' / '.$target['min'].'–'.$target['max'])
-                    ->description(($target['period'] === 'month' ? 'bulan ini' : 'minggu ini').' · target '.$target['sop'].$note)
+                    ->description($per.' ini · target '.$target['min'].'–'.$target['max'].'/'.$per.$note)
                     ->color($count >= $target['min'] ? 'success' : 'warning');
             })
             ->all();
     }
 
     /**
-     * Platforms the SOP sets a target for.
+     * The department's targets, for the platforms that have one.
      *
-     * @return list<ContentPlatform>
+     * @return array<string, array{min: int, max: int, period: 'week'|'month'}>
      */
-    private static function targeted(): array
+    public static function targets(Department $department): array
     {
-        return array_values(array_filter(ContentPlatform::cases(), fn (ContentPlatform $platform): bool => $platform->target() !== null));
+        return collect(ContentPlatform::cases())
+            ->mapWithKeys(fn (ContentPlatform $platform): array => [$platform->value => $department->platformTarget($platform)])
+            ->filter()
+            ->all();
     }
 
     /**
-     * Items first published in the current period, per platform value.
+     * Items first published in the week (or month, per target) containing $day, per platform with a target.
      *
      * @return array<string, int>
      */
-    public static function counts(): array
+    public static function counts(Department $department, ?CarbonInterface $day = null): array
     {
-        $since = [
-            'week' => now()->startOfWeek(CarbonInterface::MONDAY),
-            'month' => now()->startOfMonth(),
+        $day = CarbonImmutable::instance($day ?? now());
+        $periods = [
+            'week' => [$day->startOfWeek(CarbonInterface::MONDAY), $day->endOfWeek(CarbonInterface::SUNDAY)],
+            'month' => [$day->startOfMonth(), $day->endOfMonth()],
         ];
 
         $firstPublished = ContentStageLog::query()
@@ -69,16 +78,17 @@ class WeeklyOutput extends StatsOverviewWidget
             ->selectRaw('MIN(created_at) AS first_published_at');
 
         $items = ContentItem::query()
+            ->where('department_id', $department->id)
             ->joinSub($firstPublished, 'first', 'first.content_item_id', '=', 'content_items.id')
-            ->where('first.first_published_at', '>=', min($since))
+            ->whereBetween('first.first_published_at', [min($periods['week'][0], $periods['month'][0]), max($periods['week'][1], $periods['month'][1])])
             ->withCasts(['first_published_at' => 'datetime'])
             ->get(['content_items.platforms', 'first.first_published_at']);
 
-        return collect(self::targeted())
-            ->mapWithKeys(fn (ContentPlatform $platform): array => [
-                $platform->value => $items->filter(fn (ContentItem $item): bool => in_array($platform->value, $item->platforms, true)
-                    && $item->first_published_at->gte($since[$platform->target()['period']]))->count(),
-            ])
+        return collect(self::targets($department))
+            ->map(fn (array $target, string $platform): int => $items
+                ->filter(fn (ContentItem $item): bool => in_array($platform, $item->platforms, true)
+                    && $item->first_published_at->between(...$periods[$target['period']]))
+                ->count())
             ->all();
     }
 }

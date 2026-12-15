@@ -168,6 +168,7 @@ describe('content list', function () {
                 'title' => 'Interview penyiar pagi',
                 'pillar' => 'on_air',
                 'format' => 'Reels',
+                'media_type' => 'video',
                 'platforms' => ['instagram_feed', 'tiktok'],
                 'content_type' => 'rutin',
                 'pic_id' => $this->creator->id,
