@@ -47,11 +47,22 @@ class ContentItemPolicy
     /** Publishing itself only happens through approve(); the model refuses it without one. */
     public function move(User $user, ContentItem $item, ContentStage $to): bool
     {
+        // Passing QC is the reviewer's call (SOP 7-2); the model refuses Approval from any other stage.
+        if ($to === ContentStage::Approval && $item->stage === ContentStage::Qc) {
+            return $this->qc($user, $item);
+        }
+
         if ($user->can('Update:ContentItem')) {
             return true;
         }
 
-        return $item->pic_id === $user->id && $item->stage->isProduction() && $to->isProduction();
+        return $item->pic_id === $user->id && $item->stage->isProduction() && $to->isProduction() && $to !== ContentStage::Approval;
+    }
+
+    /** Lolos QC and Minta Perbaikan. */
+    public function qc(User $user, ContentItem $item): bool
+    {
+        return $item->stage === ContentStage::Qc && $user->can('QC:ContentItem');
     }
 
     /** Setujui and Minta Revisi. */

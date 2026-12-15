@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ContentPillar;
 use App\Enums\ContentStage;
 use App\Enums\ContentType;
+use App\Enums\DashboardRole;
 use App\Notifications\Dashboard\ContentItemNotification;
 use App\Support\WorkingHours;
 use Carbon\CarbonImmutable;
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
@@ -24,7 +26,8 @@ use Illuminate\Validation\ValidationException;
  *
  * The SOP rules live here, so the forms, the kanban and the tests share them:
  * - every stage change is logged (content_stage_logs);
- * - Approval needs the Drive link (nothing only on personal phones);
+ * - Quality Control needs the Drive link (nothing only on personal phones), and Approval is
+ *   only reached from Quality Control (SOP Bab 4: Produksi → QC → Approval);
  * - Publishing and Evaluation need an approval, which only exists in those stages;
  * - a substantial edit while in Publishing sends the item back to Approval (SOP 5-3).
  *
@@ -104,10 +107,15 @@ class ContentItem extends Model
                 ]);
             }
 
+            if ($item->isDirty('stage') && in_array($item->stage, [ContentStage::Qc, ContentStage::Approval], true) && blank($item->drive_url)) {
+                // SOP: nothing only on personal phones; the material must be in the archive to be checked.
+                throw ValidationException::withMessages(['stage' => 'Isi link Google Drive dulu sebelum masuk '.$item->stage->getLabel().'.']);
+            }
+
             if ($item->isDirty('stage') && $item->stage === ContentStage::Approval) {
-                // SOP: nothing only on personal phones; the final file must be in the archive.
-                if (blank($item->drive_url)) {
-                    throw ValidationException::withMessages(['stage' => 'Isi link Google Drive dulu sebelum masuk Approval.']);
+                // From Publishing only by a substantial edit (above), which needs a new approval, not a new QC.
+                if (! $item->exists || ! in_array($item->getOriginal('stage'), [ContentStage::Qc, ContentStage::Publishing], true)) {
+                    throw ValidationException::withMessages(['stage' => 'Konten harus lolos Quality Control dulu sebelum masuk Approval.']);
                 }
 
                 $item->approval_requested_at = now();
@@ -129,6 +137,10 @@ class ContentItem extends Model
 
             if ($item->wasChanged('pic_id') && $item->pic_id !== auth()->id()) {
                 $item->pic->notify(new ContentItemNotification($item, ContentItemNotification::ASSIGNED));
+            }
+
+            if ($item->stage === ContentStage::Qc && $item->wasChanged('stage')) {
+                $item->qcReviewers()->each->notify(new ContentItemNotification($item, ContentItemNotification::QC));
             }
 
             if ($item->stage === ContentStage::Approval && $item->wasChanged(['stage', 'approver_id'])) {
@@ -158,6 +170,44 @@ class ContentItem extends Model
     }
 
     /** Minta Revisi: back to Editing with the reason, and the PIC is told. */
+    /** Starts the stage-log note of a QC fix request; the monthly report counts QC passes by it. */
+    public const QC_FIX_NOTE = 'Perbaikan QC: ';
+
+    /** Lolos QC: from Quality Control to Approval, by a QC reviewer. */
+    public function passQc(User $by, ?string $note = null): void
+    {
+        Gate::forUser($by)->authorize('qc', $this);
+
+        $this->moveTo(ContentStage::Approval, $note ?: 'Lolos QC');
+    }
+
+    /** Minta Perbaikan: back to Editing with what to fix, and the PIC is told (SOP 5-3). */
+    public function requestQcFix(User $by, string $note): void
+    {
+        Gate::forUser($by)->authorize('qc', $this);
+
+        $this->moveTo(ContentStage::Editing, self::QC_FIX_NOTE.$note);
+        $this->pic->notify(new ContentItemNotification($this, ContentItemNotification::QC_FIX, $note));
+    }
+
+    /**
+     * Who is told an item waits for QC: the department's Content Strategists (SOP RACI: QC A/R),
+     * or its Head when it has none. Not the person who sent it.
+     *
+     * @return Collection<int, User>
+     */
+    public function qcReviewers(): Collection
+    {
+        $inDepartment = fn (DashboardRole $role) => User::role($role->value)
+            ->whereHas('departments', fn (Builder $query) => $query->whereKey($this->department_id))
+            ->whereKeyNot(auth()->id() ?? 0)
+            ->get();
+
+        $strategists = $inDepartment(DashboardRole::ContentStrategist);
+
+        return $strategists->isNotEmpty() ? $strategists : $inDepartment(DashboardRole::DigitalHead);
+    }
+
     /** Starts the stage-log note of a revision request; the monthly report counts revisions by it. */
     public const REVISION_NOTE = 'Minta revisi: ';
 

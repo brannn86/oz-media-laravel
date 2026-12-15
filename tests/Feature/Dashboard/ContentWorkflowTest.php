@@ -31,7 +31,7 @@ function itemInApproval(array $attributes = []): ContentItem
         'drive_url' => 'https://drive.google.com/file/d/abc',
         ...$attributes,
     ]);
-    $item->moveTo(ContentStage::Approval);
+    toApproval($item);
 
     return $item;
 }
@@ -65,10 +65,57 @@ it('never publishes without an approval', function (ContentStage $stage) {
         ->and($item->fresh()->stage)->toBe(ContentStage::Planning);
 })->with([ContentStage::Publishing, ContentStage::Evaluation]);
 
-it('needs the Drive link before Approval', function () {
+it('needs the Drive link before Quality Control', function () {
     $item = ContentItem::factory()->create();
 
-    expect(fn () => $item->moveTo(ContentStage::Approval))->toThrow(ValidationException::class);
+    expect(fn () => $item->moveTo(ContentStage::Qc))->toThrow(ValidationException::class, 'Isi link Google Drive dulu sebelum masuk Quality Control.');
+});
+
+it('reaches Approval only through Quality Control', function (ContentStage $from) {
+    $item = ContentItem::factory()->create(['drive_url' => 'https://drive.google.com/x']);
+    $item->moveTo($from);
+
+    expect(fn () => $item->moveTo(ContentStage::Approval))
+        ->toThrow(ValidationException::class, 'Konten harus lolos Quality Control dulu sebelum masuk Approval.')
+        ->and($item->fresh()->stage)->toBe($from);
+})->with([ContentStage::Planning, ContentStage::Production, ContentStage::Editing]);
+
+it('lets the content strategist pass QC or send it back with a note, and tells the right people', function () {
+    $strategist = dashboardUser(DashboardRole::ContentStrategist);
+    $item = ContentItem::factory()->create([
+        'pic_id' => $this->creator->id, 'approver_id' => $this->head->id, 'drive_url' => 'https://drive.google.com/x',
+    ]);
+    Notification::fake();
+
+    $this->actingAs($this->creator);
+    $item->moveTo(ContentStage::Qc);
+    Notification::assertSentTo($strategist, ContentItemNotification::class, fn ($n) => $n->kind === ContentItemNotification::QC);
+    Notification::assertNotSentTo($this->head, ContentItemNotification::class); // RACI: the Head is only informed of QC
+
+    // The creator can't pass their own QC.
+    expect(fn () => $item->passQc($this->creator))->toThrow(AuthorizationException::class);
+
+    $item->refresh()->requestQcFix($strategist, 'Subtitle typo di detik 12');
+    expect($item->fresh())->stage->toBe(ContentStage::Editing)
+        ->and($item->stageLogs()->first()->note)->toBe('Perbaikan QC: Subtitle typo di detik 12');
+    Notification::assertSentTo($this->creator, ContentItemNotification::class,
+        fn ($n) => $n->kind === ContentItemNotification::QC_FIX && $n->note === 'Subtitle typo di detik 12');
+
+    $item->refresh()->moveTo(ContentStage::Qc);
+    $item->refresh()->passQc($strategist);
+    expect($item->fresh())->stage->toBe(ContentStage::Approval)->approval_requested_at->not->toBeNull()
+        ->and($item->stageLogs()->first()->note)->toBe('Lolos QC');
+    Notification::assertSentTo($this->head, ContentItemNotification::class, fn ($n) => $n->kind === ContentItemNotification::APPROVAL);
+});
+
+it('tells the head about QC when the department has no content strategist', function () {
+    $item = ContentItem::factory()->create(['pic_id' => $this->creator->id, 'drive_url' => 'https://drive.google.com/x']);
+    Notification::fake();
+    $this->actingAs($this->creator);
+
+    $item->moveTo(ContentStage::Qc);
+
+    Notification::assertSentTo($this->head, ContentItemNotification::class, fn ($n) => $n->kind === ContentItemNotification::QC);
 });
 
 it('moves an approved item to Publishing and records who approved', function () {

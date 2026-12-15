@@ -111,15 +111,21 @@ describe('content list', function () {
             ->assertFormFieldEnabled('drive_url');
     });
 
-    it('lets the creator move their item through production but not past Approval', function () {
+    it('lets the creator move their item up to QC, and pull it back, but not pass QC or publish', function () {
         $this->mine->update(['drive_url' => 'https://drive.google.com/x']);
         $this->actingAs($this->creator);
 
         Livewire::test(EditContentItem::class, ['record' => $this->mine->getKey()])
             ->assertActionHidden('approve')
-            ->callAction('move', ['stage' => ContentStage::Approval->value]);
+            ->callAction('move', ['stage' => ContentStage::Qc->value])
+            ->assertActionHidden('passQc');
+        expect($this->mine->fresh()->stage)->toBe(ContentStage::Qc)
+            ->and(ContentItemActions::stageOptions($this->mine->fresh()))->not->toHaveKey(ContentStage::Approval->value);
 
         // From Approval they may pull it back to fix something, never push it on to Publishing.
+        $this->actingAs($this->head);
+        $this->mine->refresh()->moveTo(ContentStage::Approval);
+        $this->actingAs($this->creator);
         expect($this->mine->fresh()->stage)->toBe(ContentStage::Approval)
             ->and(ContentItemActions::stageOptions($this->mine->fresh()))
             ->toHaveKey(ContentStage::Editing->value)
@@ -128,7 +134,7 @@ describe('content list', function () {
 
     it('approves and asks for revisions from the table', function () {
         $this->mine->update(['drive_url' => 'https://drive.google.com/x']);
-        $this->mine->moveTo(ContentStage::Approval);
+        toApproval($this->mine);
         $this->actingAs($this->head);
 
         Livewire::test(ListContentItems::class)
@@ -137,7 +143,7 @@ describe('content list', function () {
             ->callAction(TestAction::make('requestRevision')->table($this->mine), ['note' => 'Audio pecah']);
         expect($this->mine->fresh()->stage)->toBe(ContentStage::Editing);
 
-        $this->mine->refresh()->moveTo(ContentStage::Approval);
+        toApproval($this->mine->refresh());
         Livewire::test(ListContentItems::class)
             ->set('activeTab', 'approval')
             ->callAction(TestAction::make('approve')->table($this->mine));
@@ -148,8 +154,8 @@ describe('content list', function () {
         $this->actingAs($this->head);
 
         Livewire::test(EditContentItem::class, ['record' => $this->mine->getKey()])
-            ->callAction('move', ['stage' => ContentStage::Approval->value])
-            ->assertNotified('Isi link Google Drive dulu sebelum masuk Approval.');
+            ->callAction('move', ['stage' => ContentStage::Qc->value])
+            ->assertNotified('Isi link Google Drive dulu sebelum masuk Quality Control.');
 
         expect($this->mine->fresh()->stage)->toBe(ContentStage::Planning);
     });

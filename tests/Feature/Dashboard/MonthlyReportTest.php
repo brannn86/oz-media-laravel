@@ -46,7 +46,7 @@ function workedItem(array $attributes, string $askedAt, ?string $approvedAt = nu
     at($askedAt);
     test()->actingAs(test()->head);
     $item = ContentItem::factory()->create(['drive_url' => 'https://drive.google.com/x', 'approver_id' => test()->head->id, ...$attributes]);
-    $item->moveTo(ContentStage::Approval);
+    toApproval($item);
 
     if ($approvedAt) {
         at($approvedAt);
@@ -75,13 +75,27 @@ it('works out production, timeliness and approval SLA from the stage log', funct
         ->on_time->toBe(['count' => 2, 'total' => 3, 'percent' => 66.7])
         ->approval_sla->toBe(['count' => 1, 'total' => 2, 'percent' => 50.0])
         ->by_platform->toBe(['Instagram Feed/Reels' => 2, 'TikTok' => 1, 'Website' => 1])
-        ->revised->toBe(['count' => 0, 'total' => 3, 'percent' => 0.0]);
+        ->revised->toBe(['count' => 0, 'total' => 3, 'percent' => 0.0])
+        ->qc_pass->toBe(['count' => 4, 'total' => 4, 'percent' => 100.0]);
+});
+
+it('counts produced items that passed QC without a fix', function () {
+    at('2026-11-02 09:00');
+    $this->actingAs($this->head);
+    $item = ContentItem::factory()->create(['drive_url' => 'https://drive.google.com/x', 'approver_id' => $this->head->id]);
+    $item->moveTo(ContentStage::Qc);
+    $item->refresh()->requestQcFix($this->head, 'Warna logo salah');
+    toApproval($item->refresh());
+    workedItem(['deadline' => '2026-11-30 17:00'], '2026-11-03 09:00');
+
+    expect(MonthlyReportFigures::for($this->digital, CarbonImmutable::parse('2026-11-01'))['qc_pass'])
+        ->toBe(['count' => 1, 'total' => 2, 'percent' => 50.0]);
 });
 
 it('counts published items that needed a revision', function () {
     $item = workedItem(['deadline' => '2026-11-30 17:00'], '2026-11-02 09:00');
     $item->refresh()->requestRevision($this->head, 'Logo terlalu kecil');
-    $item->refresh()->moveTo(ContentStage::Approval);
+    toApproval($item->refresh());
     $item->refresh()->approve($this->head);
     workedItem(['deadline' => '2026-11-30 17:00'], '2026-11-03 09:00', '2026-11-03 10:00');
 

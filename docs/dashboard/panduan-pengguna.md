@@ -20,8 +20,8 @@ Satu orang boleh memegang lebih dari satu peran (atas persetujuan Head).
 | Peran | Yang bisa dilakukan |
 |---|---|
 | **Management** | Melihat semua konten dan laporan. Menyetujui konten **sensitif/krisis**. Menyetujui atau mengembalikan **laporan bulanan**. |
-| **Digital & Content Manager (Head)** | Semua pekerjaan konten: membuat, mengubah, menghapus, menunjuk PIC dan approver. Menyetujui konten **rutin, komersial, dan event**. Mengisi metrik, menyusun dan **mengajukan** laporan bulanan. Mengelola pengguna. |
-| **Content Strategist / Social Media Specialist** | Membuat dan mengubah semua konten. Melihat laporan. |
+| **Digital & Content Manager (Head)** | Semua pekerjaan konten: membuat, mengubah, menghapus, menunjuk PIC dan approver. Mengawasi kualitas, dan bisa melakukan Quality Control kalau tidak ada Strategist. Menyetujui konten **rutin, komersial, dan event**. Mengisi metrik, menyusun dan **mengajukan** laporan bulanan. Mengelola pengguna. |
+| **Content Strategist / Social Media Specialist** | Membuat dan mengubah semua konten. Melakukan **Quality Control** sebelum konten diajukan ke approver. Melihat laporan. |
 | **Digital Analyst & Admin** | Melihat semua konten. Mengisi **Metrik Platform** dan menyusun draf laporan bulanan. |
 | **Video Creator / Editor** dan **Graphic Designer** | Hanya melihat dan mengerjakan konten yang **PIC-nya mereka sendiri**. |
 
@@ -34,7 +34,8 @@ Head bisa memberi **hak menyetujui** ke orang tertentu (delegasi, SOP Bab 5-1). 
 | **Planning** | Ide masuk kalender konten. |
 | **Content Brief** | Brief sudah jelas: tujuan, format, platform. |
 | **Produksi** | Syuting, foto, desain. |
-| **Editing & QC** | Editing dan cek kualitas (gambar, suara, subtitle, durasi). |
+| **Editing** | Editing video, desain, audio, caption, dan versi per platform. Sebelum lanjut, pembuat memeriksa sendiri kualitas gambar, suara, subtitle, durasi, dan izin musik. |
+| **Quality Control** | Content Strategist memeriksa isi, akurasi, caption, format, dan kesesuaian kategori konten (SOP Bab 4 dan 7-2). |
 | **Approval** | Menunggu persetujuan approver. |
 | **Publishing** | Sudah disetujui, siap atau sudah tayang. |
 | **Monitoring & Evaluasi** | Sudah tayang dan sedang dipantau hasilnya. |
@@ -42,11 +43,12 @@ Head bisa memberi **hak menyetujui** ke orang tertentu (delegasi, SOP Bab 5-1). 
 ## 4. Aturan yang dijaga sistem (SOP)
 
 1. **Setiap konten wajib punya PIC, approver, dan deadline.**
-2. **Link Google Drive wajib diisi sebelum masuk Approval.** File final harus ada di arsip kantor, bukan hanya di HP pribadi. Video dan desain tidak diunggah ke dashboard; cukup tempel link Drive-nya.
-3. **Tidak ada publish tanpa persetujuan.** Konten hanya bisa masuk Publishing lewat tombol **Setujui**. Persetujuan tidak pernah otomatis, meskipun batas waktunya lewat.
-4. **Perubahan substansial setelah disetujui perlu persetujuan ulang.** Kalau judul, tujuan, format, platform, jenis konten, caption, atau link Drive diubah saat konten di tahap Publishing, konten otomatis kembali ke **Approval** dan approver diberi tahu lewat email.
-5. **Mundur tahap menghapus persetujuan.** Kalau konten yang sudah disetujui dipindah kembali ke tahap sebelumnya (misalnya Editing), persetujuannya hilang dan konten harus disetujui lagi.
-6. **Setiap perpindahan tahap tercatat**: siapa yang memindahkan, kapan, dan catatannya. Riwayatnya ada di bagian **Riwayat tahap** pada halaman konten.
+2. **Link Google Drive wajib diisi sebelum masuk Quality Control.** Pemeriksa perlu melihat materinya, dan file final harus ada di arsip kantor, bukan hanya di HP pribadi. Video dan desain tidak diunggah ke dashboard; cukup tempel link Drive-nya.
+3. **Approval hanya lewat Quality Control.** Konten baru bisa diajukan ke approver setelah Content Strategist (atau Head) menekan **Lolos QC**. Pembuat konten tidak bisa meloloskan QC sendiri.
+4. **Tidak ada publish tanpa persetujuan.** Konten hanya bisa masuk Publishing lewat tombol **Setujui**. Persetujuan tidak pernah otomatis, meskipun batas waktunya lewat.
+5. **Perubahan substansial setelah disetujui perlu persetujuan ulang.** Kalau judul, tujuan, format, platform, jenis konten, caption, atau link Drive diubah saat konten di tahap Publishing, konten otomatis kembali ke **Approval** dan approver diberi tahu lewat email. Konten tidak perlu QC ulang, cukup persetujuan ulang.
+6. **Mundur tahap menghapus persetujuan.** Kalau konten yang sudah disetujui dipindah kembali ke tahap sebelumnya (misalnya Editing), persetujuannya hilang dan konten harus disetujui lagi.
+7. **Setiap perpindahan tahap tercatat**: siapa yang memindahkan, kapan, dan catatannya. Riwayatnya ada di bagian **Riwayat tahap** pada halaman konten.
 
 ## 5. Bekerja sehari-hari
 
@@ -63,6 +65,7 @@ Head bisa memberi **hak menyetujui** ke orang tertentu (delegasi, SOP Bab 5-1). 
 
 Halaman **Konten** langsung terbuka di tab **Tugas Saya**, yaitu konten dengan Anda sebagai PIC. Tab lainnya:
 
+- **Perlu QC**: konten yang menunggu Quality Control (untuk Strategist dan Head). Angka di tab menunjukkan jumlahnya.
 - **Perlu Persetujuan**: konten di tahap Approval dengan Anda sebagai approver.
 - **Semua**: semua konten (bagi yang berhak melihat semuanya).
 
@@ -87,14 +90,23 @@ Creator dan designer bisa mengisi link Drive, caption, dan field konten lainnya 
 - Di **Papan Konten**, **seret kartu** ke kolom tahap yang dituju. Muncul notifikasi hijau kalau berhasil, atau merah kalau ditolak (misalnya belum disetujui atau link Drive belum diisi). Kartu yang ditolak kembali ke tempatnya.
 - Atau buka konten, lalu klik **Pindah tahap**. Isi catatan kalau perlu. Cara ini juga bisa dipakai dengan keyboard.
 - Centang **Hanya tugas saya** di papan untuk melihat konten Anda saja.
-- Creator dan designer bisa memindahkan konten miliknya antara Planning sampai Approval, termasuk menarik kembali dari Approval kalau ada yang perlu diperbaiki.
+- Creator dan designer bisa memindahkan konten miliknya dari Planning sampai **Quality Control**, termasuk menarik kembali dari QC atau Approval kalau ada yang perlu diperbaiki. Memindahkan ke Approval hanya bisa dilakukan pemeriksa QC.
+
+### Quality Control (Content Strategist)
+
+Konten yang masuk Quality Control dikirim lewat email ke Content Strategist di departemen itu (kalau belum ada Strategist, ke Head). Buka tab **Perlu QC**, periksa materinya di link Drive, lalu pilih:
+
+- **Lolos QC**: konten diajukan ke approver, dan approver mendapat email. Catatan opsional.
+- **Minta Perbaikan**: **wajib** menulis apa yang perlu diperbaiki, sebaiknya semua catatan dalam satu kali (SOP 7-5). Konten kembali ke Editing dan PIC mendapat email berisi catatan itu.
+
+Tombol ini hanya muncul untuk Content Strategist dan Head.
 
 ### Menyetujui dan meminta revisi (approver)
 
 Buka konten yang menunggu (tab **Perlu Persetujuan** atau widget di Dasbor), lalu pilih:
 
 - **Setujui**: konten pindah ke Publishing. Catatan opsional.
-- **Minta Revisi**: **wajib** menulis apa yang perlu diperbaiki. Konten kembali ke Editing & QC dan PIC mendapat email berisi catatan itu.
+- **Minta Revisi**: **wajib** menulis apa yang perlu diperbaiki. Konten kembali ke Editing dan PIC mendapat email berisi catatan itu. Setelah diperbaiki, konten melewati Quality Control lagi (SOP 5-3: materi final diperiksa kembali).
 
 Tombol ini hanya muncul untuk orang yang berhak menyetujui jenis konten tersebut.
 
@@ -116,6 +128,8 @@ Tombol ini hanya muncul untuk orang yang berhak menyetujui jenis konten tersebut
 | Email | Dikirim ke | Kapan |
 |---|---|---|
 | Tugas baru | PIC | Saat ditunjuk sebagai PIC |
+| Perlu QC | Content Strategist (atau Head kalau belum ada Strategist) | Saat konten masuk Quality Control |
+| Perbaikan dari QC | PIC | Saat pemeriksa QC menekan Minta Perbaikan |
 | Perlu persetujuan | Approver | Saat konten masuk Approval, termasuk setelah perubahan substansial |
 | Revisi diminta | PIC | Saat approver menekan Minta Revisi |
 | Deadline besok | PIC | Setiap pagi pukul 08.00 WIB, untuk konten dengan deadline besok yang belum tayang |
@@ -159,6 +173,7 @@ Buka **Laporan → Laporan Bulanan → Buat laporan**, pilih bulannya, lalu simp
   - **Konten dipublikasikan**: konten yang pertama kali masuk Publishing bulan itu, dirinci per platform dan per pilar.
   - **Tepat waktu**: dari konten yang dipublikasikan, berapa persen yang masuk Publishing paling lambat pada deadline-nya.
   - **Persetujuan sesuai SLA**: dari persetujuan bulan itu, berapa persen yang selesai dalam batas waktu. Konten event dan sensitif tidak dihitung.
+  - **Lolos QC tanpa perbaikan**: dari konten yang diproduksi, berapa persen yang lolos QC tanpa pernah diminta perbaikan. Acuan awal SOP Tim Produksi (Bab 12-4): minimal 95%.
   - **Perlu revisi**: dari konten yang dipublikasikan, berapa persen yang pernah dikembalikan lewat **Minta Revisi**. Acuan awal SOP Tim Produksi (Bab 12-4): paling banyak 10%.
   - **Metrik platform** dari langkah 1.
 - **Narasi** (wajib sebelum diajukan): **Kenapa berhasil?**, **Kenapa belum berhasil?**, dan **Rencana bulan depan**. Management ingin tahu alasannya, bukan hanya angkanya.
@@ -205,14 +220,17 @@ Creator dan designer hanya melihat konten yang PIC-nya mereka sendiri. Minta Hea
 **Kenapa kartu tidak bisa diseret ke Publishing?**
 Konten harus disetujui dulu lewat tombol **Setujui**. Itu aturan SOP.
 
-**Kenapa tidak bisa masuk Approval?**
+**Kenapa tidak bisa masuk Quality Control?**
 Link Google Drive belum diisi.
+
+**Kenapa tidak bisa memindahkan ke Approval?**
+Konten harus lolos Quality Control dulu. Hanya Content Strategist atau Head yang bisa menekan **Lolos QC**.
 
 **Konten yang sudah disetujui tiba-tiba kembali ke Approval.**
 Ada perubahan substansial (judul, caption, link Drive, dan lain-lain) setelah disetujui. Lihat **Riwayat tahap** untuk tahu siapa yang mengubahnya.
 
 **Salah menyetujui.**
-Pindahkan konten kembali ke Editing & QC lewat **Pindah tahap** dan tulis catatannya. Persetujuannya otomatis hilang.
+Pindahkan konten kembali ke Editing lewat **Pindah tahap** dan tulis catatannya. Persetujuannya otomatis hilang.
 
 **Angka laporan kurang tepat.**
 Kalau masih Draf, perbaiki datanya (konten atau Metrik Platform); angkanya langsung ikut berubah. Kalau sudah diajukan, minta management **mengembalikan** laporan.

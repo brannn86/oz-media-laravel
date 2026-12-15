@@ -60,12 +60,13 @@ enum DashboardRole: string implements HasLabel
                 'ViewAny:MonthlyReport', 'Approve:MonthlyReport',
             ],
             self::DigitalHead => [
-                'ViewAny:ContentItem', 'ViewAll:ContentItem', 'Create:ContentItem', 'Update:ContentItem', 'Delete:ContentItem',
+                'ViewAny:ContentItem', 'ViewAll:ContentItem', 'Create:ContentItem', 'Update:ContentItem', 'Delete:ContentItem', 'QC:ContentItem',
                 ContentType::Rutin->permission(), ContentType::Komersial->permission(), ContentType::Event->permission(),
                 'Manage:DashboardUser',
                 'ViewAny:MonthlyReport', 'Update:MonthlyReport', 'Submit:MonthlyReport', 'Manage:PlatformMetric',
             ],
-            self::ContentStrategist => ['ViewAny:ContentItem', 'ViewAll:ContentItem', 'Create:ContentItem', 'Update:ContentItem', 'ViewAny:MonthlyReport'],
+            // QC is the Content Strategist's (SOP 7-2, RACI A/R); the Head oversees quality and covers it.
+            self::ContentStrategist => ['ViewAny:ContentItem', 'ViewAll:ContentItem', 'Create:ContentItem', 'Update:ContentItem', 'QC:ContentItem', 'ViewAny:MonthlyReport'],
             self::DigitalAnalyst => ['ViewAny:ContentItem', 'ViewAll:ContentItem', 'ViewAny:MonthlyReport', 'Update:MonthlyReport', 'Manage:PlatformMetric'],
             self::Creator, self::Designer => ['ViewAny:ContentItem'],
         };

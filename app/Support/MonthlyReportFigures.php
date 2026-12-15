@@ -20,6 +20,7 @@ use Illuminate\Support\Collection;
  * - Dipublikasikan: items that entered Publishing for the first time this month.
  * - Tepat waktu: of those, published on or before their deadline.
  * - SLA persetujuan: approvals this month that came within the type's SLA (types decided by urgency don't count).
+ * - Lolos QC tanpa perbaikan: of the produced, never sent back with Minta Perbaikan (Production SOP 12-4, target ≥ 95%).
  * - Perlu revisi: of the published, sent back with Minta Revisi at least once (Production SOP 12-4, target ≤ 10%).
  * - Channels: follower growth (end − start) ÷ start, ER per reach and average watch time, per SOP Tim Digital Bab 10-3.
  */
@@ -47,6 +48,7 @@ final class MonthlyReportFigures
         $published = collect();
         $onTime = 0;
         $revised = 0;
+        $qcClean = 0;
         $slaTotal = 0;
         $slaMet = 0;
 
@@ -57,6 +59,8 @@ final class MonthlyReportFigures
             $firstApproval = $logs->first(fn (ContentStageLog $log): bool => $log->to_stage === ContentStage::Approval);
             if ($firstApproval && $inMonth($firstApproval)) {
                 $produced++;
+                $qcClean += $logs->contains(fn (ContentStageLog $log): bool => $log->id < $firstApproval->id
+                    && str_starts_with((string) $log->note, ContentItem::QC_FIX_NOTE)) ? 0 : 1;
             }
 
             $firstPublishing = $logs->first(fn (ContentStageLog $log): bool => $log->to_stage === ContentStage::Publishing);
@@ -90,6 +94,7 @@ final class MonthlyReportFigures
             'by_pillar' => self::countBy($published->map(fn (ContentItem $item): string => $item->pillar->getLabel())),
             'on_time' => self::ratio($onTime, $published->count()),
             'approval_sla' => self::ratio($slaMet, $slaTotal),
+            'qc_pass' => self::ratio($qcClean, $produced),
             'revised' => self::ratio($revised, $published->count()),
             'channels' => self::channels($start),
         ];

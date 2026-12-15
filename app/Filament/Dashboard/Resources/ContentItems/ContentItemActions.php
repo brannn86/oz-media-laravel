@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 /**
- * Setujui, Minta Revisi and Pindah Tahap, shared by the table, the edit page and the board.
+ * Lolos QC, Minta Perbaikan, Setujui, Minta Revisi and Pindah Tahap, shared by the table, the edit page and the board.
  * The rules themselves are in ContentItem and ContentItemPolicy.
  */
 class ContentItemActions
@@ -25,7 +25,42 @@ class ContentItemActions
      */
     public static function all(): array
     {
-        return [self::approve(), self::requestRevision(), self::move()];
+        return [self::passQc(), self::requestQcFix(), self::approve(), self::requestRevision(), self::move()];
+    }
+
+    public static function passQc(): Action
+    {
+        return Action::make('passQc')
+            ->label('Lolos QC')
+            ->icon(Heroicon::OutlinedCheckBadge)
+            ->color('success')
+            ->visible(fn (ContentItem $record): bool => auth()->user()->can('qc', $record))
+            ->modalHeading(fn (ContentItem $record): string => 'Lolos QC: '.$record->title)
+            ->modalDescription('Isi, akurasi, caption, format, dan kategori konten sudah diperiksa. Konten akan diajukan ke approver.')
+            ->schema([
+                Textarea::make('note')->label('Catatan (opsional)')->rows(2),
+            ])
+            ->action(self::guarded(function (ContentItem $record, array $data): void {
+                $record->passQc(auth()->user(), $data['note'] ?? null);
+                Notification::make()->success()->title('Lolos QC, approver sudah diberi tahu')->send();
+            }));
+    }
+
+    public static function requestQcFix(): Action
+    {
+        return Action::make('requestQcFix')
+            ->label('Minta Perbaikan')
+            ->icon(Heroicon::OutlinedArrowUturnLeft)
+            ->color('warning')
+            ->visible(fn (ContentItem $record): bool => auth()->user()->can('qc', $record))
+            ->modalHeading(fn (ContentItem $record): string => 'Minta perbaikan: '.$record->title)
+            ->schema([
+                Textarea::make('note')->label('Apa yang perlu diperbaiki?')->rows(3)->required(),
+            ])
+            ->action(self::guarded(function (ContentItem $record, array $data): void {
+                $record->requestQcFix(auth()->user(), $data['note']);
+                Notification::make()->success()->title('Perbaikan diminta, PIC sudah diberi tahu')->send();
+            }));
     }
 
     public static function approve(): Action
@@ -89,7 +124,7 @@ class ContentItemActions
     }
 
     /**
-     * Stages this user may move the item to. Publishing only through Setujui.
+     * Stages this user may move the item to. Approval only from Quality Control, Publishing only through Setujui.
      *
      * @return array<string, string>
      */
@@ -98,6 +133,7 @@ class ContentItemActions
         return collect(ContentStage::cases())
             ->reject(fn (ContentStage $stage): bool => $stage === $record->stage
                 || ($stage->needsApproval() && ! $record->stage->needsApproval())
+                || ($stage === ContentStage::Approval && $record->stage !== ContentStage::Qc)
                 || ! auth()->user()->can('move', [$record, $stage]))
             ->mapWithKeys(fn (ContentStage $stage): array => [$stage->value => $stage->getLabel()])
             ->all();

@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\ContentStage;
 use App\Enums\DashboardRole;
+use App\Models\ContentItem;
 use App\Models\Department;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -73,4 +75,11 @@ function dashboardUser(DashboardRole $role, ?string $email = null): User
     $user->departments()->attach(Department::query()->where('slug', Department::DIGITAL)->value('id'));
 
     return $user;
+}
+
+/** Sends an item through Quality Control to Approval, the only way in (SOP Bab 4). */
+function toApproval(ContentItem $item): void
+{
+    $item->moveTo(ContentStage::Qc);
+    $item->moveTo(ContentStage::Approval);
 }

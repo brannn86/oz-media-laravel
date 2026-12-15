@@ -41,10 +41,18 @@ it('shows each item in its stage column', function () {
 it('moves a card through the same rules as the item page', function () {
     $this->actingAs($this->creator);
 
+    Livewire::test(ContentBoard::class)->call('moveItem', $this->item->id, 'qc')->assertNotified('Dipindah ke Quality Control');
+    expect($this->item->fresh()->stage)->toBe(ContentStage::Qc);
+
+    // Only a QC reviewer passes QC.
+    Livewire::test(ContentBoard::class)->call('moveItem', $this->item->id, 'approval')
+        ->assertNotified('Anda tidak bisa memindahkan konten ini ke Approval.');
+    $this->actingAs($this->head);
     Livewire::test(ContentBoard::class)->call('moveItem', $this->item->id, 'approval')->assertNotified('Dipindah ke Approval');
     expect($this->item->fresh()->stage)->toBe(ContentStage::Approval);
 
     // Creators can't go past Approval, and nobody publishes by dragging.
+    $this->actingAs($this->creator);
     Livewire::test(ContentBoard::class)->call('moveItem', $this->item->id, 'publishing')
         ->assertNotified('Anda tidak bisa memindahkan konten ini ke Publishing.');
     $this->actingAs($this->head);
@@ -77,7 +85,7 @@ it('lists overdue items on the home page', function () {
 it('flags approvals past their SLA', function () {
     $this->travelTo(CarbonImmutable::parse('2026-12-14 09:00', 'Asia/Jakarta'));
     $this->actingAs($this->head);
-    $this->item->moveTo(ContentStage::Approval);
+    toApproval($this->item);
 
     $this->travelTo(CarbonImmutable::parse('2026-12-14 15:00', 'Asia/Jakarta'));
     Livewire::test(ApprovalQueue::class)

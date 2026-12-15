@@ -4,6 +4,7 @@ namespace App\Filament\Dashboard\Resources\ContentItems\Pages;
 
 use App\Enums\ContentStage;
 use App\Filament\Dashboard\Resources\ContentItems\ContentItemResource;
+use App\Models\ContentItem;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -25,6 +26,10 @@ class ListContentItems extends ListRecords
         return [
             'mine' => Tab::make('Tugas Saya')
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('pic_id', auth()->id())),
+            'qc' => Tab::make('Perlu QC')
+                ->visible(fn (): bool => auth()->user()->can('QC:ContentItem'))
+                ->badge(fn (): ?int => ContentItem::query()->where('stage', ContentStage::Qc)->count() ?: null)
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('stage', ContentStage::Qc)),
             'approval' => Tab::make('Perlu Persetujuan')
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('approver_id', auth()->id())->where('stage', ContentStage::Approval)),
             'all' => Tab::make('Semua')

@@ -35,6 +35,7 @@ Untuk developer yang merawat dashboard. Panduan pemakaian ada di [panduan-penggu
 | `ViewAny:ContentItem` | Membuka menu Konten (creator/designer hanya melihat milik sendiri) |
 | `ViewAll:ContentItem` | Melihat konten semua orang |
 | `Create/Update/Delete:ContentItem` | Membuat, mengubah konten siapa pun, menghapus |
+| `QC:ContentItem` | Lolos QC dan Minta Perbaikan (Content Strategist dan Head) |
 | `Approve:Rutin`, `Approve:Komersial`, `Approve:Event`, `Approve:Sensitif` | Menyetujui per jenis konten (bisa diberikan langsung ke orang = delegasi) |
 | `Manage:DashboardUser` | Menu Pengguna |
 | `ViewAny:MonthlyReport` | Melihat laporan dan metrik |
@@ -67,11 +68,12 @@ Semua aturan SOP ada di `App\Models\ContentItem::booted()` dan method-nya, jadi 
   - Perubahan salah satu field `ContentItem::SUBSTANTIAL` saat tahap Publishing → kembali ke Approval.
   - Persetujuan hanya ada di Publishing/Evaluation; pindah ke tahap lain menghapusnya.
   - Masuk Publishing/Evaluation tanpa persetujuan → `ValidationException`.
-  - Masuk Approval tanpa `drive_url` → `ValidationException`.
+  - Masuk Quality Control atau Approval tanpa `drive_url` → `ValidationException`.
+  - Masuk Approval selain dari Quality Control (atau dari Publishing lewat perubahan substansial) → `ValidationException`.
   - Masuk Approval mengisi `approval_requested_at`.
-- `created`/`updated`: menulis `content_stage_logs` dan mengirim email (PIC ditunjuk, perlu persetujuan).
-- `moveTo()`, `approve()`, `requestRevision()`. `approve()` dan `requestRevision()` mengecek policy `approve`.
-- UI memakai `ContentItemActions` (Setujui, Minta Revisi, Pindah tahap) di tabel, halaman edit, dan papan. Penolakan dari model tampil sebagai notifikasi merah, dan event Livewire `stage-changed` menyegarkan Riwayat tahap.
+- `created`/`updated`: menulis `content_stage_logs` dan mengirim email (PIC ditunjuk, perlu QC ke `qcReviewers()`: Content Strategist departemen atau Head kalau tidak ada, perlu persetujuan).
+- `moveTo()`, `passQc()`, `requestQcFix()`, `approve()`, `requestRevision()`. `passQc()`/`requestQcFix()` mengecek policy `qc`, `approve()`/`requestRevision()` mengecek policy `approve`. Policy `move` ke Approval dari QC = policy `qc`.
+- UI memakai `ContentItemActions` (Lolos QC, Minta Perbaikan, Setujui, Minta Revisi, Pindah tahap) di tabel, halaman edit, dan papan. Penolakan dari model tampil sebagai notifikasi merah, dan event Livewire `stage-changed` menyegarkan Riwayat tahap.
 
 SLA: `ContentType::slaMinutes()` (rutin 240, komersial 480, event/sensitif `null`) dan `App\Support\WorkingHours` (Senin–Jumat 09.00–17.00 WIB, tanpa hari libur).
 
@@ -79,6 +81,7 @@ SLA: `ContentType::slaMinutes()` (rutin 240, komersial 480, event/sensitif `null
 
 - `App\Support\MonthlyReportFigures::for($departmentId, $month)` menghitung dari `content_stage_logs`:
   - **diproduksi** = pertama kali masuk Approval bulan itu;
+  - **lolos QC tanpa perbaikan** = dari yang diproduksi, yang tidak punya log `ContentItem::QC_FIX_NOTE` sebelum Approval pertama;
   - **dipublikasikan** = pertama kali masuk Publishing bulan itu (rinci per platform dan pilar);
   - **tepat waktu** = dipublikasikan ≤ deadline;
   - **SLA** = persetujuan (Approval → Publishing) bulan itu yang ≤ `WorkingHours::addMinutes(masuk Approval terakhir, SLA)`;

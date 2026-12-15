@@ -23,6 +23,10 @@ class ContentItemNotification extends Notification implements ShouldQueue
 
     public const REVISION = 'revision';
 
+    public const QC = 'qc';
+
+    public const QC_FIX = 'qc_fix';
+
     public const DEADLINE = 'deadline';
 
     /** The item was deleted before the email went out: drop it rather than fail. */
@@ -53,6 +57,8 @@ class ContentItemNotification extends Notification implements ShouldQueue
             self::ASSIGNED => ['Tugas baru', 'Anda ditunjuk sebagai PIC untuk konten ini.'],
             self::APPROVAL => ['Perlu persetujuan', 'Konten ini menunggu persetujuan Anda.'],
             self::REVISION => ['Revisi diminta', 'Konten Anda perlu direvisi.'],
+            self::QC => ['Perlu QC', 'Konten ini menunggu pemeriksaan Quality Control: isi, akurasi, caption, format, dan kategori konten.'],
+            self::QC_FIX => ['Perbaikan dari QC', 'Konten Anda perlu diperbaiki sebelum diajukan ke Approval.'],
             self::DEADLINE => ['Deadline besok', 'Deadline konten ini besok, '.$this->item->deadline->translatedFormat('l, d M Y H:i').' WIB.'],
         };
 
