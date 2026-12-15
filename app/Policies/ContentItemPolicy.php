@@ -59,6 +59,12 @@ class ContentItemPolicy
         return $item->pic_id === $user->id && $item->stage->isProduction() && $to->isProduction() && $to !== ContentStage::Approval;
     }
 
+    /** Cek sebelum publikasi (SOP 6-1: the PIC makes sure; 6-3: the Social Media Specialist or whoever is appointed). */
+    public function checkPublish(User $user, ContentItem $item): bool
+    {
+        return $item->stage === ContentStage::Publishing && ($user->can('Update:ContentItem') || $item->pic_id === $user->id);
+    }
+
     /** Lolos QC and Minta Perbaikan. */
     public function qc(User $user, ContentItem $item): bool
     {

@@ -54,7 +54,7 @@ Semua tabel baru (migrasi aditif; tabel lama tidak diubah):
 | Tabel | Isi |
 |---|---|
 | `departments`, `department_user` | Departemen dan anggotanya |
-| `content_items` | Konten: field kalender SOP, jenis materi (`media_type`), PIC, approver, deadline, stage, link Drive dan postingan, FK opsional ke program/penyiar/event, `approval_requested_at`, `approved_at`, `approved_by` |
+| `content_items` | Konten: field kalender SOP, jenis materi (`media_type`), brief komersial (`commercial_brief`, JSON), cek sebelum publikasi (`publish_checked_at/by`), PIC, approver, deadline, stage, link Drive dan postingan, FK opsional ke program/penyiar/event, `approval_requested_at`, `approved_at`, `approved_by` |
 | `content_stage_logs` | Setiap perpindahan tahap: dari, ke, user, catatan, waktu |
 | `platform_metrics` | Angka bulanan per akun (unik per bulan + akun) |
 | `departments.settings` | Target dan tema harian yang diatur Head (JSON; null = angka SOP) |
@@ -72,7 +72,8 @@ Semua aturan SOP ada di `App\Models\ContentItem::booted()` dan method-nya, jadi 
   - Persetujuan hanya ada di Publishing/Evaluation; pindah ke tahap lain menghapusnya.
   - Masuk Publishing/Evaluation tanpa persetujuan → `ValidationException`.
   - Masuk Quality Control atau Approval tanpa `drive_url` → `ValidationException`.
-  - Masuk Monitoring & Evaluasi tanpa `published_url` dan `publish_at` → `ValidationException`.
+  - Masuk Monitoring & Evaluasi tanpa `published_url` dan `publish_at`, atau tanpa `publish_checked_at` (Cek sebelum publikasi, `ContentItem::PUBLISH_CHECKLIST`, Bab 6-1) → `ValidationException`. Cek dihapus bersama persetujuan saat keluar dari Publishing/Evaluation; policy `checkPublish`: PIC atau `Update:ContentItem`, hanya di Publishing.
+  - Konten Komersial lewat Content Brief tanpa field wajib `commercial_brief` (`ContentItem::COMMERCIAL_BRIEF`, Bab 3-4) → `ValidationException`.
   - Masuk Approval selain dari Quality Control (atau dari Publishing lewat perubahan substansial) → `ValidationException`.
   - Masuk Approval mengisi `approval_requested_at`.
 - `created`/`updated`: menulis `content_stage_logs` dan mengirim email (PIC ditunjuk, perlu QC ke `qcReviewers()`: Content Strategist departemen atau Head kalau tidak ada, perlu persetujuan).

@@ -37,6 +37,7 @@ class EditContentItem extends EditRecord
 
         return 'Tahap: '.$this->record->stage->getLabel()
             .($due ? ' · batas persetujuan '.$due->translatedFormat('D d M H:i').' WIB' : '')
-            .($brief ? ' · ⚠ '.$brief : '');
+            .($brief ? ' · ⚠ '.$brief : '')
+            .($this->record->publish_checked_at ? ' · dicek sebelum publikasi oleh '.$this->record->publishCheckedBy?->name.', '.$this->record->publish_checked_at->translatedFormat('d M H:i') : '');
     }
 }

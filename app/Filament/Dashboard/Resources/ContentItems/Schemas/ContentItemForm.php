@@ -7,6 +7,7 @@ use App\Enums\ContentPlatform;
 use App\Enums\ContentType;
 use App\Enums\DashboardRole;
 use App\Enums\MediaType;
+use App\Models\ContentItem;
 use App\Models\Department;
 use App\Models\User;
 use Filament\Forms\Components\CheckboxList;
@@ -114,6 +115,19 @@ class ContentItemForm
                             ->required()
                             ->disabled(fn (): bool => ! $isManager()),
                     ]),
+                Section::make('Brief komersial (Marketing & Sales)')
+                    ->description('SOP Bab 3-4: konten komersial wajib punya brief resmi dari Marketing & Sales. Field bertanda * wajib sebelum konten lewat tahap Content Brief.')
+                    ->columnSpan(2)
+                    ->columns(2)
+                    ->visible(fn (Get $get): bool => self::isCommercial($get('content_type')))
+                    ->schema([
+                        ...collect(ContentItem::COMMERCIAL_BRIEF)->map(fn (string $label, string $key) => in_array($key, ['objective', 'key_message', 'deliverables', 'client_requirements'], true)
+                            ? Textarea::make("commercial_brief.{$key}")->label($label)->markAsRequired()->rows(2)->disabled(fn (): bool => ! $isManager())
+                            : TextInput::make("commercial_brief.{$key}")->label($label)->markAsRequired()->maxLength(255)->disabled(fn (): bool => ! $isManager()))->values()->all(),
+                        TextInput::make('commercial_brief.usage_rights')->label('Hak penggunaan konten')->maxLength(255)->disabled(fn (): bool => ! $isManager()),
+                        TextInput::make('commercial_brief.result_targets')->label('Target hasil dan laporan yang dijanjikan')->maxLength(255)->disabled(fn (): bool => ! $isManager()),
+                        TextInput::make('commercial_brief.brief_url')->label('Link dokumen brief')->url()->maxLength(255)->columnSpanFull()->disabled(fn (): bool => ! $isManager()),
+                    ]),
                 Section::make('Arsip & tautan')
                     ->columnSpan(2)
                     ->columns(2)
@@ -145,6 +159,11 @@ class ContentItemForm
                         Select::make('event_id')->label('Event')->relationship('event', 'title')->searchable(),
                     ]),
             ]);
+    }
+
+    public static function isCommercial(ContentType|string|null $type): bool
+    {
+        return ($type instanceof ContentType ? $type : ContentType::tryFrom((string) $type)) === ContentType::Komersial;
     }
 
     /**

@@ -30,7 +30,9 @@ use Illuminate\Validation\ValidationException;
  * - Quality Control needs the Drive link (nothing only on personal phones), and Approval is
  *   only reached from Quality Control (SOP Bab 4: Produksi → QC → Approval);
  * - Publishing and Evaluation need an approval, which only exists in those stages;
- * - Evaluation needs the post link and publish time (Publishing Log, Bab 6-3; calendar, Bab 3-1);
+ * - Evaluation needs the post link and publish time (Publishing Log, Bab 6-3; calendar, Bab 3-1)
+ *   and the pre-publishing check (Bab 6-1), which lives only in Publishing/Evaluation like an approval;
+ * - commercial content passes Content Brief only with Marketing & Sales' brief (Bab 3-4);
  * - a substantial edit while in Publishing sends the item back to Approval (SOP 5-3).
  *
  * @property int $id
@@ -58,16 +60,44 @@ use Illuminate\Validation\ValidationException;
  * @property Carbon|null $approval_requested_at
  * @property Carbon|null $approved_at
  * @property int|null $approved_by
+ * @property array<string, string|null>|null $commercial_brief
+ * @property Carbon|null $publish_checked_at
+ * @property int|null $publish_checked_by
  */
 #[Fillable([
     'department_id', 'production_id', 'media_type', 'title', 'objective', 'target_audience', 'pillar', 'platforms', 'format', 'content_type',
     'caption', 'pic_id', 'approver_id', 'deadline', 'publish_at', 'drive_url', 'published_url',
-    'program_id', 'announcer_id', 'event_id',
+    'program_id', 'announcer_id', 'event_id', 'commercial_brief',
 ])]
 class ContentItem extends Model
 {
     /** @use HasFactory<ContentItemFactory> */
     use HasFactory;
+
+    /** Marketing & Sales' official brief for commercial content, required fields (SOP Tim Digital Bab 3-4). */
+    public const COMMERCIAL_BRIEF = [
+        'client' => 'Nama klien atau brand',
+        'objective' => 'Tujuan kampanye',
+        'key_message' => 'Materi dan pesan utama',
+        'deliverables' => 'Deliverable yang dijanjikan',
+        'schedule' => 'Jadwal publikasi',
+        'client_requirements' => 'Ketentuan khusus dari klien',
+        'sales_pic' => 'PIC Marketing & Sales',
+    ];
+
+    /** What the PIC makes sure of before publishing (SOP Tim Digital Bab 6-1); the approval itself is enforced. */
+    public const PUBLISH_CHECKLIST = [
+        'caption' => 'Caption dan informasi sudah benar',
+        'spelling' => 'Ejaan dan tata bahasa sudah diperiksa',
+        'brand' => 'Gaya dan identitas OZ sesuai standar',
+        'rights' => 'Foto, video, dan musik memiliki izin penggunaan yang diperlukan',
+        'tags' => 'Tag akun, hashtag, link, dan CTA sudah benar',
+        'format' => 'Format dan ukuran sesuai platform',
+        'schedule' => 'Jadwal publikasi sesuai Content Calendar',
+    ];
+
+    /** Paid or sponsored content only (Bab 6-1, Etika Pariwara Indonesia). */
+    public const PUBLISH_CHECK_PAID = ['paid_label' => 'Diberi label Paid Partnership atau penanda #iklan'];
 
     /** Changing any of these after approval needs a new approval. */
     public const SUBSTANTIAL = ['title', 'objective', 'format', 'platforms', 'content_type', 'caption', 'drive_url'];
@@ -91,6 +121,8 @@ class ContentItem extends Model
             'approval_requested_at' => 'datetime',
             'approved_at' => 'datetime',
             'media_type' => MediaType::class,
+            'commercial_brief' => 'array',
+            'publish_checked_at' => 'datetime',
         ];
     }
 
@@ -106,6 +138,8 @@ class ContentItem extends Model
             if (! $item->stage->needsApproval()) {
                 $item->approved_at = null;
                 $item->approved_by = null;
+                $item->publish_checked_at = null;
+                $item->publish_checked_by = null;
             } elseif ($item->approved_at === null) {
                 throw ValidationException::withMessages([
                     'stage' => 'Konten belum disetujui, jadi belum bisa masuk ke '.$item->stage->getLabel().'.',
@@ -120,6 +154,15 @@ class ContentItem extends Model
             // Publishing Log (SOP Bab 4, 6-3) and the calendar's publish time (Bab 3-1): recorded before monitoring starts.
             if ($item->isDirty('stage') && $item->stage === ContentStage::Evaluation && (blank($item->published_url) || $item->publish_at === null)) {
                 throw ValidationException::withMessages(['stage' => 'Isi link postingan dan jadwal tayang dulu sebelum masuk Monitoring & Evaluasi.']);
+            }
+
+            if ($item->isDirty('stage') && $item->stage === ContentStage::Evaluation && $item->publish_checked_at === null) {
+                throw ValidationException::withMessages(['stage' => 'Lakukan Cek sebelum publikasi dulu (SOP Bab 6-1).']);
+            }
+
+            $pastBrief = array_search($item->stage, ContentStage::cases(), true) > array_search(ContentStage::Brief, ContentStage::cases(), true);
+            if ($item->isDirty('stage') && $pastBrief && ($missing = $item->missingCommercialBrief())) {
+                throw ValidationException::withMessages(['stage' => 'Konten komersial butuh brief resmi Marketing & Sales. Lengkapi dulu: '.implode(', ', $missing).'.']);
             }
 
             if ($item->isDirty('stage') && $item->stage === ContentStage::Approval) {
@@ -271,6 +314,47 @@ class ContentItem extends Model
      *
      * @param  Builder<ContentItem>  $query
      */
+    /**
+     * Required fields of the commercial brief still empty; none for other content types.
+     *
+     * @return list<string>
+     */
+    public function missingCommercialBrief(): array
+    {
+        if ($this->content_type !== ContentType::Komersial) {
+            return [];
+        }
+
+        return array_values(array_filter(self::COMMERCIAL_BRIEF,
+            fn (string $label, string $key): bool => blank($this->commercial_brief[$key] ?? null), ARRAY_FILTER_USE_BOTH));
+    }
+
+    /**
+     * The points of the pre-publishing check for this item.
+     *
+     * @return array<string, string>
+     */
+    public function publishChecklist(): array
+    {
+        return $this->content_type === ContentType::Komersial ? [...self::PUBLISH_CHECKLIST, ...self::PUBLISH_CHECK_PAID] : self::PUBLISH_CHECKLIST;
+    }
+
+    /** Cek sebelum publikasi: the PIC (or a Strategist/Head) confirms every point of Bab 6-1. */
+    public function confirmPublishCheck(User $by): void
+    {
+        Gate::forUser($by)->authorize('checkPublish', $this);
+
+        $this->publish_checked_at = now();
+        $this->publish_checked_by = $by->id;
+        $this->save();
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function publishCheckedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'publish_checked_by');
+    }
+
     /**
      * A warning when the brief came in (or, still in Planning, will come in) later than SOP Tim Digital
      * Bab 4 asks: ≥ 7 working days before publishing for video, ≥ 3 for design. The SOP marks the

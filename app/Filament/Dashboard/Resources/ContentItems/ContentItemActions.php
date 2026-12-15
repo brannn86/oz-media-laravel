@@ -6,6 +6,7 @@ use App\Enums\ContentStage;
 use App\Models\ContentItem;
 use Closure;
 use Filament\Actions\Action;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
@@ -25,7 +26,7 @@ class ContentItemActions
      */
     public static function all(): array
     {
-        return [self::passQc(), self::requestQcFix(), self::approve(), self::requestRevision(), self::move()];
+        return [self::passQc(), self::requestQcFix(), self::approve(), self::requestRevision(), self::publishCheck(), self::move()];
     }
 
     public static function passQc(): Action
@@ -60,6 +61,33 @@ class ContentItemActions
             ->action(self::guarded(function (ContentItem $record, array $data): void {
                 $record->requestQcFix(auth()->user(), $data['note']);
                 Notification::make()->success()->title('Perbaikan diminta, PIC sudah diberi tahu')->send();
+            }));
+    }
+
+    /** Cek sebelum publikasi (SOP Tim Digital Bab 6-1): every point, ticked by the PIC or a Strategist/Head. */
+    public static function publishCheck(): Action
+    {
+        return Action::make('publishCheck')
+            ->label('Cek sebelum publikasi')
+            ->icon(Heroicon::OutlinedClipboardDocumentCheck)
+            ->color('primary')
+            ->visible(fn (ContentItem $record): bool => $record->publish_checked_at === null && auth()->user()->can('checkPublish', $record))
+            ->modalHeading(fn (ContentItem $record): string => 'Cek sebelum publikasi: '.$record->title)
+            ->modalDescription('SOP Bab 6-1. Persetujuan sudah dipastikan sistem; centang semua poin lain setelah benar-benar dicek.')
+            ->schema(fn (ContentItem $record): array => [
+                CheckboxList::make('checks')
+                    ->label('Sudah dipastikan')
+                    ->options($record->publishChecklist())
+                    ->required()
+                    ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail) use ($record): void {
+                        if (count(array_intersect((array) $value, array_keys($record->publishChecklist()))) < count($record->publishChecklist())) {
+                            $fail('Semua poin wajib dicentang sebelum publikasi.');
+                        }
+                    }),
+            ])
+            ->action(self::guarded(function (ContentItem $record): void {
+                $record->confirmPublishCheck(auth()->user());
+                Notification::make()->success()->title('Cek sebelum publikasi tercatat')->send();
             }));
     }
 

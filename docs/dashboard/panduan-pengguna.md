@@ -47,7 +47,7 @@ Head bisa memberi **hak menyetujui** ke orang tertentu (delegasi, SOP Bab 5-1). 
 3. **Approval hanya lewat Quality Control.** Konten baru bisa diajukan ke approver setelah Content Strategist (atau Head) menekan **Lolos QC**. Pembuat konten tidak bisa meloloskan QC sendiri.
 4. **Tidak ada publish tanpa persetujuan.** Konten hanya bisa masuk Publishing lewat tombol **Setujui**. Persetujuan tidak pernah otomatis, meskipun batas waktunya lewat.
 5. **Perubahan substansial setelah disetujui perlu persetujuan ulang.** Kalau judul, tujuan, format, platform, jenis konten, caption, atau link Drive diubah saat konten di tahap Publishing, konten otomatis kembali ke **Approval** dan approver diberi tahu lewat email. Konten tidak perlu QC ulang, cukup persetujuan ulang.
-6. **Catat publikasinya.** Sebelum konten masuk Monitoring & Evaluasi, isi **link postingan** dan **jadwal tayang** (waktu tayang sebenarnya). Ini Publishing Log SOP Bab 6-3 dan tanggal publikasi Content Calendar (Bab 3-1).
+6. **Catat publikasinya.** Sebelum konten masuk Monitoring & Evaluasi, isi **link postingan** dan **jadwal tayang** (waktu tayang sebenarnya). Ini Publishing Log SOP Bab 6-3 dan tanggal publikasi Content Calendar (Bab 3-1). Lakukan juga **Cek sebelum publikasi** (lihat bagian 5).
 7. **Mundur tahap menghapus persetujuan.** Kalau konten yang sudah disetujui dipindah kembali ke tahap sebelumnya (misalnya Editing), persetujuannya hilang dan konten harus disetujui lagi.
 8. **Setiap perpindahan tahap tercatat**: siapa yang memindahkan, kapan, dan catatannya. Riwayatnya ada di bagian **Riwayat tahap** pada halaman konten.
 
@@ -182,6 +182,30 @@ Konten yang masuk Quality Control dikirim lewat email ke Content Strategist di d
 
 Tombol ini hanya muncul untuk Content Strategist dan Head.
 
+### Konten komersial: brief dari Marketing & Sales (SOP Bab 3-4)
+
+Kalau **Jenis konten** = Komersial, muncul bagian **Brief komersial**. Head atau Strategist mengisinya dari brief resmi Marketing & Sales:
+
+- Wajib: nama klien atau brand, tujuan kampanye, materi dan pesan utama, deliverable yang dijanjikan, jadwal publikasi, ketentuan khusus dari klien, dan PIC Marketing & Sales.
+- Opsional: hak penggunaan konten, target hasil dan laporan yang dijanjikan, dan link dokumen brief.
+
+Konten komersial tidak bisa lewat tahap **Content Brief** sebelum semua field wajib terisi. Tim Digital tidak menjanjikan deliverable, harga, jumlah posting, atau target hasil di luar yang sudah disepakati Marketing & Sales.
+
+### Cek sebelum publikasi (SOP Bab 6-1)
+
+Saat konten di tahap **Publishing**, PIC (atau Head/Strategist) menekan **Cek sebelum publikasi** dan mencentang semua poin setelah benar-benar dicek:
+
+- Caption dan informasi sudah benar.
+- Ejaan dan tata bahasa sudah diperiksa.
+- Gaya dan identitas OZ sesuai standar.
+- Foto, video, dan musik memiliki izin penggunaan yang diperlukan.
+- Tag akun, hashtag, link, dan CTA sudah benar.
+- Format dan ukuran sesuai platform.
+- Jadwal publikasi sesuai Content Calendar.
+- Khusus konten komersial: diberi label **Paid Partnership** atau penanda **#iklan** (Etika Pariwara Indonesia).
+
+Poin "materi sudah mendapat approval" dijaga sistem. Siapa dan kapan cek dilakukan tampil di judul halaman konten. Konten tidak bisa masuk Monitoring & Evaluasi sebelum cek ini. Kalau konten kembali ke Approval (perubahan substansial atau mundur tahap), cek perlu diulang.
+
 ### Menyetujui dan meminta revisi (approver)
 
 Buka konten yang menunggu (tab **Perlu Persetujuan** atau widget di Dasbor), lalu pilih:
@@ -312,7 +336,10 @@ Link Google Drive belum diisi.
 Konten harus lolos Quality Control dulu. Hanya Content Strategist atau Head yang bisa menekan **Lolos QC**.
 
 **Kenapa tidak bisa masuk Monitoring & Evaluasi?**
-Link postingan atau jadwal tayang belum diisi.
+Link postingan atau jadwal tayang belum diisi, atau Cek sebelum publikasi belum dilakukan.
+
+**Kenapa konten komersial tidak bisa lewat Content Brief?**
+Brief komersial dari Marketing & Sales belum lengkap. Pesan error menyebut field yang masih kosong.
 
 **Konten yang sudah disetujui tiba-tiba kembali ke Approval.**
 Ada perubahan substansial (judul, caption, link Drive, dan lain-lain) setelah disetujui. Lihat **Riwayat tahap** untuk tahu siapa yang mengubahnya.

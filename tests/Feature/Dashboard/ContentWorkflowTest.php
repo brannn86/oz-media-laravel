@@ -3,15 +3,19 @@
 use App\Enums\ContentStage;
 use App\Enums\ContentType;
 use App\Enums\DashboardRole;
+use App\Filament\Dashboard\Resources\ContentItems\Pages\CreateContentItem;
+use App\Filament\Dashboard\Resources\ContentItems\Pages\EditContentItem;
 use App\Models\ContentItem;
 use App\Notifications\Dashboard\ContentItemNotification;
 use App\Support\WorkingHours;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DashboardSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Filament\Facades\Filament;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 
 beforeEach(function () {
     $this->seed([RolesAndPermissionsSeeder::class, DashboardSeeder::class]);
@@ -20,6 +24,7 @@ beforeEach(function () {
     $this->head = dashboardUser(DashboardRole::DigitalHead);
     $this->creator = dashboardUser(DashboardRole::Creator);
     $this->actingAs($this->head);
+    Filament::setCurrentPanel('dashboard');
 });
 
 /** An item waiting in Approval, made by the head for the creator. */
@@ -79,9 +84,64 @@ it('records the post link and publish time before monitoring starts', function (
         ->toThrow(ValidationException::class, 'Isi link postingan dan jadwal tayang dulu sebelum masuk Monitoring & Evaluasi.');
 
     $item->refresh()->update(['published_url' => 'https://www.instagram.com/p/abc', 'publish_at' => now()]);
+    expect(fn () => $item->refresh()->moveTo(ContentStage::Evaluation))
+        ->toThrow(ValidationException::class, 'Lakukan Cek sebelum publikasi dulu (SOP Bab 6-1).');
+
+    $item->refresh()->confirmPublishCheck($this->head);
     $item->refresh()->moveTo(ContentStage::Evaluation);
 
     expect($item->fresh()->stage)->toBe(ContentStage::Evaluation);
+});
+
+it('has the PIC tick every point of the pre-publishing check, which a change of content undoes', function () {
+    $item = itemInApproval();
+    $item->refresh()->approve($this->head);
+    $this->actingAs($this->creator); // the PIC
+
+    Livewire::test(EditContentItem::class, ['record' => $item->getKey()])
+        ->callAction('publishCheck', ['checks' => ['caption', 'spelling']])
+        ->assertHasActionErrors(['checks']);
+    expect($item->fresh()->publish_checked_at)->toBeNull();
+
+    Livewire::test(EditContentItem::class, ['record' => $item->getKey()])
+        ->callAction('publishCheck', ['checks' => array_keys(ContentItem::PUBLISH_CHECKLIST)])
+        ->assertHasNoActionErrors();
+    expect($item->fresh())->publish_checked_by->toBe($this->creator->id)->publish_checked_at->not->toBeNull();
+
+    // A substantial edit sends it back to Approval: the check goes with the approval.
+    $this->actingAs($this->head);
+    $item->refresh()->update(['caption' => 'Caption baru']);
+    expect($item->fresh())->stage->toBe(ContentStage::Approval)->publish_checked_at->toBeNull();
+});
+
+it('adds the paid partnership label to the check for commercial content only', function () {
+    expect((new ContentItem(['content_type' => ContentType::Komersial]))->publishChecklist())->toHaveKey('paid_label')
+        ->and((new ContentItem(['content_type' => ContentType::Rutin]))->publishChecklist())->not->toHaveKey('paid_label');
+});
+
+it('keeps commercial content at Content Brief until Marketing & Sales\' brief is complete', function () {
+    $item = ContentItem::factory()->create(['content_type' => ContentType::Komersial, 'commercial_brief' => ['client' => 'Brand X']]);
+    $item->moveTo(ContentStage::Brief);
+
+    expect(fn () => $item->refresh()->moveTo(ContentStage::Production))
+        ->toThrow(ValidationException::class, 'Konten komersial butuh brief resmi Marketing & Sales. Lengkapi dulu: Tujuan kampanye, Materi dan pesan utama, Deliverable yang dijanjikan, Jadwal publikasi, Ketentuan khusus dari klien, PIC Marketing & Sales.');
+
+    $item->refresh()->update(['commercial_brief' => completeCommercialBrief()]);
+    $item->refresh()->moveTo(ContentStage::Production);
+    expect($item->fresh()->stage)->toBe(ContentStage::Production);
+
+    // Other content types need no such brief.
+    $rutin = ContentItem::factory()->create();
+    $rutin->moveTo(ContentStage::Production);
+    expect($rutin->fresh()->stage)->toBe(ContentStage::Production);
+});
+
+it('shows the commercial brief fields only for commercial content', function () {
+    Livewire::test(CreateContentItem::class)
+        ->fillForm(['content_type' => ContentType::Rutin->value])
+        ->assertFormFieldHidden('commercial_brief.client')
+        ->fillForm(['content_type' => ContentType::Komersial->value])
+        ->assertFormFieldVisible('commercial_brief.client');
 });
 
 it('reaches Approval only through Quality Control', function (ContentStage $from) {
@@ -143,7 +203,8 @@ it('moves an approved item to Publishing and records who approved', function () 
 });
 
 it('only lets the right roles approve each content type', function (DashboardRole $role, ContentType $type, bool $allowed) {
-    $item = itemInApproval(['content_type' => $type]);
+    $brief = $type === ContentType::Komersial ? ['commercial_brief' => completeCommercialBrief()] : [];
+    $item = itemInApproval(['content_type' => $type, ...$brief]);
     $attempt = fn () => $item->approve(dashboardUser($role));
 
     $allowed ? $attempt() : expect($attempt)->toThrow(AuthorizationException::class);
@@ -262,3 +323,13 @@ it('flags an approval past its SLA, but never for types decided by urgency', fun
     expect($rutin->isApprovalOverdue())->toBeTrue()
         ->and($sensitif->isApprovalOverdue())->toBeFalse();
 });
+
+/** A complete Marketing & Sales brief (SOP Bab 3-4). */
+function completeCommercialBrief(): array
+{
+    return [
+        'client' => 'Brand X', 'objective' => 'Awareness produk baru', 'key_message' => 'Segar setiap pagi',
+        'deliverables' => '1 Reels, 3 Story', 'schedule' => '20–27 Desember', 'client_requirements' => 'Logo di detik pertama',
+        'sales_pic' => 'Rina (Sales)',
+    ];
+}
