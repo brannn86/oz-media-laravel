@@ -14,7 +14,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('departments', function (Blueprint $table) {
-            $table->json('settings')->nullable();
+            $table->jsonb('settings')->nullable();
         });
 
         Schema::table('content_items', function (Blueprint $table) {
