@@ -199,18 +199,32 @@ export function OzubathonHero({
                                 </span>
                             </a>
                         </div>
-                        {/* Its heading is an h2: the h1 above already names the
-                            event. It stays up behind the performers, who stand
-                            in front of it (later in the cell); only its own
-                            slide reads it out. */}
+                        {/* Its heading is an h2: the h1 above already names the event. */}
+                        <div {...slideProps(1, 'self-end lg:pb-20')}>
+                            <OzubathonLockup event={event} as="h2" />
+                        </div>
+                        {/* Behind the lineup: just the logo on its burst, up in
+                            the top-right corner the performers leave free. */}
                         <div
-                            {...slideProps(1, 'self-end lg:pb-20')}
+                            aria-hidden
                             className={cn(
-                                slideClass(slide >= 1),
-                                'self-end lg:pb-20',
+                                slideClass(slide >= 2),
+                                SLIDE_WIDTH,
+                                'relative aspect-[960/1223] self-end',
                             )}
                         >
-                            <OzubathonLockup event={event} as="h2" />
+                            <div className="absolute top-[1%] right-[1%] w-[38%]">
+                                <img
+                                    src={`${ASSETS}/burst.webp`}
+                                    alt=""
+                                    className="absolute top-1/2 left-1/2 w-[92%] max-w-none -translate-x-1/2 -translate-y-1/2 -rotate-6"
+                                />
+                                <img
+                                    src={`${ASSETS}/logo.svg`}
+                                    alt=""
+                                    className="relative w-full rotate-3 drop-shadow-[0_10px_14px_rgba(0,0,0,0.28)]"
+                                />
+                            </div>
                         </div>
                         {LINEUP.map((talent, i) => (
                             <div

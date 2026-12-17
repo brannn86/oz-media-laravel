@@ -71,13 +71,13 @@ export const LINEUP: Talent[] = [
         time: '10.00–11.00',
         name: 'Kopi Sanger',
         image: 'kopi-sanger',
-        // Left to right. The photo fills the width from 17% down; neighbours
+        // Left to right. The photo stands in the lower 76%; neighbours
         // alternate heights so the long names don't collide.
         people: [
-            { name: 'FLAVIOSHEVA', x: 25, y: 46 },
-            { name: 'Uncle Yama', x: 42, y: 55 },
-            { name: 'PARISGOINTOPARIS', x: 57, y: 46 },
-            { name: 'JevonJevv', x: 76, y: 55 },
+            { name: 'FLAVIOSHEVA', x: 27, y: 50 },
+            { name: 'Uncle Yama', x: 43, y: 59 },
+            { name: 'PARISGOINTOPARIS', x: 56, y: 50 },
+            { name: 'JevonJevv', x: 74, y: 59 },
         ],
     },
     {
@@ -153,7 +153,9 @@ export function TalentSlide({
                     alt=""
                     decoding="async"
                     className={cn(
-                        'absolute inset-0 size-full object-contain object-bottom drop-shadow-[0_10px_14px_rgba(0,0,0,0.28)]',
+                        'absolute inset-x-0 bottom-0 size-full object-contain object-bottom drop-shadow-[0_10px_14px_rgba(0,0,0,0.28)]',
+                        // Tall photos keep below the logo in the top-right corner.
+                        !talent.wide && 'h-[76%]',
                         active && 'ozb-pop',
                     )}
                 />
