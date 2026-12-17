@@ -213,7 +213,7 @@ export function OzubathonHero({
                                 'relative aspect-[960/1223] self-end',
                             )}
                         >
-                            <div className="absolute top-[1%] right-[1%] w-[38%]">
+                            <div className="absolute top-[1%] right-0 w-[48%]">
                                 <img
                                     src={`${ASSETS}/burst.webp`}
                                     alt=""
