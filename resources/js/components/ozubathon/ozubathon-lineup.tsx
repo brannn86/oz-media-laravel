@@ -86,7 +86,7 @@ export const LINEUP: Talent[] = [
         date: 'Jumat, 25 Des',
         time: '18.00–19.00',
         name: 'The Hollowcane',
-        image: 'the-hollowcane',
+        image: 'the-hollowcane-cropped',
         // Cropped at the thighs, so the label clears their faces.
         wide: 0.562,
     },
