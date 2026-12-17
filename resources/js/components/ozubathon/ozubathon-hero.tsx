@@ -1,7 +1,9 @@
 import { t } from '@/lib/i18n';
 import { Link } from '@inertiajs/react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { HeroPlayer } from '@/components/player/hero-player';
+import { LINEUP, TalentSlide } from '@/components/ozubathon/ozubathon-lineup';
 import {
     OzubathonGround,
     OzubathonLockup,
@@ -9,6 +11,7 @@ import {
 } from '@/components/ozubathon/ozubathon-parts';
 import { useNow } from '@/hooks/use-now';
 import { ozubathonClock } from '@/lib/ozubathon';
+import { cn } from '@/lib/utils';
 import { formatTime } from '@/lib/wib';
 import stationRoutes from '@/routes/station';
 import type { Broadcast, Ozubathon, Station } from '@/types';
@@ -17,6 +20,10 @@ const ASSETS = '/images/ozubathon';
 // Decoded from the QR code printed on the call-to-action image.
 const CTA_URL = 'https://bit.ly/KetentuanPostingTakeOZver?r=qr';
 const SLIDE_MS = 7_000;
+// The call to action, the logo lockup, then the lineup in rundown order.
+const SLIDE_COUNT = 2 + LINEUP.length;
+// The call to action's width; every slide shares it.
+const SLIDE_WIDTH = 'mx-auto w-[min(86vw,22rem)] lg:mx-0 lg:w-full lg:max-w-[30rem]';
 
 const slideClass = (active: boolean) =>
     active
@@ -46,19 +53,42 @@ export function OzubathonHero({
     // During the 55 hours the station is live even between scheduled shows.
     const now = useNow(Date.parse(broadcast.at), 60_000);
     const live = ozubathonClock(event, now).phase === 'live';
-    // 0: the call to action, 1: the logo lockup. Holds while hovered or focused.
     const [slide, setSlide] = useState(0);
-    const [paused, setPaused] = useState(false);
+    // Stopped by the pause button or reduced motion; held while hovered or focused.
+    const [stopped, setStopped] = useState(false);
+    const [held, setHeld] = useState(false);
+    // Slides shown so far: only those (and the next) load their photo.
+    const [seen, setSeen] = useState(() => new Set([0]));
+    const go = (to: number) => {
+        const index = (to + SLIDE_COUNT) % SLIDE_COUNT;
+        setSlide(index);
+        setSeen((s) => (s.has(index) ? s : new Set(s).add(index)));
+    };
 
     useEffect(() => {
-        if (paused) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            setStopped(true);
+        }
+    }, []);
+
+    useEffect(() => {
+        if (stopped || held) {
             return;
         }
 
-        const id = setInterval(() => setSlide((s) => 1 - s), SLIDE_MS);
+        const id = setTimeout(() => go(slide + 1), SLIDE_MS);
 
-        return () => clearInterval(id);
-    }, [paused]);
+        return () => clearTimeout(id);
+    }, [stopped, held, slide]);
+
+    const slideProps = (index: number, className: string) => ({
+        role: 'group',
+        'aria-roledescription': 'slide',
+        'aria-label': `${index + 1} / ${SLIDE_COUNT}`,
+        inert: slide !== index,
+        'aria-hidden': slide !== index,
+        className: cn(slideClass(slide === index), className),
+    });
 
     return (
         <section aria-labelledby="ozubathon-title" className="text-oz-black">
@@ -85,55 +115,105 @@ export function OzubathonHero({
                 {/* Phones: lockup, player, meter (tune in first). Wide: the player
                     spanning both on the left, lockup over the meter on the right. */}
                 <div className="relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-8 px-4 pt-6 pb-10 sm:px-6 sm:pt-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-x-12 lg:gap-y-8 lg:pt-10 lg:pb-14">
-                    {/* The Take OZver call to action and the logo lockup take
-                        turns in one cell. max-lg:pb-10: room for Ozzy, who leans
-                        over the card top on phones. Wide: the cell runs behind
-                        the meter so the mic stand stands lower; the lockup's
-                        padding keeps it clear. */}
+                    {/* The Take OZver call to action, the logo lockup and the
+                        lineup take turns in one cell. max-lg:pb-10: room for
+                        Ozzy, who leans over the card top on phones. Wide: the
+                        cell runs behind the meter so the mic stand and the
+                        performers stand lower; the lockup's padding keeps it
+                        clear. */}
                     <div
-                        className="grid max-lg:pb-10 lg:col-start-2 lg:row-start-1 lg:-mb-20 lg:self-end"
-                        onMouseEnter={() => setPaused(true)}
-                        onMouseLeave={() => setPaused(false)}
-                        onFocus={() => setPaused(true)}
-                        onBlur={() => setPaused(false)}
+                        role="region"
+                        aria-roledescription="carousel"
+                        aria-label="Ozubathon"
+                        className="relative grid max-lg:pb-10 lg:col-start-2 lg:row-start-1 lg:-mb-20 lg:self-end"
+                        onMouseEnter={() => setHeld(true)}
+                        onMouseLeave={() => setHeld(false)}
+                        onFocus={() => setHeld(true)}
+                        onBlur={() => setHeld(false)}
                     >
                         <h1 id="ozubathon-title" className="sr-only">
                             55 Ozubathon: loud and live
                         </h1>
-                        <a
-                            href={CTA_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            inert={slide !== 0}
-                            aria-hidden={slide !== 0}
-                            className={`${slideClass(slide === 0)} relative mx-auto block w-[min(86vw,22rem)] self-end rounded-lg focus-visible:ring-4 focus-visible:ring-oz-black focus-visible:outline-none lg:mx-0 lg:w-full lg:max-w-[30rem]`}
-                        >
-                            <img
-                                src={`${ASSETS}/cta-takeozver.webp`}
-                                alt="Yuk siaran di OZ Radio! Scan here, deadline 21 December 2026"
-                                className="ozb-slap w-full drop-shadow-[0_10px_14px_rgba(0,0,0,0.28)] [--ozb-delay:120ms]"
-                            />
-                            {/* Under the QR code, which spans 57%–96% across
-                                and ends 64% down the image. */}
-                            <span
-                                aria-hidden
-                                className="absolute top-[67%] right-[4%] left-[57%] flex flex-col items-center gap-1.5 font-ozb-display leading-none tracking-wide uppercase"
-                            >
-                                <span className="ozb-slap -rotate-[4deg] bg-oz-black px-3 py-1.5 text-lg text-oz-white shadow-[0_8px_16px_-6px_rgba(0,0,0,0.5)] [--ozb-delay:220ms] sm:text-2xl">
-                                    Deadline
-                                </span>
-                                <span className="ozb-slap rotate-[2deg] border-[3px] border-oz-black bg-oz-white px-2 py-1 text-center text-base whitespace-nowrap text-oz-black shadow-[0_8px_16px_-6px_rgba(0,0,0,0.45)] [--ozb-delay:300ms] sm:text-xl">
-                                    21 December 2026
-                                </span>
-                            </span>
-                        </a>
-                        {/* The h1 above already names the event. */}
+
+                        {/* The poster's black tape, as buttons. */}
                         <div
-                            aria-hidden
-                            className={`${slideClass(slide === 1)} self-end lg:pb-20`}
+                            className={`${SLIDE_WIDTH} pointer-events-none absolute inset-x-0 top-0 z-20`}
                         >
+                            <div className="pointer-events-auto inline-flex -rotate-2 items-center gap-0.5 rounded-full border-2 border-oz-white bg-oz-black p-0.5 text-oz-white shadow-[0_8px_16px_-6px_rgba(0,0,0,0.5)]">
+                                {[
+                                    {
+                                        label: t('Previous slide'),
+                                        icon: ChevronLeft,
+                                        onClick: () => go(slide - 1),
+                                    },
+                                    {
+                                        label: stopped
+                                            ? t('Play slides')
+                                            : t('Pause slides'),
+                                        icon: stopped ? Play : Pause,
+                                        onClick: () => setStopped((s) => !s),
+                                    },
+                                    {
+                                        label: t('Next slide'),
+                                        icon: ChevronRight,
+                                        onClick: () => go(slide + 1),
+                                    },
+                                ].map(({ label, icon: Icon, onClick }) => (
+                                    <button
+                                        key={label}
+                                        type="button"
+                                        aria-label={label}
+                                        onClick={onClick}
+                                        className="grid size-9 cursor-pointer place-items-center rounded-full hover:bg-oz-white/15 focus-visible:ring-2 focus-visible:ring-ozb-yellow focus-visible:outline-none"
+                                    >
+                                        <Icon className="size-5" aria-hidden />
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div {...slideProps(0, `${SLIDE_WIDTH} self-end`)}>
+                            <a
+                                href={CTA_URL}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="relative block rounded-lg focus-visible:ring-4 focus-visible:ring-oz-black focus-visible:outline-none"
+                            >
+                                <img
+                                    src={`${ASSETS}/cta-takeozver.webp`}
+                                    alt="Yuk siaran di OZ Radio! Scan here, deadline 21 December 2026"
+                                    className="ozb-slap w-full drop-shadow-[0_10px_14px_rgba(0,0,0,0.28)] [--ozb-delay:120ms]"
+                                />
+                                {/* Under the QR code, which spans 57%–96% across
+                                    and ends 64% down the image. */}
+                                <span
+                                    aria-hidden
+                                    className="absolute top-[67%] right-[4%] left-[57%] flex flex-col items-center gap-1.5 font-ozb-display leading-none tracking-wide uppercase"
+                                >
+                                    <span className="ozb-slap -rotate-[4deg] bg-oz-black px-3 py-1.5 text-lg text-oz-white shadow-[0_8px_16px_-6px_rgba(0,0,0,0.5)] [--ozb-delay:220ms] sm:text-2xl">
+                                        Deadline
+                                    </span>
+                                    <span className="ozb-slap rotate-[2deg] border-[3px] border-oz-black bg-oz-white px-2 py-1 text-center text-base whitespace-nowrap text-oz-black shadow-[0_8px_16px_-6px_rgba(0,0,0,0.45)] [--ozb-delay:300ms] sm:text-xl">
+                                        21 December 2026
+                                    </span>
+                                </span>
+                            </a>
+                        </div>
+                        {/* Its heading is an h2: the h1 above already names the event. */}
+                        <div {...slideProps(1, 'self-end lg:pb-20')}>
                             <OzubathonLockup event={event} as="h2" />
                         </div>
+                        {LINEUP.map((talent, i) => (
+                            <div
+                                key={talent.image}
+                                {...slideProps(i + 2, `${SLIDE_WIDTH} self-end`)}
+                            >
+                                <TalentSlide
+                                    talent={talent}
+                                    load={seen.has(i + 2) || slide + 1 === i + 2}
+                                />
+                            </div>
+                        ))}
                     </div>
 
                     <div className="relative lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-center">
