@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 import { HeroPlayer } from '@/components/player/hero-player';
 import {
     OzubathonGround,
-    OzubathonLockup,
     OzubathonMeter,
 } from '@/components/ozubathon/ozubathon-parts';
 import { useNow } from '@/hooks/use-now';
@@ -14,6 +13,8 @@ import stationRoutes from '@/routes/station';
 import type { Broadcast, Ozubathon, Station } from '@/types';
 
 const ASSETS = '/images/ozubathon';
+// Decoded from the QR code printed on the call-to-action image.
+const CTA_URL = 'https://bit.ly/KetentuanPostingTakeOZver?r=qr';
 
 /**
  * The station home hero while the Ozubathon theme is on: the poster's
@@ -64,11 +65,38 @@ export function OzubathonHero({
                 {/* Phones: lockup, player, meter (tune in first). Wide: the player
                     spanning both on the left, lockup over the meter on the right. */}
                 <div className="relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-8 px-4 pt-6 pb-10 sm:px-6 sm:pt-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-x-12 lg:gap-y-8 lg:pt-10 lg:pb-14">
-                    <div
-                        id="ozubathon-title"
-                        className="lg:col-start-2 lg:row-start-1 lg:self-end"
-                    >
-                        <OzubathonLockup event={event} />
+                    {/* The Take OZver call to action stands in for the logo
+                        lockup; the heading stays for screen readers. */}
+                    {/* max-lg:pb-10: room for Ozzy, who leans over the card top on phones. */}
+                    <div className="max-lg:pb-10 lg:col-start-2 lg:row-start-1 lg:self-end">
+                        <h1 id="ozubathon-title" className="sr-only">
+                            55 Ozubathon: loud and live
+                        </h1>
+                        <a
+                            href={CTA_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="relative mx-auto block w-[min(86vw,22rem)] rounded-lg focus-visible:ring-4 focus-visible:ring-oz-black focus-visible:outline-none lg:mx-0 lg:w-full lg:max-w-[30rem]"
+                        >
+                            <img
+                                src={`${ASSETS}/cta-takeozver.webp`}
+                                alt="Yuk siaran di OZ Radio! Scan here, deadline 21 December 2026"
+                                className="ozb-slap w-full drop-shadow-[0_10px_14px_rgba(0,0,0,0.28)] [--ozb-delay:120ms]"
+                            />
+                            {/* Under the QR code, which spans 57%–96% across
+                                and ends 64% down the image. */}
+                            <span
+                                aria-hidden
+                                className="absolute top-[67%] right-[4%] left-[57%] flex flex-col items-center gap-1.5 font-ozb-display leading-none tracking-wide uppercase"
+                            >
+                                <span className="ozb-slap -rotate-[4deg] bg-oz-black px-3 py-1.5 text-lg text-oz-white shadow-[0_8px_16px_-6px_rgba(0,0,0,0.5)] [--ozb-delay:220ms] sm:text-2xl">
+                                    Deadline
+                                </span>
+                                <span className="ozb-slap rotate-[2deg] border-[3px] border-oz-black bg-oz-white px-2 py-1 text-center text-base whitespace-nowrap text-oz-black shadow-[0_8px_16px_-6px_rgba(0,0,0,0.45)] [--ozb-delay:300ms] sm:text-xl">
+                                    21 December 2026
+                                </span>
+                            </span>
+                        </a>
                     </div>
 
                     <div className="relative lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-center">
