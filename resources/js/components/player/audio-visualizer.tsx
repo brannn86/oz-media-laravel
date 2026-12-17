@@ -20,6 +20,8 @@ const GAP = 0.28;
 /** Where `rays` mode's sunbeams start and reach (share of the radius). */
 const RAY_INNER = 0.64;
 const RAY_REACH = 0.34;
+/** About 30 fps: smooth enough for bars, half the work of a 60 Hz phone. */
+const FRAME_MS = 1000 / 30;
 
 /**
  * Live bar visualizer for the radio, drawn on a canvas.
@@ -28,6 +30,9 @@ const RAY_REACH = 0.34;
  * devices, or a stream that blocks analysis) it falls back to a gentle
  * decorative motion while playing. Paused, the bars sink to a low idle
  * line; with reduced motion they stay still.
+ *
+ * It only draws while on screen, and stops once paused bars have settled,
+ * so a phone playing the radio isn't redrawing a canvas nobody sees.
  *
  * `rays` draws the same spectrum as sunbeams around a circle instead (OZ
  * Bali's sun), 9 kHz at the top, in the --bali-gold/--bali-sand colours.
@@ -45,9 +50,12 @@ export function AudioVisualizer({
 }) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const playingRef = useRef(playing);
+    /** Restarts the drawing loop; set by the drawing effect. */
+    const wakeRef = useRef<() => void>(() => undefined);
 
     useEffect(() => {
         playingRef.current = playing;
+        wakeRef.current();
     }, [playing]);
 
     useEffect(() => {
@@ -92,6 +100,9 @@ export function AudioVisualizer({
         const bars = BANDS.length * 2;
         const heights = new Float32Array(bars);
         let frame = 0;
+        let running = false;
+        let visible = true;
+        let last = 0;
         let width = 0;
         let height = 0;
 
@@ -102,6 +113,8 @@ export function AudioVisualizer({
             canvas.width = Math.round(width * ratio);
             canvas.height = Math.round(height * ratio);
             context.setTransform(ratio, 0, 0, ratio, 0, 0);
+            // Resizing clears the canvas: draw again, even if it had stopped.
+            wakeRef.current();
         };
 
         const observer = new ResizeObserver(resize);
@@ -146,10 +159,23 @@ export function AudioVisualizer({
             return Math.max(0.06, envelope(fromCentre) * (0.55 + wave * 0.4));
         };
 
-        const draw = (time: number) => {
+        /** Draws one frame; true once every bar has reached its target. */
+        const draw = (time: number, elapsed: number): boolean => {
             if (analyser && playingRef.current) {
                 analyser.getByteFrequencyData(bins);
             }
+
+            // Eases a quarter of the way per 60 Hz frame, whatever the frame rate.
+            const ease = 1 - 0.75 ** (elapsed / (1000 / 60));
+            let settled = true;
+            /** Eases bar i towards its target and returns its height. */
+            const step = (i: number): number => {
+                const gap = target(i, time) - heights[i];
+                settled &&= Math.abs(gap) < 0.002;
+                heights[i] += gap * ease;
+
+                return heights[i];
+            };
 
             context.clearRect(0, 0, width, height);
 
@@ -169,18 +195,17 @@ export function AudioVisualizer({
                 context.strokeStyle = gradient;
                 context.lineCap = 'round';
                 context.lineWidth = ((2 * Math.PI * inner) / bars) * 0.42;
+                // One path for every ray: one stroke a frame, not 68.
+                context.beginPath();
 
                 for (let i = 0; i < bars; i++) {
-                    heights[i] += (target(i, time) - heights[i]) * 0.25;
-
                     // i = 0 at the bottom, so the middle (9 kHz) is at the top.
                     const angle = (i / bars) * 2 * Math.PI + Math.PI / 2;
                     const outer =
-                        inner + Math.max(3, heights[i] * radius * RAY_REACH);
+                        inner + Math.max(3, step(i) * radius * RAY_REACH);
                     const cos = Math.cos(angle);
                     const sin = Math.sin(angle);
 
-                    context.beginPath();
                     context.moveTo(
                         width / 2 + cos * inner,
                         height / 2 + sin * inner,
@@ -189,12 +214,11 @@ export function AudioVisualizer({
                         width / 2 + cos * outer,
                         height / 2 + sin * outer,
                     );
-                    context.stroke();
                 }
 
-                frame = window.requestAnimationFrame(draw);
+                context.stroke();
 
-                return;
+                return settled;
             }
 
             const gradient = context.createLinearGradient(0, height, 0, 0);
@@ -206,33 +230,77 @@ export function AudioVisualizer({
             const slot = width / bars;
             const barWidth = slot * (1 - GAP);
             const radius = Math.min(barWidth / 2, 6);
+            // One path for every bar: one fill a frame, not 68.
+            context.beginPath();
 
             for (let i = 0; i < bars; i++) {
-                // Ease towards the target: smooth rise and fall.
-                heights[i] += (target(i, time) - heights[i]) * 0.25;
-
-                const barHeight = Math.max(2, heights[i] * height);
+                const barHeight = Math.max(2, step(i) * height);
                 const x = i * slot + (slot - barWidth) / 2;
                 const y = height - barHeight;
 
-                context.beginPath();
                 context.roundRect(x, y, barWidth, barHeight, [
                     radius,
                     radius,
                     0,
                     0,
                 ]);
-                context.fill();
             }
 
-            frame = window.requestAnimationFrame(draw);
+            context.fill();
+
+            return settled;
         };
 
-        frame = window.requestAnimationFrame(draw);
+        const loop = (time: number) => {
+            frame = 0;
+
+            if (!visible) {
+                running = false;
+
+                return;
+            }
+
+            // Three quarters of the slot, so frame jitter on a 60 Hz display still
+            // draws every other frame (not every third); 120 Hz draws every third.
+            if (time - last >= FRAME_MS * 0.75) {
+                const settled = draw(time, Math.min(time - last, 250));
+                last = time;
+
+                // Paused and still: nothing will move until play or a resize.
+                if (settled && !playingRef.current) {
+                    running = false;
+
+                    return;
+                }
+            }
+
+            frame = window.requestAnimationFrame(loop);
+        };
+
+        const wake = () => {
+            if (running || !visible) {
+                return;
+            }
+
+            running = true;
+            last = performance.now() - FRAME_MS;
+            frame = window.requestAnimationFrame(loop);
+        };
+
+        // Off screen (scrolled past, or the hero hidden behind the video): stop drawing.
+        const visibility = new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            wake();
+        });
+        visibility.observe(canvas);
+        wakeRef.current = wake;
+        wake();
 
         return () => {
             window.cancelAnimationFrame(frame);
             observer.disconnect();
+            visibility.disconnect();
+            wakeRef.current = () => undefined;
         };
     }, [analyser, shape]);
 
