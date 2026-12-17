@@ -43,6 +43,14 @@ export default function StationNewsIndex() {
                               { station: station.name },
                           )
                 }
+                illustration={
+                    <img
+                        src="/images/ozzy/ozzy-reading.webp"
+                        alt=""
+                        aria-hidden
+                        className="w-36 sm:w-44 md:w-52"
+                    />
+                }
             >
                 <nav
                     aria-label={t('News sections')}

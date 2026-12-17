@@ -199,8 +199,17 @@ export function OzubathonHero({
                                 </span>
                             </a>
                         </div>
-                        {/* Its heading is an h2: the h1 above already names the event. */}
-                        <div {...slideProps(1, 'self-end lg:pb-20')}>
+                        {/* Its heading is an h2: the h1 above already names the
+                            event. It stays up behind the performers, who stand
+                            in front of it (later in the cell); only its own
+                            slide reads it out. */}
+                        <div
+                            {...slideProps(1, 'self-end lg:pb-20')}
+                            className={cn(
+                                slideClass(slide >= 1),
+                                'self-end lg:pb-20',
+                            )}
+                        >
                             <OzubathonLockup event={event} as="h2" />
                         </div>
                         {LINEUP.map((talent, i) => (
@@ -211,6 +220,7 @@ export function OzubathonHero({
                                 <TalentSlide
                                     talent={talent}
                                     load={seen.has(i + 2) || slide + 1 === i + 2}
+                                    active={slide === i + 2}
                                 />
                             </div>
                         ))}

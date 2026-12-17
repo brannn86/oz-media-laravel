@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
 
 const ASSETS = '/images/ozubathon/lineup';
@@ -126,15 +127,23 @@ export const LINEUP: Talent[] = [
  * white one), like the 55 Ozubathon lockup.
  *
  * `load` false renders the box without the photo, so slides not yet reached
- * don't download theirs.
+ * don't download theirs. `active` plays the entrance: the photo pops up from
+ * the performer's feet and the stickers slap on after it, each time the slide
+ * comes round (the classes are added anew, which restarts the animations).
  */
 export function TalentSlide({
     talent,
     load,
+    active,
 }: {
     talent: Talent;
     load: boolean;
+    active: boolean;
 }) {
+    // Stickers slap on one after another once the photo has landed.
+    const slap = active ? 'ozb-slap' : undefined;
+    const delay = (ms: number) => ({ '--ozb-delay': `${ms}ms` }) as CSSProperties;
+
     return (
         // The call to action's shape, so every slide fills the same cell.
         <figure className="relative aspect-[960/1223] w-full">
@@ -143,14 +152,22 @@ export function TalentSlide({
                     src={`${ASSETS}/${talent.image}.webp`}
                     alt=""
                     decoding="async"
-                    className="absolute inset-0 size-full object-contain object-bottom drop-shadow-[0_10px_14px_rgba(0,0,0,0.28)]"
+                    className={cn(
+                        'absolute inset-0 size-full object-contain object-bottom drop-shadow-[0_10px_14px_rgba(0,0,0,0.28)]',
+                        active && 'ozb-pop',
+                    )}
                 />
             )}
             {talent.people?.map((person, i) => (
                 <span
                     key={person.name}
-                    style={{ left: `${person.x}%`, top: `${person.y}%` }}
+                    style={{
+                        left: `${person.x}%`,
+                        top: `${person.y}%`,
+                        ...delay(420 + i * 90),
+                    }}
                     className={cn(
+                        slap,
                         'absolute -translate-x-1/2 border-[3px] border-oz-white bg-ozb-yellow px-2 py-1 font-ozb-display text-sm leading-none tracking-wide whitespace-nowrap text-oz-black shadow-[0_8px_16px_-6px_rgba(0,0,0,0.45)] sm:text-lg',
                         // A white tick up to the person it names.
                         "before:absolute before:-top-[10px] before:left-1/2 before:-translate-x-1/2 before:border-x-[7px] before:border-b-[7px] before:border-x-transparent before:border-b-oz-white before:content-['']",
@@ -173,18 +190,27 @@ export function TalentSlide({
                     !talent.wide && 'bottom-[18%]',
                 )}
             >
-                <span className="relative z-10 ml-[4%] -rotate-[4deg] bg-oz-black px-3 py-1.5 text-lg tracking-wide text-oz-white shadow-[0_8px_16px_-6px_rgba(0,0,0,0.5)] sm:text-2xl">
+                <span
+                    style={delay(300)}
+                    className={cn(slap, 'relative z-10 ml-[4%] -rotate-[4deg] bg-oz-black px-3 py-1.5 text-lg tracking-wide text-oz-white shadow-[0_8px_16px_-6px_rgba(0,0,0,0.5)] sm:text-2xl')}
+                >
                     Day {talent.day}
                 </span>
                 {/* Named person by person instead, on the photo. */}
                 {talent.people ? (
                     <span className="sr-only">{talent.name}</span>
                 ) : (
-                    <span className="-mt-1 -rotate-[2deg] border-[3px] border-oz-white bg-ozb-yellow px-3 py-1.5 text-3xl text-balance text-oz-black shadow-[0_8px_16px_-6px_rgba(0,0,0,0.45)] sm:text-4xl">
+                    <span
+                        style={delay(380)}
+                        className={cn(slap, '-mt-1 -rotate-[2deg] border-[3px] border-oz-white bg-ozb-yellow px-3 py-1.5 text-3xl text-balance text-oz-black shadow-[0_8px_16px_-6px_rgba(0,0,0,0.45)] sm:text-4xl')}
+                    >
                         {talent.name}
                     </span>
                 )}
-                <span className="mt-1.5 ml-[8%] rotate-[1.5deg] border-[3px] border-oz-black bg-oz-white px-2.5 py-1 text-base tracking-wide whitespace-nowrap text-oz-black shadow-[0_8px_16px_-6px_rgba(0,0,0,0.35)] sm:text-xl">
+                <span
+                    style={delay(460)}
+                    className={cn(slap, 'mt-1.5 ml-[8%] rotate-[1.5deg] border-[3px] border-oz-black bg-oz-white px-2.5 py-1 text-base tracking-wide whitespace-nowrap text-oz-black shadow-[0_8px_16px_-6px_rgba(0,0,0,0.35)] sm:text-xl')}
+                >
                     {talent.date} · {talent.time} WIB
                 </span>
             </figcaption>
