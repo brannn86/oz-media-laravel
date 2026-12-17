@@ -3,7 +3,9 @@
 namespace App\Console\Commands;
 
 use App\Actions\Chat\ImportYouTubeChatAction;
+use App\Events\StationStreamStatusUpdated;
 use App\Models\Station;
+use App\Support\VideoStream;
 use App\Support\YouTube\YouTubeClient;
 use App\Support\YouTube\YouTubeException;
 use Illuminate\Console\Command;
@@ -60,8 +62,10 @@ class SyncYouTubeChat extends Command
         $state = YouTubeClient::liveState($station);
 
         if ($state === null || time() - $state['checked_at'] >= self::CHECK_EVERY_SECONDS) {
-            $state = ['live_chat_id' => $youtube->activeBroadcast($station)['live_chat_id'] ?? null, 'checked_at' => time()];
+            $broadcast = $youtube->activeBroadcast($station);
+            $state = ['live_chat_id' => $broadcast['live_chat_id'] ?? null, 'checked_at' => time()];
             YouTubeClient::rememberLiveState($station, $state);
+            $this->rememberLiveVideo($station, $broadcast['video_id'] ?? null);
         }
 
         $liveChatId = $state['live_chat_id'];
@@ -112,6 +116,31 @@ class SyncYouTubeChat extends Command
         }
     }
 
+    /**
+     * The player's backup source for the live video, when the station's video URL
+     * is this channel's live_stream link: YouTube sometimes serves the server's
+     * scrape of the /live page (oz:youtube-live) a bot check instead.
+     */
+    private function rememberLiveVideo(Station $station, ?string $videoId): void
+    {
+        $channel = VideoStream::youTubeChannelId($station->stream_video_url);
+
+        if ($channel === null || $channel !== $station->youtube_channel_id) {
+            return;
+        }
+
+        $before = VideoStream::describe($station->stream_video_url);
+
+        // Outlives the two-minute check, so a failed check keeps the last answer.
+        $videoId === null
+            ? Cache::forget(VideoStream::apiLiveVideoKey($channel))
+            : Cache::put(VideoStream::apiLiveVideoKey($channel), $videoId, now()->addMinutes(5));
+
+        if (VideoStream::describe($station->stream_video_url) !== $before) {
+            StationStreamStatusUpdated::dispatch($station);
+        }
+    }
+
     private function handleError(Station $station, YouTubeException $e): void
     {
         if ($e->isRevoked()) {
@@ -126,6 +155,7 @@ class SyncYouTubeChat extends Command
         if ($e->isChatGone()) {
             // The broadcast ended: look again on the next run.
             YouTubeClient::rememberLiveState($station, null);
+            $this->rememberLiveVideo($station, null);
 
             return;
         }

@@ -78,6 +78,12 @@ class VideoStream
         return "youtube:live-video:{$channelId}";
     }
 
+    /** Where oz:youtube-sync keeps it, from the connected channel's API: used when the /live page gives nothing. */
+    public static function apiLiveVideoKey(string $channelId): string
+    {
+        return "youtube:api-live-video:{$channelId}";
+    }
+
     private static function youTubeEmbedUrl(string $url): ?string
     {
         if (! self::isYouTube($url)) {
@@ -89,7 +95,7 @@ class VideoStream
         // A channel's current livestream: /embed/live_stream?channel=UC...
         if ($channel = self::youTubeChannelId($url)) {
             // YouTube's live_stream embed often says "unavailable" while live; oz:youtube-live finds the video itself.
-            $live = Cache::get(self::liveVideoKey($channel));
+            $live = Cache::get(self::liveVideoKey($channel)) ?? Cache::get(self::apiLiveVideoKey($channel));
 
             return $live
                 ? "https://www.youtube.com/embed/{$live}?autoplay=1"

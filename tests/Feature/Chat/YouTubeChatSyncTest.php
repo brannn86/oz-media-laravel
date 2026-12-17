@@ -5,8 +5,10 @@ use App\Actions\Chat\ModerateChatAction;
 use App\Enums\AdminRole;
 use App\Events\Chat\ChatMessageSent;
 use App\Events\Chat\ChatMessageUpdated;
+use App\Events\StationStreamStatusUpdated;
 use App\Filament\Pages\StationSettings;
 use App\Filament\Pages\StudioMode;
+use App\Http\Resources\StreamStatusResource;
 use App\Jobs\PostChatToYouTube;
 use App\Models\ChatMessage;
 use App\Models\Station;
@@ -131,6 +133,32 @@ describe('YouTube → website', function () {
 
         Http::assertSentCount(1);
         expect(YouTubeClient::liveChatId($this->station))->toBeNull();
+    });
+
+    it('gives the player the live video from the API when the /live page shows nothing', function () {
+        $this->station->update(['stream_video_url' => 'https://www.youtube.com/embed/live_stream?channel='.OZ_CHANNEL]);
+        Event::fake([StationStreamStatusUpdated::class, ChatMessageSent::class]);
+        Http::fake([
+            'www.youtube.com/*' => Http::response('<html>Sign in to confirm you’re not a bot</html>'),
+            '*/liveBroadcasts*' => Http::sequence()
+                ->push(['items' => [['id' => 'video-1', 'snippet' => ['liveChatId' => 'chat-1'], 'status' => ['privacyStatus' => 'public']]]])
+                ->push(['items' => []]),
+            '*/liveChat/messages/stream*' => Http::response('[]'),
+        ]);
+        $src = fn (): string => StreamStatusResource::make($this->station->fresh())->resolve()['video']['src'];
+
+        $this->artisan('oz:youtube-live')->assertSuccessful();
+        $this->artisan('oz:youtube-sync', ['--seconds' => 1])->assertSuccessful();
+
+        expect($src())->toBe('https://www.youtube.com/embed/video-1?autoplay=1');
+        Event::assertDispatchedTimes(StationStreamStatusUpdated::class, 1);
+
+        // Off air: back to the channel embed.
+        YouTubeClient::rememberLiveState($this->station, null);
+        $this->artisan('oz:youtube-sync', ['--seconds' => 1])->assertSuccessful();
+
+        expect($src())->toBe('https://www.youtube.com/embed/live_stream?channel='.OZ_CHANNEL.'&autoplay=1');
+        Event::assertDispatchedTimes(StationStreamStatusUpdated::class, 2);
     });
 
     it('drops a revoked connection so Station Settings asks for a reconnect', function () {
