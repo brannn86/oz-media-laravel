@@ -1,9 +1,10 @@
 import { t } from '@/lib/i18n';
 import { Link } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { HeroPlayer } from '@/components/player/hero-player';
 import {
     OzubathonGround,
+    OzubathonLockup,
     OzubathonMeter,
 } from '@/components/ozubathon/ozubathon-parts';
 import { useNow } from '@/hooks/use-now';
@@ -15,6 +16,12 @@ import type { Broadcast, Ozubathon, Station } from '@/types';
 const ASSETS = '/images/ozubathon';
 // Decoded from the QR code printed on the call-to-action image.
 const CTA_URL = 'https://bit.ly/KetentuanPostingTakeOZver?r=qr';
+const SLIDE_MS = 7_000;
+
+const slideClass = (active: boolean) =>
+    active
+        ? 'transition-[opacity,translate] duration-700 ease-out [grid-area:1/1]'
+        : 'pointer-events-none translate-x-8 opacity-0 transition-[opacity,translate] duration-700 ease-out [grid-area:1/1] motion-reduce:translate-x-0';
 
 /**
  * The station home hero while the Ozubathon theme is on: the poster's
@@ -39,6 +46,19 @@ export function OzubathonHero({
     // During the 55 hours the station is live even between scheduled shows.
     const now = useNow(Date.parse(broadcast.at), 60_000);
     const live = ozubathonClock(event, now).phase === 'live';
+    // 0: the call to action, 1: the logo lockup. Holds while hovered or focused.
+    const [slide, setSlide] = useState(0);
+    const [paused, setPaused] = useState(false);
+
+    useEffect(() => {
+        if (paused) {
+            return;
+        }
+
+        const id = setInterval(() => setSlide((s) => 1 - s), SLIDE_MS);
+
+        return () => clearInterval(id);
+    }, [paused]);
 
     return (
         <section aria-labelledby="ozubathon-title" className="text-oz-black">
@@ -65,10 +85,18 @@ export function OzubathonHero({
                 {/* Phones: lockup, player, meter (tune in first). Wide: the player
                     spanning both on the left, lockup over the meter on the right. */}
                 <div className="relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-8 px-4 pt-6 pb-10 sm:px-6 sm:pt-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-x-12 lg:gap-y-8 lg:pt-10 lg:pb-14">
-                    {/* The Take OZver call to action stands in for the logo
-                        lockup; the heading stays for screen readers. */}
-                    {/* max-lg:pb-10: room for Ozzy, who leans over the card top on phones. */}
-                    <div className="max-lg:pb-10 lg:col-start-2 lg:row-start-1 lg:self-end">
+                    {/* The Take OZver call to action and the logo lockup take
+                        turns in one cell. max-lg:pb-10: room for Ozzy, who leans
+                        over the card top on phones. Wide: the cell runs behind
+                        the meter so the mic stand stands lower; the lockup's
+                        padding keeps it clear. */}
+                    <div
+                        className="grid max-lg:pb-10 lg:col-start-2 lg:row-start-1 lg:-mb-20 lg:self-end"
+                        onMouseEnter={() => setPaused(true)}
+                        onMouseLeave={() => setPaused(false)}
+                        onFocus={() => setPaused(true)}
+                        onBlur={() => setPaused(false)}
+                    >
                         <h1 id="ozubathon-title" className="sr-only">
                             55 Ozubathon: loud and live
                         </h1>
@@ -76,7 +104,9 @@ export function OzubathonHero({
                             href={CTA_URL}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="relative mx-auto block w-[min(86vw,22rem)] rounded-lg focus-visible:ring-4 focus-visible:ring-oz-black focus-visible:outline-none lg:mx-0 lg:w-full lg:max-w-[30rem]"
+                            inert={slide !== 0}
+                            aria-hidden={slide !== 0}
+                            className={`${slideClass(slide === 0)} relative mx-auto block w-[min(86vw,22rem)] self-end rounded-lg focus-visible:ring-4 focus-visible:ring-oz-black focus-visible:outline-none lg:mx-0 lg:w-full lg:max-w-[30rem]`}
                         >
                             <img
                                 src={`${ASSETS}/cta-takeozver.webp`}
@@ -97,6 +127,13 @@ export function OzubathonHero({
                                 </span>
                             </span>
                         </a>
+                        {/* The h1 above already names the event. */}
+                        <div
+                            aria-hidden
+                            className={`${slideClass(slide === 1)} self-end lg:pb-20`}
+                        >
+                            <OzubathonLockup event={event} as="h2" />
+                        </div>
                     </div>
 
                     <div className="relative lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-center">
