@@ -62,8 +62,8 @@ export const LINEUP: Talent[] = [
         day: 2,
         date: 'Kamis, 24 Des',
         time: '14.00–15.00',
-        name: 'Flukeminimix',
-        image: 'flukeminimix',
+        name: 'Sir Dandy',
+        image: 'sir-dandy',
     },
     {
         day: 3,
