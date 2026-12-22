@@ -38,7 +38,7 @@ export const LINEUP: Talent[] = [
     {
         day: 1,
         date: 'Rabu, 23 Des',
-        time: '19.30–20.00',
+        time: '18.05–19.00',
         name: 'Nevel',
         image: 'nevel',
         wide: 0.718,
@@ -46,7 +46,7 @@ export const LINEUP: Talent[] = [
     {
         day: 2,
         date: 'Kamis, 24 Des',
-        time: '12.00–13.00',
+        time: '12.05–13.00',
         name: 'Ravi Andika',
         image: 'ravi-andika',
     },
@@ -61,6 +61,13 @@ export const LINEUP: Talent[] = [
     {
         day: 2,
         date: 'Kamis, 24 Des',
+        time: '14.00–15.00',
+        name: 'Flower Haze',
+        image: 'flower-haze',
+    },
+    {
+        day: 2,
+        date: 'Kamis, 24 Des',
         time: '22.00–23.00',
         name: 'Sir Dandy',
         image: 'sir-dandy',
@@ -68,7 +75,7 @@ export const LINEUP: Talent[] = [
     {
         day: 3,
         date: 'Jumat, 25 Des',
-        time: '10.00–11.00',
+        time: '10.05–11.00',
         name: 'Kopi Sanger',
         image: 'kopi-sanger',
         // Left to right. The photo stands in the lower 76%; neighbours
