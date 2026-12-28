@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import type { Track } from '@/types';
 
-/** The album cover of the song on air; nothing when there is none or it won't load. */
+/** A song's album cover; nothing when there is none or it won't load. */
 export function SongCover({
     track,
     className,
@@ -23,6 +23,7 @@ export function SongCover({
             key={src}
             src={src}
             alt=""
+            loading="lazy"
             onError={() => setBroken(src)}
             className={cn('shrink-0 rounded-lg object-cover', className)}
         />
