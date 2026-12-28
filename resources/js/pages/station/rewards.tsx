@@ -85,14 +85,7 @@ export default function StationRewards() {
                     'Earn points with :station and swap them for merch, tickets and more.',
                     { station: station.name },
                 )}
-                illustration={
-                    <img
-                        src="/images/ozzy/ozzy-disc-trophy.webp"
-                        alt=""
-                        aria-hidden
-                        className="w-36 sm:w-44 md:w-52"
-                    />
-                }
+                ozzy="ozzy-disc-trophy"
             >
                 {account && (
                     <div className="mt-8 flex flex-wrap gap-3">

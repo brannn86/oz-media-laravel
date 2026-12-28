@@ -20,14 +20,7 @@ export default function StationAnnouncers() {
                     'The people you hear on :station, morning to midnight.',
                     { station: station.name },
                 )}
-                illustration={
-                    <img
-                        src="/images/ozzy/ozzy-headphones.webp"
-                        alt=""
-                        aria-hidden
-                        className="w-36 sm:w-44 md:w-52"
-                    />
-                }
+                ozzy="ozzy-headphones"
             />
 
             <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">

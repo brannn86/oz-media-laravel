@@ -34,14 +34,7 @@ export default function StationPrograms() {
                 intro={t('Every show on :station, all times in WIB.', {
                     station: station.name,
                 })}
-                illustration={
-                    <img
-                        src="/images/ozzy/ozzy-dj.webp"
-                        alt=""
-                        aria-hidden
-                        className="w-44 sm:w-52 md:w-64"
-                    />
-                }
+                ozzy="ozzy-dj"
             >
                 <div
                     className="-mx-4 mt-10 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"

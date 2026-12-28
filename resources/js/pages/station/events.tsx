@@ -21,14 +21,7 @@ export default function StationEvents() {
                     'Gigs, meet-ups and community events from :station and friends.',
                     { station: station.name },
                 )}
-                illustration={
-                    <img
-                        src="/images/ozzy/ozzy-guitar.webp"
-                        alt=""
-                        aria-hidden
-                        className="w-44 sm:w-52 md:w-64"
-                    />
-                }
+                ozzy="ozzy-guitar"
             />
 
             <section

@@ -3,24 +3,25 @@ import type { ReactNode } from 'react';
 export function PageHeading({
     title,
     intro,
-    illustration,
+    ozzy,
     children,
 }: {
     title: string;
     intro?: string | null;
-    illustration?: ReactNode;
+    /** An Ozzy drawing from public/images/ozzy, by file name. */
+    ozzy?: string;
     children?: ReactNode;
 }) {
     return (
         <div className="border-b border-oz-black/10">
             <div
                 className={
-                    illustration
+                    ozzy
                         ? 'mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-14 sm:px-6 sm:pt-20 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-10'
                         : 'mx-auto max-w-7xl px-4 pt-14 pb-10 sm:px-6 sm:pt-20'
                 }
             >
-                <div className={illustration ? 'md:pb-10' : undefined}>
+                <div className={ozzy ? 'md:pb-10' : undefined}>
                     <h1 className="font-oz-display text-5xl leading-[0.95] font-extrabold tracking-tight text-balance sm:text-7xl">
                         {title}
                     </h1>
@@ -31,9 +32,15 @@ export function PageHeading({
                     )}
                     {children}
                 </div>
-                {illustration && (
+                {ozzy && (
                     <div className="pointer-events-none self-end justify-self-end select-none">
-                        {illustration}
+                        {/* Same height for every drawing, whatever its shape, so all page headers match. */}
+                        <img
+                            src={`/images/ozzy/${ozzy}.webp`}
+                            alt=""
+                            aria-hidden
+                            className="h-44 w-auto sm:h-52 md:h-64"
+                        />
                     </div>
                 )}
             </div>

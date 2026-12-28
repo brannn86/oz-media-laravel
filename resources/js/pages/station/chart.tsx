@@ -18,14 +18,7 @@ export default function StationChart() {
                     'The songs :station played most last week. A new chart every Monday.',
                     { station: station.name },
                 )}
-                illustration={
-                    <img
-                        src="/images/ozzy/ozzy-grooving.webp"
-                        alt=""
-                        aria-hidden
-                        className="w-44 sm:w-52 md:w-64"
-                    />
-                }
+                ozzy="ozzy-grooving"
             />
             <section
                 aria-label="OZ Top 10"
