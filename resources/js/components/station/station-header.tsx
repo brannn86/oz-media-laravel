@@ -23,6 +23,7 @@ export function stationNavigation({
         { label: t('Home'), href: stationRoutes.home(slug).url, exact: true },
         { label: t('Programs'), href: stationRoutes.programs(slug).url },
         { label: t('Announcers'), href: stationRoutes.announcers(slug).url },
+        { label: 'Top 10', href: stationRoutes.chart(slug).url },
         { label: t('Events'), href: stationRoutes.events(slug).url },
         { label: t('News'), href: stationRoutes.news.index(slug).url },
         ...(rewards_page
@@ -73,7 +74,7 @@ export function StationHeader({ station }: { station: Station }) {
                                                 active ? 'page' : undefined
                                             }
                                             className={cn(
-                                                'rounded-full px-4 py-2 font-oz text-sm font-semibold transition-colors focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none',
+                                                'rounded-full px-2.5 py-2 font-oz text-sm font-semibold whitespace-nowrap transition-colors xl:px-4 focus-visible:ring-4 focus-visible:ring-oz-yellow focus-visible:outline-none',
                                                 active
                                                     ? 'bg-oz-yellow text-oz-black'
                                                     : 'text-oz-black/70 hover:bg-oz-black/5 hover:text-oz-black',

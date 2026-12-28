@@ -126,6 +126,22 @@ export type NowPlaying = {
     listeners: number | null;
 };
 
+/** One song in the weekly Top 10. */
+export type ChartEntry = {
+    position: number;
+    /** Last week's position; null when it wasn't in the chart. */
+    previous: number | null;
+    /** Weeks in the chart so far, this one included. */
+    weeks: number;
+    plays: number;
+    title: string;
+    artist: string;
+    artwork_url: string | null;
+};
+
+/** The last full week, Monday to Sunday (WIB). */
+export type WeeklyChart = { from: string; to: string; entries: ChartEntry[] };
+
 export type PostCategory = { value: string; label: string };
 
 export type Post = {

@@ -31,7 +31,7 @@ it('keeps the privacy policy on a basic station, in its own shell', function () 
 
 it('switches off the other station pages on a basic station', function (string $path) {
     $this->get("/oz-bali/{$path}")->assertNotFound();
-})->with(['programs', 'announcers', 'events', 'news', 'rewards', 'about']);
+})->with(['programs', 'announcers', 'chart', 'events', 'news', 'rewards', 'about']);
 
 it('seeds OZ Bali as a basic station once', function () {
     $this->station->delete();

@@ -30,7 +30,7 @@ it('lists every public page and leaves out what visitors cannot open', function 
         $paths[] = parse_url((string) $url->loc, PHP_URL_PATH) ?? '/';
     }
 
-    expect($paths)->toContain('/', '/oz-bandung', '/oz-bandung/programs',
+    expect($paths)->toContain('/', '/oz-bandung', '/oz-bandung/programs', '/oz-bandung/chart',
         '/oz-bandung/news/live-story', '/oz-bandung/events/beach-gig', '/oz-bandung/about/sejarah',
         '/oz-bali', '/oz-bali/privacy')
         ->not->toContain('/oz-bandung/news/draft-story', '/oz-bandung/news/tomorrow-story',

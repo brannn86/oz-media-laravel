@@ -13,6 +13,7 @@ import { OnAirHero } from '@/components/station/on-air-hero';
 import { ProgramCards } from '@/components/station/program-cards';
 import { RecentlyPlayed } from '@/components/station/recently-played';
 import { SectionHeading } from '@/components/station/page-heading';
+import { SongChart, chartWeek } from '@/components/station/song-chart';
 import { SponsorBanner } from '@/components/station/sponsor-banner';
 import type { Sponsor } from '@/components/station/sponsor-banner';
 import { StationDetailsProvider } from '@/components/station/station-details';
@@ -27,6 +28,7 @@ import type {
     SocialHighlight,
     StationEvent,
     StationPageProps,
+    WeeklyChart,
 } from '@/types';
 
 type Props = StationPageProps & {
@@ -40,6 +42,7 @@ type Props = StationPageProps & {
     highlights: SocialHighlight[];
     programs: Program[];
     announcers: Announcer[];
+    chart: WeeklyChart;
     /** Null while the ad space is switched off. */
     sponsor: Sponsor | null;
 };
@@ -59,6 +62,7 @@ export default function StationHome() {
         highlights,
         programs,
         announcers,
+        chart,
         sponsor,
     } = usePage<Props>().props;
     const [lead, ...rest] = news;
@@ -94,6 +98,28 @@ export default function StationHome() {
             )}
 
             <RecentlyPlayed />
+
+            {chart.entries.length > 0 && (
+                <section
+                    aria-labelledby="chart-title"
+                    className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24"
+                >
+                    <SectionHeading
+                        id="chart-title"
+                        title="OZ Top 10"
+                        action={
+                            <Link
+                                href={stationRoutes.chart(station.slug)}
+                                className={moreLink}
+                            >
+                                {t('Full chart')}
+                            </Link>
+                        }
+                    />
+                    <p className="mb-6 font-semibold">{chartWeek(chart)}</p>
+                    <SongChart entries={chart.entries.slice(0, 5)} />
+                </section>
+            )}
 
             <StationDetailsProvider programs={programs} announcers={announcers}>
                 {programs.length > 0 && (

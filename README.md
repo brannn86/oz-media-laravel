@@ -159,6 +159,7 @@ Conventions:
 | `/{station}`                                   | Station home: on air, now playing, recently played |
 | `/{station}/programs`                          | Programs and schedule                              |
 | `/{station}/announcers`                        | Announcers                                         |
+| `/{station}/chart`                             | OZ Top 10: last week's most played songs           |
 | `/{station}/events`                            | Events                                             |
 | `/{station}/rewards`                           | OZ Poin rewards and leaderboard                    |
 | `/{station}/news`, `/{station}/news/{slug}`    | OZ News                                            |

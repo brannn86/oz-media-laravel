@@ -75,6 +75,7 @@ class CampaignLinks extends Page
         'event' => 'An event',
         'programs' => 'Programs & schedule',
         'announcers' => 'Announcers',
+        'chart' => 'OZ Top 10',
         'rewards' => 'OZ Poin',
     ];
 
@@ -196,6 +197,7 @@ class CampaignLinks extends Page
             'event' => filled($event) ? route('station.events.show', [$station, (string) $event]) : null,
             'programs' => route('station.programs', $station),
             'announcers' => route('station.announcers', $station),
+            'chart' => route('station.chart', $station),
             'rewards' => route('station.rewards', $station),
             default => null,
         };

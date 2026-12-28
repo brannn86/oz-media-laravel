@@ -52,6 +52,7 @@ Route::domain(config('oz.domains.main'))->group(function () {
             Route::get('/', [StationController::class, 'home'])->name('home');
             Route::get('programs', [StationController::class, 'programs'])->name('programs');
             Route::get('announcers', [StationController::class, 'announcers'])->name('announcers');
+            Route::get('chart', [StationController::class, 'chart'])->name('chart');
             Route::get('events', [StationController::class, 'events'])->name('events');
             Route::get('events/{slug}', [StationController::class, 'event'])->name('events.show');
             Route::get('rewards', [StationController::class, 'rewards'])->name('rewards');

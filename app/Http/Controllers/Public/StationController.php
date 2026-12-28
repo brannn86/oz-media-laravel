@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Actions\NowPlaying\GetWeeklyChartAction;
 use App\Actions\Points\GetLeaderboardAction;
 use App\Enums\DayOfWeek;
 use App\Enums\SocialPlatform;
@@ -72,6 +73,7 @@ class StationController extends Controller
             'announcers' => StationCache::remember($station, 'home-announcers', fn (): array => AnnouncerResource::collection(
                 $station->announcers()->active()->with(['programs' => fn ($query) => $query->active()])->orderBy('name')->get()
             )->resolve($request)),
+            'chart' => $this->weeklyChart($station),
         ]);
     }
 
@@ -102,6 +104,17 @@ class StationController extends Controller
             'announcers' => StationCache::remember($station, 'announcers-page', fn (): array => AnnouncerResource::collection(
                 $station->announcers()->active()->with(['programs' => fn ($query) => $query->active()])->orderBy('name')->get()
             )->resolve($request)),
+        ]);
+    }
+
+    /**
+     * The OZ Top 10: last week's most played songs.
+     */
+    public function chart(Station $station): Response
+    {
+        return Inertia::render('station/chart', [
+            'meta' => PageMeta::make("OZ Top 10 | {$station->name}", __('The songs :station played most last week. A new chart every Monday.', ['station' => $station->name])),
+            'chart' => $this->weeklyChart($station),
         ]);
     }
 
@@ -206,6 +219,20 @@ class StationController extends Controller
     public function privacy(Station $station): Response
     {
         return $this->contentPage($station->isBasic() ? 'basic/privacy' : 'station/privacy', __('Privacy policy')." | {$station->name}", $station->privacy_policy_content);
+    }
+
+    /**
+     * Keyed by the week, so the new chart is up as soon as Monday starts.
+     *
+     * @return array<string, mixed>
+     */
+    private function weeklyChart(Station $station): array
+    {
+        return StationCache::remember(
+            $station,
+            'weekly-chart:'.GetWeeklyChartAction::publishedAt()->toDateString(),
+            fn (): array => app(GetWeeklyChartAction::class)->handle($station),
+        );
     }
 
     /**

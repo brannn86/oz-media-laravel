@@ -62,7 +62,7 @@ class SitemapController extends Controller
                 continue;
             }
 
-            foreach (['programs', 'announcers', 'events', 'news.index', 'about'] as $name) {
+            foreach (['programs', 'announcers', 'chart', 'events', 'news.index', 'about'] as $name) {
                 $pages[] = [$at($name), null];
             }
 

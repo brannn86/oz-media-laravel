@@ -487,5 +487,13 @@
     "Previous slide": "Slide sebelumnya",
     "Next slide": "Slide berikutnya",
     "Pause slides": "Jeda slide",
-    "Play slides": "Putar slide"
+    "Play slides": "Putar slide",
+    "The songs :station played most last week. A new chart every Monday.": "Lagu yang paling sering diputar :station minggu lalu. Chart baru tiap Senin.",
+    "No chart yet. Check back on Monday.": "Chart-nya belum ada. Cek lagi hari Senin, ya.",
+    "Full chart": "Lihat semua",
+    "Played :count×": "Diputar :count×",
+    ":count weeks on the chart": ":count minggu di chart",
+    "Last week: number :position": "Minggu lalu: nomor :position",
+    "New": "Baru",
+    "Back in": "Balik lagi"
 }

@@ -1,7 +1,6 @@
 import { t } from '@/lib/i18n';
-import { Music } from 'lucide-react';
 import { usePlayer } from '@/components/player/player-context';
-import { SongCover } from '@/components/player/song-cover';
+import { SongCoverTile } from '@/components/player/song-cover';
 import { SectionHeading } from '@/components/station/page-heading';
 import { formatTime } from '@/lib/wib';
 
@@ -31,14 +30,7 @@ export function RecentlyPlayed({ limit = 6 }: { limit?: number }) {
                         key={track.id}
                         className="flex items-center gap-4 border-t border-oz-black/10 py-4"
                     >
-                        {/* The note shows through when a song has no cover, so the titles stay lined up. */}
-                        <div className="relative grid size-14 shrink-0 place-items-center rounded-lg bg-oz-black/5 text-oz-black/40">
-                            <Music className="size-5" aria-hidden />
-                            <SongCover
-                                track={track}
-                                className="absolute inset-0 size-full"
-                            />
-                        </div>
+                        <SongCoverTile track={track} className="size-14" />
                         <div className="min-w-0 flex-1">
                             <p className="truncate font-oz-display text-lg leading-tight font-extrabold">
                                 {track.title}
