@@ -111,6 +111,8 @@ export type Track = {
     id: number;
     title: string;
     artist: string | null;
+    /** Album cover; null when none was found. */
+    artwork_url: string | null;
     started_at: string;
     ended_at: string | null;
 };

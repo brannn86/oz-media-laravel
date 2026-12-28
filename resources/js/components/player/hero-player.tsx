@@ -23,6 +23,7 @@ import { AudioVisualizer } from '@/components/player/audio-visualizer';
 import { VolumeControl } from '@/components/player/player-bar';
 import { usePlayer } from '@/components/player/player-context';
 import type { StreamMode } from '@/components/player/player-context';
+import { SongCover } from '@/components/player/song-cover';
 import {
     VideoStage,
     feedLabel,
@@ -303,6 +304,7 @@ function HeroRadio({ broadcast }: { broadcast: Broadcast }) {
                         />
                     )}
                 </button>
+                <SongCover track={track} className="size-11 sm:size-16" />
                 <div className="min-w-0" aria-live="polite">
                     <p className="font-oz-display text-lg leading-tight font-extrabold sm:text-3xl">
                         <Marquee>

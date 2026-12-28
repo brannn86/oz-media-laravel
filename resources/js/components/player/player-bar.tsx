@@ -16,6 +16,7 @@ import { useChat } from '@/components/chat/chat-context';
 import { useLive } from '@/components/live/live-context';
 import type { DrawerTab } from '@/components/live/live-context';
 import { usePlayer } from '@/components/player/player-context';
+import { SongCover } from '@/components/player/song-cover';
 import { cn } from '@/lib/utils';
 
 /**
@@ -94,6 +95,10 @@ export function PlayerBar() {
                         status={status}
                     />
                 </button>
+
+                {!isVideo && (
+                    <SongCover track={track} className="size-12 sm:size-14" />
+                )}
 
                 <div className="min-w-0 flex-1" aria-live="polite">
                     <p className="truncate font-oz-display text-sm font-extrabold sm:text-base">

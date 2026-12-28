@@ -42,6 +42,7 @@ class SyncNowPlayingAction
     public function __construct(
         private readonly IcecastClient $icecast,
         private readonly ModerateSongRequestAction $moderate,
+        private readonly FindSongCoverAction $findCover,
     ) {}
 
     /**
@@ -91,7 +92,11 @@ class SyncNowPlayingAction
 
         [$title, $artist] = $station->stream_title_format->parse($raw);
 
-        $play = DB::transaction(function () use ($station, $current, $raw, $title, $artist, $source): TrackPlay {
+        $storedRaw = Str::limit($raw, 500, '');
+        $cover = TrackPlay::query()->where('raw_title', $storedRaw)->whereNotNull('artwork_url')->value('artwork_url')
+            ?? $this->findCover->handle($title, $artist);
+
+        $play = DB::transaction(function () use ($station, $current, $storedRaw, $title, $artist, $cover, $source): TrackPlay {
             if ($current) {
                 $this->close($current);
             }
@@ -99,7 +104,8 @@ class SyncNowPlayingAction
             return $station->trackPlays()->create([
                 'title' => Str::limit($title, 250, ''),
                 'artist' => $artist !== null ? Str::limit($artist, 250, '') : null,
-                'raw_title' => Str::limit($raw, 500, ''),
+                'raw_title' => $storedRaw,
+                'artwork_url' => $cover,
                 'listeners' => $source->listeners,
                 'started_at' => now(),
             ]);

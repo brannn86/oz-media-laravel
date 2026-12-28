@@ -23,7 +23,13 @@ beforeEach(function () {
     Http::preventStrayRequests();
     // Later Http::fake() calls don't replace a stub, so one stub serves whatever the test set last.
     $this->icecast = Http::response('not set', 500);
-    Http::fake([STATUS_URL => fn () => test()->icecast]);
+    $this->itunes = [];
+    $this->deezer = [];
+    Http::fake([
+        STATUS_URL => fn () => test()->icecast,
+        'itunes.apple.com/*' => fn () => test()->itunes === null ? Http::response('', 503) : Http::response(['results' => test()->itunes]),
+        'api.deezer.com/*' => fn () => Http::response(['data' => test()->deezer]),
+    ]);
     Event::fake([NowPlayingUpdated::class, SongRequestUpdated::class, ListenerCountUpdated::class]);
 
     $this->station = Station::factory()->create([
@@ -196,7 +202,7 @@ it('syncs every active station from the scheduled command', function () {
         ->expectsOutputToContain('oz-bandung: Hatchu!! / Salma Salsabil')
         ->assertSuccessful();
 
-    Http::assertSentCount(1);
+    expect(Http::recorded(fn ($request) => $request->url() === STATUS_URL))->toHaveCount(1);
 });
 
 it('keeps the Icecast listener count and pushes it only when it changes', function () {
@@ -296,4 +302,50 @@ it('skips the listener list without an admin login', function () {
     sync();
 
     expect(DB::table('icecast_client_samples')->count())->toBe(0);
+});
+
+function itunesSong(string $title, string $artist, string $id = 'a'): array
+{
+    return ['trackName' => $title, 'artistName' => $artist, 'artworkUrl100' => "https://is1-ssl.mzstatic.com/{$id}/100x100bb.jpg"];
+}
+
+it('stores the album cover and sends it with the song', function () {
+    $this->itunes = [itunesSong('Hatchu!!', 'Someone Else', 'wrong'), itunesSong('Hatchu!!', 'Salma Salsabil')];
+    icecastReturns([mount('Hatchu!! - Salma Salsabil')]);
+
+    expect(sync()->artwork_url)->toBe('https://is1-ssl.mzstatic.com/a/600x600bb.jpg');
+    Event::assertDispatched(NowPlayingUpdated::class, fn (NowPlayingUpdated $event) => $event->broadcastWith()['track']['artwork_url'] === 'https://is1-ssl.mzstatic.com/a/600x600bb.jpg');
+});
+
+it('only takes a cover when title and artist match', function (string $streamTitle, string $title, string $artist, bool $matches) {
+    $this->itunes = [itunesSong($title, $artist)];
+    icecastReturns([mount($streamTitle)]);
+
+    expect(sync()->artwork_url !== null)->toBe($matches);
+})->with([
+    'spelling' => ['NOTHING LAST FOREVER - RAN', 'Nothing Lasts Forever', 'RAN', true],
+    'jr' => ['KAMU - COBOY JR', 'Kamu', 'Coboy Junior', true],
+    'feat and brackets' => ['SEKALI LAGI ( Ost. Film LUX ) - IPANG ( BIP ) feat Someone', 'Sekali Lagi', 'Ipang', true],
+    'several artists' => ['Semenjak Ada Dirimu - Yovie Widianto, HIVI!', 'Semenjak Ada Dirimu', 'HIVI! & Yovie Widianto', true],
+    'other artist' => ['Nothing Last Forever - RAN', 'Nothing Lasts Forever', 'Maroon 5', false],
+    'other song' => ['Kamu - RAN', 'Kami', 'RAN', false],
+    'other part' => ['Cerita Cinta Kita Part 1 - RAN', 'Cerita Cinta Kita Part 2', 'RAN', false],
+    'karaoke' => ['Yellow - Coldplay', 'Yellow (Karaoke Version)', 'Coldplay', false],
+    'no artist' => ['OZ Radio Station ID', 'OZ Radio Station ID', 'OZ', false],
+]);
+
+it('falls back to Deezer when iTunes is down', function () {
+    $this->itunes = null;
+    $this->deezer = [['title' => 'Komang', 'artist' => ['name' => 'Raim Laode'], 'album' => ['cover_big' => 'https://cdn.example.com/komang.jpg']]];
+    icecastReturns([mount('Komang - Raim Laode')]);
+
+    expect(sync()->artwork_url)->toBe('https://cdn.example.com/komang.jpg');
+});
+
+it('reuses the cover from an earlier play', function () {
+    TrackPlay::factory()->ended()->create(['raw_title' => 'Komang - Raim Laode', 'artwork_url' => 'https://cdn.example.com/earlier.jpg']);
+    icecastReturns([mount('Komang - Raim Laode')]);
+
+    expect(sync()->artwork_url)->toBe('https://cdn.example.com/earlier.jpg');
+    Http::assertSentCount(1);
 });

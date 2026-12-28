@@ -18,11 +18,12 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $title
  * @property string|null $artist
  * @property string $raw_title
+ * @property string|null $artwork_url Album cover, when one was found.
  * @property int|null $listeners Icecast listener count when the song started.
  * @property CarbonImmutable $started_at
  * @property CarbonImmutable|null $ended_at Null while on air.
  */
-#[Fillable(['station_id', 'title', 'artist', 'raw_title', 'listeners', 'started_at', 'ended_at'])]
+#[Fillable(['station_id', 'title', 'artist', 'raw_title', 'artwork_url', 'listeners', 'started_at', 'ended_at'])]
 class TrackPlay extends Model
 {
     /** @use HasFactory<TrackPlayFactory> */

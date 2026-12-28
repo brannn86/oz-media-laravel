@@ -21,6 +21,7 @@ class TrackPlayResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'artist' => $this->artist,
+            'artwork_url' => $this->artwork_url,
             'started_at' => $this->started_at->setTimezone(GetCurrentBroadcastAction::TIMEZONE)->toIso8601String(),
             'ended_at' => $this->ended_at?->setTimezone(GetCurrentBroadcastAction::TIMEZONE)->toIso8601String(),
         ];

@@ -4,6 +4,7 @@ import { LoaderCircle, Pause, Play, RotateCcw } from 'lucide-react';
 import { AudioVisualizer } from '@/components/player/audio-visualizer';
 import { VolumeControl } from '@/components/player/player-bar';
 import { usePlayer } from '@/components/player/player-context';
+import { SongCover } from '@/components/player/song-cover';
 import { BrandLogo } from '@/components/station/brand-logo';
 import { Marquee } from '@/components/station/marquee';
 import { SponsorBanner } from '@/components/station/sponsor-banner';
@@ -149,14 +150,19 @@ function Sunset() {
                         <p className="text-xs font-semibold tracking-[0.02em] text-[var(--bali-gold)] lowercase">
                             {track ? t('Now playing') : t('On air')}
                         </p>
-                        <p className="mt-2 font-oz-display text-[22px] leading-tight font-bold max-[360px]:text-lg">
-                            <Marquee>{track?.title ?? station.name}</Marquee>
-                        </p>
-                        <p className="mt-1 text-sm text-[var(--bali-sand)]/75">
-                            <Marquee>
-                                {track?.artist ?? t('Live radio')}
-                            </Marquee>
-                        </p>
+                        <div className="mt-2 flex items-center gap-3">
+                            <SongCover track={track} className="size-14" />
+                            <div className="min-w-0 flex-1">
+                                <p className="font-oz-display text-[22px] leading-tight font-bold max-[360px]:text-lg">
+                                    <Marquee>{track?.title ?? station.name}</Marquee>
+                                </p>
+                                <p className="mt-1 text-sm text-[var(--bali-sand)]/75">
+                                    <Marquee>
+                                        {track?.artist ?? t('Live radio')}
+                                    </Marquee>
+                                </p>
+                            </div>
+                        </div>
                         {status === 'error' && (
                             <p className="mt-2 text-sm font-semibold text-[var(--bali-gold)]">
                                 {t("The stream isn't answering.")}

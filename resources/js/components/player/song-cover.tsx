@@ -1,0 +1,30 @@
+import { useState } from 'react';
+import { cn } from '@/lib/utils';
+import type { Track } from '@/types';
+
+/** The album cover of the song on air; nothing when there is none or it won't load. */
+export function SongCover({
+    track,
+    className,
+}: {
+    track: Track | null;
+    className?: string;
+}) {
+    const [broken, setBroken] = useState<string | null>(null);
+    const src = track?.artwork_url;
+
+    if (!src || src === broken) {
+        return null;
+    }
+
+    // Decorative: the title and artist are always written next to it.
+    return (
+        <img
+            key={src}
+            src={src}
+            alt=""
+            onError={() => setBroken(src)}
+            className={cn('shrink-0 rounded-lg object-cover', className)}
+        />
+    );
+}

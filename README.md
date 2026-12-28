@@ -231,7 +231,7 @@ Broadcasting fails safe: if Reverb is down, the action still succeeds and the ev
 
 **OZ Poin.** The player sends one heartbeat a minute while audio or video is playing. A Redis lock per _account_ admits one heartbeat per interval, so extra tabs or devices earn nothing. Listening pays 1 point a minute, up to 120 a WIB day. The first listen of the day pays a streak bonus (5 × streak days, up to 7 days). Approved song requests pay 25 and poll votes pay 5. All ledger writes go through the `AwardPoints` job on the `points` queue, so **points only show up when a queue worker is running**. Values are in `config/oz.php` → `points`.
 
-**Now playing.** `stations:sync-now-playing` derives the Icecast status URL from the station's `stream_audio_url`. The admin can set whether the stream title reads "Title - Artist" or "Artist - Title" (Station Settings).
+**Now playing.** `stations:sync-now-playing` derives the Icecast status URL from the station's `stream_audio_url`. The admin can set whether the stream title reads "Title - Artist" or "Artist - Title" (Station Settings). Each new song's album cover is looked up once on iTunes, then Deezer (`FindSongCoverAction`, no API keys), and stored as `track_plays.artwork_url`; it stays null when neither has a clear match.
 
 **Caching.** Public station data is cached in Redis through `App\Support\StationCache`. Cache keys include a per-station version, and `StationContentObserver` bumps that version whenever a station, program, schedule, announcer, post, event or social highlight changes. Edits in the admin show up immediately, with no manual cache clearing.
 

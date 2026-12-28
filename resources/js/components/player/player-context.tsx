@@ -212,7 +212,7 @@ function advance(prev: NowPlaying, track: NowPlaying['track']): NowPlaying {
  * - a refused autoplay becomes "tap to play", not an error;
  * - drops and stalls reconnect with exponential backoff, immediately when the
  *   device comes back online;
- * - lock screen / notification controls show the show, hosts and cover art.
+ * - lock screen / notification controls show the song and its cover, or the show and hosts.
  */
 export function PlayerProvider({
     station,
@@ -683,6 +683,7 @@ function useMediaSession({
         program?.cover_image_url ??
         hosts.find((h) => h.avatar_url)?.avatar_url ??
         null;
+    const songCover = track?.artwork_url;
 
     useEffect(() => {
         if (!('mediaSession' in navigator)) {
@@ -690,9 +691,10 @@ function useMediaSession({
         }
 
         const origin = window.location.origin;
+        const image = songCover ?? cover;
         const artwork = [
-            ...(cover
-                ? [{ src: new URL(cover, origin).href, sizes: '512x512' }]
+            ...(image
+                ? [{ src: new URL(image, origin).href, sizes: '512x512' }]
                 : []),
             {
                 src: `${origin}/apple-touch-icon.png`,
@@ -717,7 +719,7 @@ function useMediaSession({
                       artwork,
                   },
         );
-    }, [program?.title, hostNames, cover, station.name, track]);
+    }, [program?.title, hostNames, cover, songCover, station.name, track]);
 
     useEffect(() => {
         if (!('mediaSession' in navigator)) {
