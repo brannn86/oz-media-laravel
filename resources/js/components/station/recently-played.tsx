@@ -31,12 +31,6 @@ export function RecentlyPlayed({ limit = 6 }: { limit?: number }) {
                         key={track.id}
                         className="flex items-center gap-4 border-t border-oz-black/10 py-4"
                     >
-                        <time
-                            dateTime={track.started_at}
-                            className="w-12 shrink-0 text-sm font-semibold text-oz-black/60 tabular-nums"
-                        >
-                            {formatTime(track.started_at)}
-                        </time>
                         {/* The note shows through when a song has no cover, so the titles stay lined up. */}
                         <div className="relative grid size-14 shrink-0 place-items-center rounded-lg bg-oz-black/5 text-oz-black/40">
                             <Music className="size-5" aria-hidden />
@@ -45,7 +39,7 @@ export function RecentlyPlayed({ limit = 6 }: { limit?: number }) {
                                 className="absolute inset-0 size-full"
                             />
                         </div>
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                             <p className="truncate font-oz-display text-lg leading-tight font-extrabold">
                                 {track.title}
                             </p>
@@ -55,6 +49,12 @@ export function RecentlyPlayed({ limit = 6 }: { limit?: number }) {
                                 </p>
                             )}
                         </div>
+                        <time
+                            dateTime={track.started_at}
+                            className="shrink-0 text-sm font-semibold text-oz-black/60 tabular-nums"
+                        >
+                            {formatTime(track.started_at)}
+                        </time>
                     </li>
                 ))}
             </ol>
